@@ -1,5 +1,17 @@
 # Dam Xan - Godot 2D scaffold
 
+Mới nhất **v07**: đầu tăng thêm khoảng 5%, bàn tay 10%, làm sạch lớp thân áo để bỏ họa tiết vai/cánh tay vẽ trùng và căn lại điểm vai. Xem **P → Equipment attachment lab → Body pose review**. [Ảnh cận đầu–vai–tay và QA](docs/trail-head-hand-shoulder-v07.md). Chất lượng còn chờ xem lại; không xuất Windows.
+
+Lượt chỉnh mới **v06**: tăng nhẹ đầu, thu bề ngang chân, tăng kích thước sandal và thêm chạm gót–tỳ đế–nâng gót–thu chân. Vẫn xem tại **P → Equipment attachment lab → Body pose review**. [Ảnh so sánh, cận chân và QA](docs/trail-proportion-foot-review-v06.md). Dáng v05 chỉ được tạm chấp nhận; tỷ lệ và nhịp chân v06 còn chờ xem lại.
+
+Mới nhất: đã dựng **16 lớp ảnh mới + pose đứng/cầm đao + một chu kỳ walk** trong scene rà hình riêng. Vào **P → Equipment attachment lab → Body pose review** để xem hai hướng trên nền sáng/tối, dừng/kéo pha và xem chậm 0,25×. [Ảnh, cách thử và QA v05](docs/trail-layered-pose-review-qa.md). Đây là bản xem lại, chưa duyệt chất lượng hoặc thay rig gameplay; không xuất Windows.
+
+**Cập nhật mới nhất: body v03 bị người dùng từ chối về tư thế, khớp và chất lượng hình.** Các kết quả test kỹ thuật phía dưới không phải nghiệm thu mỹ thuật. Đã có [đối chiếu và hồ sơ dựng lại nền tảng](docs/trail-body-visual-recovery.md); nguồn anatomy mới chỉ là ảnh tĩnh, thử nghiệm mesh cũng chưa đạt, chưa thay animation runtime.
+
+Trail 01 vừa được rà lại pivot ảnh–khớp, chiều dài chân, bước trụ/thu chân và đường tay cất–rút. [QA v03 và hai bảng toàn chu kỳ](docs/trail-body-joint-audit-qa.md). 141 kiểm tra PASS; chất lượng hình/chuyển động chờ xem lại trong **P → Equipment attachment lab** trước khi phát triển tiếp.
+
+Trail 01 đã được căn lại body/chân/eo và camera gần hơn: **P → Equipment attachment lab → View: near**; có View: wide và Body guides để đối chiếu. [Ảnh và QA v02](docs/trail-body-proportions-qa.md). Trạng thái cất/rút khi leo đã được người dùng duyệt; body/animation mới vẫn chờ xem lại. Không xuất Windows.
+
 Body Trail 01 vẽ tay đã chạy bằng rig 2D trong **P → Equipment attachment lab**, có idle/slow walk/walk/run và grip trang bị. [QA + ảnh](docs/trail-body-rig-qa.md). Chạy trong Godot; **không có Windows export mới**, và chỉ xuất khi bạn yêu cầu. Đây là first pass, chưa phải animation cuối.
 
 Thử chuyển cầm/cất/rút trang bị: **P → Equipment attachment lab (prototype)**. Có năm profile và leo/trèo thật; đây là hình khối kiểm tra socket/state, chưa phải art hoặc combat bốn vũ khí hoàn chỉnh. [Cách thử và QA](docs/equipment-attachment-qa.md).

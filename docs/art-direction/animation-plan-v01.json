@@ -593,14 +593,15 @@
   },
   "painted_body_runtime": {
     "scene": "res://scenes/levels/sandbox/equipment_sandbox.tscn",
-    "source": "res://data/player/trail_01/body-source-v01.tres",
+    "source": "res://data/player/trail_01/body-source-v02.tres",
     "loops": [
       "idle",
       "slow_walk",
       "walk",
       "run"
     ],
-    "qa": "../trail-body-rig-qa.md",
-    "production_approved": false
+    "qa": "../trail-body-proportions-qa.md",
+    "production_approved": false,
+    "proportion_revision": "v02"
   }
 }

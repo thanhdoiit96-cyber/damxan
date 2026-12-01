@@ -1,0 +1,8 @@
+[gd_resource type="AtlasTexture" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/trail_01/body-layered-v02.png" id="atlas"]
+
+[resource]
+atlas = ExtResource("atlas")
+region = Rect2(387, 940, 159, 278)
+filter_clip = true

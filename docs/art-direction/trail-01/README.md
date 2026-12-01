@@ -1,5 +1,7 @@
 # Trail 01 — model và locomotion baseline
 
+Đã căn lại tỷ lệ ở [body rig v02](../../trail-body-proportions-qa.md): chân dài hơn, hông/vai/eo cân lại, camera lab gần hơn. Người dùng duyệt trạng thái cất/rút khi leo; chất lượng body/animation vẫn đang được sửa và chờ xem lại.
+
 Cập nhật: đã có [source body vẽ tay + rig idle/đi chậm/đi/chạy](../../trail-body-rig-qa.md) trong equipment lab. Các sheet tĩnh bên dưới tiếp tục là reference authoring; rig mới là first pass cutout, chưa biến toàn bộ 20 pose thành clip hoàn chỉnh. Không xuất Windows khi chưa có yêu cầu.
 
 Trạng thái: **BASELINE_FOR_ANIMATION_AUTHORING / CHƯA PHẢI ANIMATION RUNTIME**. Phát triển từ concept 01 đã được duyệt và style A. Chưa tự đánh dấu model sheet kỹ thuật, các clip hoặc demo là đã được người dùng nghiệm thu.
@@ -55,3 +57,6 @@ Các pose tay không hiện có là base body. Khi dựng vòng locomotion phả
 5. Chỉ sau khi người dùng duyệt demo mới thiết kế skill/VFX riêng từng vũ khí.
 
 Lượt này chỉ tạo art/design artifacts và cập nhật kế hoạch. Không đổi gameplay, save, input hoặc asset runtime; kiểm tra thực hiện là cấu trúc file, JSON/ID, link và hash. Full export/profiling và nghiệm thu cảm giác chơi/độ khó giữ DEFERRED.
+# Layered source và pose study v05
+
+Source mới: `assets/sprites/trail_01/body-layered-v02.png`, 16 vùng runtime riêng tại `data/player/trail_01/layers_v02/`, có pelvis/hidden overlaps. [Prompt](layered-source-v02-prompt.txt) · [Provenance](layered-source-v02-artifact.json) · [Cách xem pose/walk và QA](../../trail-layered-pose-review-qa.md). Chưa duyệt, chưa thay gameplay; không coi đây là PSD/layer nét vẽ hoặc bộ animation hoàn chỉnh.

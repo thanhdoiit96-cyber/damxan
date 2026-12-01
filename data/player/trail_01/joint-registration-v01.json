@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "coordinate_space": "pixels relative to AtlasTexture region",
+  "segments": {
+    "upper_near": {
+      "a": [
+        81,
+        26
+      ],
+      "b": [
+        86,
+        242
+      ],
+      "cross_width": 114,
+      "width": 5.5
+    },
+    "fore_near": {
+      "a": [
+        62,
+        28
+      ],
+      "b": [
+        96.5,
+        255
+      ],
+      "cross_width": 110,
+      "width": 4.5
+    },
+    "upper_far": {
+      "a": [
+        66.5,
+        26
+      ],
+      "b": [
+        80,
+        242
+      ],
+      "cross_width": 114,
+      "width": 5.5
+    },
+    "fore_far": {
+      "a": [
+        58,
+        27
+      ],
+      "b": [
+        52.5,
+        246
+      ],
+      "cross_width": 110,
+      "width": 4.5
+    },
+    "thigh_near": {
+      "a": [
+        86.5,
+        27
+      ],
+      "b": [
+        73,
+        251
+      ],
+      "cross_width": 145,
+      "width": 7
+    },
+    "shin_near": {
+      "a": [
+        78.5,
+        27
+      ],
+      "b": [
+        76.5,
+        258
+      ],
+      "cross_width": 130,
+      "width": 5.5
+    },
+    "thigh_far": {
+      "a": [
+        92.5,
+        27
+      ],
+      "b": [
+        97.5,
+        249
+      ],
+      "cross_width": 145,
+      "width": 7
+    },
+    "shin_far": {
+      "a": [
+        70,
+        27
+      ],
+      "b": [
+        71.5,
+        256
+      ],
+      "cross_width": 130,
+      "width": 5.5
+    }
+  },
+  "hands": {
+    "hand_near": {
+      "wrist": [
+        54.5,
+        22
+      ],
+      "grip": [
+        64,
+        135
+      ]
+    },
+    "hand_far": {
+      "wrist": [
+        57.5,
+        21
+      ],
+      "grip": [
+        61,
+        129
+      ]
+    }
+  },
+  "feet": {
+    "foot_near": {
+      "ankle": [
+        52.5,
+        36.6667
+      ],
+      "width": 9
+    },
+    "foot_far": {
+      "ankle": [
+        56.5,
+        31.6667
+      ],
+      "width": 9
+    }
+  }
+}

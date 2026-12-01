@@ -2,6 +2,7 @@ extends Node2D
 @onready var player: SandboxPlayer = $Player
 @onready var equipment: EquipmentTransition = $Player/Equipment
 var gait_mode: StringName = &"run"
+var view_mode: StringName = &"near"
 
 func _ready() -> void:
 	player.get_node("Visuals").hide()
@@ -16,6 +17,7 @@ func _ready() -> void:
 	_button("Stow", equipment.request_stow)
 	_button("Draw", equipment.request_draw)
 	_button("Retry", player.respawn)
+	_button("Body pose review", func() -> void: get_tree().change_scene_to_file("res://scenes/levels/sandbox/trail_pose_review.tscn"))
 	_button("Tutorial", func() -> void: get_tree().change_scene_to_file("res://scenes/levels/tutorial/guided_tutorial.tscn"))
 	for mode in [&"slow_walk", &"walk", &"run"]:
 		var button := Button.new()
@@ -26,6 +28,18 @@ func _ready() -> void:
 			set_gait(mode)
 			button.release_focus())
 		$HUD/Panel/GaitButtons.add_child(button)
+	_button("View: near", func() -> void: set_view_mode(&"near"), $HUD/Panel/GaitButtons)
+	_button("View: wide", func() -> void: set_view_mode(&"wide"), $HUD/Panel/GaitButtons)
+	_button("Body guides", func() -> void:
+		$Player/EquipmentPreview.show_guides = not $Player/EquipmentPreview.show_guides, $HUD/Panel/GaitButtons)
+
+func set_view_mode(mode: StringName) -> bool:
+	if mode not in [&"near", &"wide"]:
+		return false
+	view_mode = mode
+	$Camera.zoom = Vector2(3, 3) if mode == &"near" else Vector2(1.8, 1.8)
+	$Camera._snap_to_target()
+	return true
 
 func set_gait(mode: StringName) -> bool:
 	if mode not in [&"slow_walk", &"walk", &"run"]:
@@ -34,16 +48,17 @@ func set_gait(mode: StringName) -> bool:
 	player.movement.run_speed = 70 if mode == &"slow_walk" else (140 if mode == &"walk" else 260)
 	return true
 
-func _button(title: String, action: Callable) -> void:
+func _button(title: String, action: Callable, row: Node = null) -> void:
 	var button := Button.new()
 	button.text = title
 	button.custom_minimum_size = Vector2(100, 42)
 	button.add_theme_font_size_override("font_size", 22)
 	button.pressed.connect(func() -> void:
 		action.call()
-		if is_instance_valid(button):
+		if is_instance_valid(button) and button.is_inside_tree():
 			button.release_focus())
-	$HUD/Panel/Buttons.add_child(button)
+	var target: Node = $HUD/Panel/Buttons if row == null else row
+	target.add_child(button)
 
 func _platform(rect: Rect2, climbable: bool) -> void:
 	var body := StaticBody2D.new()

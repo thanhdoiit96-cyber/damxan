@@ -1,5 +1,17 @@
 # Roadmap / dependency gates
 
+Lượt rà hiện tại: [đầu, bàn tay và vai v07](trail-head-hand-shoulder-v07.md). Đã tăng nhẹ đầu/tay, chuyển torso sang ảnh sạch không có vai/cánh tay cũ, căn vai và giới hạn tầm tay. Giữ gate PENDING_USER_REVIEW trong scene pose study; chưa nhân thêm animation hoặc tích hợp motor.
+
+Ưu tiên hiện tại: [tỷ lệ và bàn chân v06](trail-proportion-foot-review-v06.md) sau phản hồi dáng v05 tạm ổn nhưng đầu/chân chưa cân đối. Đã chỉnh đầu, chân, kích thước sandal và chu kỳ chạm gót–tỳ đế–nâng gót. Vẫn giữ gate hình ảnh PENDING_USER_REVIEW; chưa tích hợp motor hoặc nhân thêm animation.
+
+Đã hoàn tất bước dựng lại source theo lớp và pilot pose/walk để rà hình: [v05](trail-layered-pose-review-qa.md). 16 lớp có pelvis riêng, stand/dao_ready và walk tại chỗ; viewer hai hướng, nền sáng/tối, scrub/0.25x/1x. Render kiểm tra alpha kết nối 68 pose đạt 15 assertions; equipment/navigation 47 PASS. Gate hình ảnh **PENDING_USER_REVIEW**, không tự duyệt. Giữ phạm vi pilot; chưa chuyển rig này vào map hoặc nhân thêm animation.
+
+**Gate hình ảnh hiện tại: FAILED / cần dựng lại body theo layer.** V03 đã bị người dùng từ chối; xem [hồ sơ lỗi và hướng đã loại](trail-body-visual-recovery.md). Chưa triển khai tính năng tiếp theo. Pose đứng/cầm đao và một chu kỳ walk phải đạt hình ảnh trước khi nhân ra các animation khác; không dùng regression PASS thay gate này.
+
+Ưu tiên hiện tại: rà chất lượng body/animation trước tính năng tiếp theo. [Rà khớp v03](trail-body-joint-audit-qa.md) sửa đăng ký ảnh tại khớp, kéo dài chân, pha trụ/thu chân và tầm tay cất đao; 141 assertions liên quan PASS và hai bảng toàn chu kỳ đã render. Body/demo vẫn chờ người dùng xem lại; chưa mở rộng tính năng hoặc xuất Windows.
+
+Người dùng duyệt riêng trạng thái cất/rút khi leo. Đã sửa [tỷ lệ Trail 01 và kích thước hiển thị v02](trail-body-proportions-qa.md), giữ FSM được duyệt; **235 assertions liên quan PASS**, body quality chờ xem lại. Không export Windows; các gate skill/VFX và nghiệm thu đã hoãn giữ nguyên.
+
 **Mới nhất:** Trail 01 có painted modular source + rig idle/đi chậm/đi/chạy trong equipment lab, [QA](trail-body-rig-qa.md). Đây là first pass, chưa phải demo hoặc animation cuối. Theo người dùng, **không tự export Windows khi chưa có yêu cầu**; [policy hiện hành](development-policy.md) thay các thói quen tự build/ZIP ở lịch sử bên dưới. Skill/VFX riêng và các nghiệm thu đã hoãn giữ nguyên.
 
 Đã có equipment attachment lab opt-in qua Settings: năm profile, cất–leo/trèo–rút, pause/hurt/retry và recovery; **287 assertions liên quan PASS**. [QA](equipment-attachment-qa.md). Đây là kiểm chứng kỹ thuật bằng primitive, chưa thay art vẽ tay hoặc hoàn thiện bộ động tác/chiến đấu. Ưu tiên kế tiếp: nối body source/frame locomotion và chuyển tiếp trang bị authored. Motor đu và skill/VFX riêng chưa triển khai; gate demo/DEFERRED giữ nguyên.

@@ -1,0 +1,8 @@
+[gd_resource type="AtlasTexture" format=3 uid="uid://dt5rcmov387uo"]
+
+[ext_resource type="Texture2D" uid="uid://bk0vfbe2m0r3j" path="res://assets/sprites/trail_01/torso-clean-v01.png" id="atlas"]
+
+[resource]
+atlas = ExtResource("atlas")
+region = Rect2(161, 58, 689, 1392)
+filter_clip = true

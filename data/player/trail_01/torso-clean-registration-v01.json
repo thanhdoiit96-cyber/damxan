@@ -1,0 +1,18 @@
+{
+  "source": "assets/sprites/trail_01/torso-clean-v01.png",
+  "region": [
+    161,
+    58,
+    689,
+    1392
+  ],
+  "status": "TORSO_CLEANUP_SHOULDER_TRIM_ON_ARM_LAYER_ONLY_PENDING_REVIEW",
+  "source_size": [
+    1024,
+    1536
+  ],
+  "sha256": "6fd24feb38c39b05a667d65fd0794d57214c658cdd25e047fe2de2313649bffb",
+  "bitmap_modified_after_generation": false,
+  "edit_target": "assets/sprites/trail_01/body-layered-v02.png",
+  "prompt": "docs/art-direction/trail-01/torso-clean-v01-prompt.txt"
+}

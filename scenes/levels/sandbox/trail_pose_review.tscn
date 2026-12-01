@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cwq8uk8q22775"]
+
+[ext_resource type="Script" uid="uid://co80f8eeplct8" path="res://scripts/levels/trail_pose_review.gd" id="review"]
+
+[node name="TrailPoseReview" type="Node2D" unique_id=1546136030]
+script = ExtResource("review")

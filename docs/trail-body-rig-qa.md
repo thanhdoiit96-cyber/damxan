@@ -1,5 +1,7 @@
 # Trail 01 painted body rig — first animation pass
 
+Cập nhật mới nhất: người dùng duyệt riêng trạng thái cất/rút khi leo và yêu cầu chỉnh body/kích thước. Đã có [bản căn tỷ lệ v02 + camera gần](trail-body-proportions-qa.md), mapping runtime hiện là `body-source-v02.tres`. Các số liệu first pass bên dưới giữ làm lịch sử của lượt trước.
+
 Mở **P → Equipment attachment lab** hoặc chạy scene `scenes/levels/sandbox/equipment_sandbox.tscn` bằng F6. Chọn **slow walk / walk / run**, rồi dùng phím di chuyển. Khi đứng yên nhân vật dùng vòng idle thở nhẹ. Có thể chọn các profile trang bị và thử cất–leo/trèo–rút như trước.
 
 **Không xuất hoặc đóng gói Windows trong lượt này theo yêu cầu người dùng.** Bản ZIP cũ không chứa body mới; xem bản thay đổi trong project Godot. Về sau chỉ export Windows khi người dùng yêu cầu rõ ràng.

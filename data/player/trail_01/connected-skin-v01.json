@@ -1,0 +1,26 @@
+{
+  "source": "assets/sprites/trail_01/body-connected-v01.png",
+  "status": "DEFORMATION_EXPERIMENT_NOT_APPROVED",
+  "hip_y": 820,
+  "shoulder_y": 340,
+  "leg_divide_x": 470,
+  "near_arm_x": 493,
+  "far_arm_x": 398,
+  "blend_radius": 30,
+  "bones": {
+    "body": [[490,780],[475,350]],
+    "head": [[475,350],[490,140]],
+    "near_upper": [[475,350],[510,515]],
+    "near_fore": [[510,515],[559,694]],
+    "near_hand": [[559,694],[594,811]],
+    "far_upper": [[391,350],[355,532]],
+    "far_fore": [[355,532],[344,700]],
+    "far_hand": [[344,700],[342,802]],
+    "near_thigh": [[520,800],[549,1103]],
+    "near_shin": [[549,1103],[574,1383]],
+    "near_foot": [[574,1383],[673,1454]],
+    "far_thigh": [[420,800],[375,1114]],
+    "far_shin": [[375,1114],[354,1400]],
+    "far_foot": [[354,1400],[431,1465]]
+  }
+}
