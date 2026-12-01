@@ -1,12 +1,23 @@
 {
   "schema_version": 1,
-  "status": "STYLE_A_SELECTED_FOR_P0",
+  "status": "REFERENCE_CONCEPT_APPROVED_FOR_DEMO",
   "style_id": "A",
   "style_name": "2D stylized hand-painted",
   "selected_by": "user",
   "selection_source": "Explicit A choice in concept comparison in this session",
-  "approved_scope": "Art direction for a small P0 art test",
-  "character_design_approved": false,
+  "approved_scope": "Reference-inspired concepts and synchronized character demo development",
+  "character_design_approved": true,
+  "character_design_approval_scope": "Concept direction; final model sheet and animation set still pending",
+  "demo_approved": false,
+  "basic_weapon_sets": [
+    "dao",
+    "spear",
+    "crossbow",
+    "shield"
+  ],
+  "weapon_skills_status": "DEFERRED_UNTIL_DEMO_APPROVED",
+  "weapon_specific_vfx_status": "DEFERRED_UNTIL_DEMO_APPROVED",
+  "character_animation_contract": "character-animation-contract.md",
   "weapon_design_approved": false,
   "creature_design_approved": false,
   "boss_design_approved": false,
@@ -14,5 +25,14 @@
   "reference_studies": "reference-studies/README.md",
   "canon_status": "BLOCKED_CANON",
   "production_assets_ready": false,
-  "comparison_board": "style-comparison-v01.png"
+  "comparison_board": "style-comparison-v01.png",
+  "equipment_traversal_contract": "equipment-traversal-contract.md",
+  "held_weapon_locomotion_required": true,
+  "stow_before_hands_free_traversal_required": true,
+  "draw_after_traversal_required": true,
+  "swing_traversal_status": "REQUESTED_NOT_IMPLEMENTED",
+  "technical_equipment_attachment_preview": "IMPLEMENTED_OPT_IN_LAB",
+  "full_equipment_animation_done": false,
+  "painted_body_animation_status": "FIRST_PASS_FOUR_LOOPS_IN_ATTACHMENT_LAB",
+  "windows_export_policy": "ONLY_ON_EXPLICIT_USER_REQUEST"
 }

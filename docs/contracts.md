@@ -1,5 +1,7 @@
 # Contracts & ownership
 
+Equipment lab: Player có optional `equipment` Node; chỉ scene thử gắn EquipmentTransition. `advance`, `traversal_allowed`, `combat_allowed` gate hành động trước traversal/combat; actor thường không thay behavior. Component không gây damage hoặc điều khiển physics. Lab tắt combat riêng, không serialize loadout vào save. Xem [equipment QA](equipment-attachment-qa.md) cho phạm vi prototype và giới hạn.
+
 ## Trạng thái triển khai sandbox
 
 Main scene hiện là guided tutorial. TutorialLesson/TutorialFlow Resource và TutorialProgress local quản lý objective/proof/checkpoint snapshot; level chỉ ghi từ event gameplay thật. Gate chỉ đóng ở bài hiện tại. `mantle_completed` được emit khi physics mantle thành công, khác `mantle` bắt đầu. R giữ bài đã xong; N resets the course; L preserves its session snapshot; no persistent progress save. Các lab độc lập giữ nguyên. Xem `docs/design/guided-tutorial.md` và `docs/tutorial-qa.md`.

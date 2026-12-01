@@ -1,6 +1,6 @@
 # Phát triển concept từ ảnh người dùng — v01
 
-Giữ **Style A — 2D vẽ tay cách điệu** đã chọn. Hai board mới là **REFERENCE_STUDY / CHƯA DUYỆT THIẾT KẾ CỤ THỂ**, chưa thay sprite hoặc map đang chạy.
+Giữ **Style A — 2D vẽ tay cách điệu** đã chọn. Người dùng đã **duyệt concept để phát triển demo**; model sheet/animation hoàn chỉnh chưa được nghiệm thu. Các board chưa thay sprite hoặc map đang chạy. Yêu cầu đồng bộ động tác và bốn binh khí được ghi tại [contract demo](../character-animation-contract.md).
 
 - [Nhân vật, trang phục, dao và khiên](character-equipment-v01.png).
 - [Nhà dài, vật liệu, đồ vật và ý tưởng tương tác](longhouse-props-v01.png).
@@ -48,9 +48,9 @@ Các ý tưởng mới, **chưa có trong gameplay**: tủ/kho đóng–mở, ti
 
 ## Bước thử nên làm tiếp
 
-1. Chọn/sửa một silhouette nhân vật trong 01/02/03; đề xuất bắt đầu từ 01 và điều chỉnh mảng ngực theo sở thích.
+1. Dùng 01 làm cơ sở làm việc theo đề xuất vừa được duyệt; khóa model sheet trước khi sinh chuỗi frame, giữ 02/03 làm biến thể trang bị/silhouette tham khảo.
 2. Làm model sheet trước–nghiêng–sau, pose tay/chân/dao, cùng bảng vật liệu và phần sáng tạo cần xác nhận.
 3. Dựng một đoạn hiên/đá/bề mặt bám và một checkpoint ở kích thước game; không thay toàn bộ map.
-4. Thử idle/run/attack/grip/hang với collider hiện tại, rồi mới mở rộng đủ animation và danh mục asset.
+4. Triển khai locomotion và chiến đấu cơ bản đao/giáo/nỏ/khiên theo contract mới; skill/VFX đặc trưng chỉ thiết kế sau duyệt demo.
 
 Ảnh tạo bằng image_gen tích hợp, đầu vào là các ảnh gốc đã xem. [Provenance và prompt](provenance.md); [manifest SHA256](reference-manifest.json). File ảnh gốc được giữ nguyên; cả ảnh tham chiếu và concept nằm ngoài gói runtime.

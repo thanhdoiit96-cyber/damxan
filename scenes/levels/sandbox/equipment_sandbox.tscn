@@ -1,0 +1,53 @@
+[gd_scene load_steps=8 format=3]
+[ext_resource type="Script" path="res://scripts/levels/equipment_sandbox.gd" id="level"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="player"]
+[ext_resource type="Script" path="res://scripts/player/equipment_transition.gd" id="equipment"]
+[ext_resource type="Script" path="res://scripts/player/trail_body_rig.gd" id="visuals"]
+[ext_resource type="Script" path="res://scripts/ui/settings_menu.gd" id="settings"]
+[ext_resource type="Script" path="res://scripts/ui/failure_menu.gd" id="failure"]
+[ext_resource type="Script" path="res://scripts/camera/follow_camera.gd" id="camera"]
+[node name="EquipmentSandbox" type="Node2D"]
+process_mode = 3
+script = ExtResource("level")
+[node name="Player" parent="." instance=ExtResource("player")]
+process_mode = 1
+position = Vector2(320, 800)
+[node name="Visuals" parent="Player" index="5"]
+visible = false
+[node name="Equipment" type="Node" parent="Player"]
+script = ExtResource("equipment")
+[node name="EquipmentPreview" type="Node2D" parent="Player"]
+script = ExtResource("visuals")
+[node name="Camera" type="Camera2D" parent="." node_paths=PackedStringArray("target")]
+position = Vector2(700, 570)
+zoom = Vector2(3, 3)
+limit_left = 0
+limit_top = 0
+limit_right = 1600
+limit_bottom = 1000
+script = ExtResource("camera")
+target = NodePath("../Player")
+vertical_lead = 90.0
+look_ahead = 70.0
+[node name="HUD" type="CanvasLayer" parent="."]
+[node name="Panel" type="VBoxContainer" parent="HUD"]
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 1500.0
+[node name="Title" type="Label" parent="HUD/Panel"]
+text = "TRAIL 01 / PAINTED CUTOUT BODY + EQUIPMENT LAB / FIRST ANIMATION PASS"
+theme_override_font_sizes/font_size = 24
+[node name="Controls" type="Label" parent="HUD/Panel"]
+theme_override_font_sizes/font_size = 20
+[node name="Buttons" type="HBoxContainer" parent="HUD/Panel"]
+[node name="GaitButtons" type="HBoxContainer" parent="HUD/Panel"]
+[node name="Status" type="Label" parent="HUD/Panel"]
+theme_override_font_sizes/font_size = 22
+[node name="Notes" type="Label" parent="HUD/Panel"]
+text = "Choose gait, then move. Hold grip early to stow, then climb.\nPainted cutout body; weapon geometry is diagnostic. No roll, swing or weapon combat yet."
+theme_override_font_sizes/font_size = 20
+[node name="SettingsMenu" type="CanvasLayer" parent="."]
+script = ExtResource("settings")
+[node name="FailureMenu" type="CanvasLayer" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("failure")
+player = NodePath("../Player")

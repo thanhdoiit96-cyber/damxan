@@ -23,6 +23,7 @@ var capture_action: StringName = &""
 var capture_slot: int = 0
 var keys_open: bool = false
 var keys_button: Button
+var equipment_button: Button
 
 func _ready() -> void:
 	layer = 40
@@ -73,11 +74,15 @@ func _ready() -> void:
 	keys_button.text = "Keyboard controls..."
 	column.add_child(keys_button)
 	keys_button.pressed.connect(_open_keys)
+	equipment_button = Button.new()
+	equipment_button.text = "Equipment attachment lab (prototype)"
+	equipment_button.pressed.connect(_open_equipment_lab)
+	column.add_child(equipment_button)
 	_build_keys(margin)
 	resume = Button.new()
 	resume.text = "Resume / close settings"
 	column.add_child(resume)
-	var controls: Array[Control] = [volume, mute, flash, shake, text_size, keys_button, resume]
+	var controls: Array[Control] = [volume, mute, flash, shake, text_size, keys_button, equipment_button, resume]
 	var focus_style := StyleBoxFlat.new()
 	focus_style.bg_color = Color(0, 0, 0, 0)
 	focus_style.border_color = Color(1, 0.8, 0.3)
@@ -98,6 +103,17 @@ func _ready() -> void:
 	_sync()
 	panel.hide()
 	dim.hide()
+
+func _open_equipment_lab() -> void:
+	var level: Node = get_parent()
+	if level.has_method("store_recovery_state"):
+		level.store_recovery_state()
+	var tree: SceneTree = get_tree()
+	var result: Error = tree.change_scene_to_file("res://scenes/levels/sandbox/equipment_sandbox.tscn")
+	if result == OK:
+		tree.paused = false
+	else:
+		status.text = "Equipment lab could not be opened."
 
 func _build_keys(parent: Node) -> void:
 	key_column = VBoxContainer.new()

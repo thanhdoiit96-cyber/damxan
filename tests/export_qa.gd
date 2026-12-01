@@ -84,5 +84,16 @@ func run() -> void:
 		check(get_viewport().get_texture().get_image().save_png(screenshot) == OK, "export renders screenshot")
 	level.queue_free()
 	await get_tree().process_frame
+	var lab: Node2D = load("res://scenes/levels/sandbox/equipment_sandbox.tscn").instantiate()
+	get_tree().root.add_child(lab)
+	check(lab.player.equipment == lab.equipment, "export contains opt-in equipment attachment lab")
+	lab.equipment.request_stow()
+	await ticks(35)
+	check(lab.equipment.hands_free(), "export lab secures equipment before traversal")
+	lab.player.respawn()
+	await ticks(3)
+	check(lab.equipment.state == EquipmentTransition.State.READY, "export lab retry restores equipment")
+	lab.queue_free()
+	await get_tree().process_frame
 	print("Export QA failures: ", failures)
 	get_tree().quit(1 if failures else 0)

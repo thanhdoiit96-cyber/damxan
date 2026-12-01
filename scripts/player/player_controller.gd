@@ -22,6 +22,7 @@ var parry_cooldown_left: float = 0.0
 var hurt_left: float = 0.0
 @onready var health: HealthComponent = $Health
 @onready var combat: MeleeCombat = $Combat
+@onready var equipment: Node = get_node_or_null("Equipment")
 
 func _ready() -> void:
 	spawn_position = global_position
@@ -71,7 +72,10 @@ func _physics_process(delta: float) -> void:
 	cooldown_left = maxf(0.0, cooldown_left - delta)
 	if input_locked:
 		input_locked = Input.is_action_pressed("move_left") or Input.is_action_pressed("move_right") or Input.is_action_pressed("jump") or Input.is_action_pressed("dash") or Input.is_action_pressed("attack") or Input.is_action_pressed("parry") or Input.is_action_pressed("grab") or Input.is_action_pressed("climb_up") or Input.is_action_pressed("climb_down")
+	if equipment != null:
+		equipment.advance(delta)
 	var can_traverse: bool = not input_locked and hurt_left <= 0 and health.parry_left <= 0 and combat.phase == MeleeCombat.Phase.IDLE and dash_left <= 0
+	can_traverse = can_traverse and (equipment == null or equipment.traversal_allowed())
 	if traversal.step(delta, can_traverse):
 		if is_on_floor():
 			air_jumps_left = movement.extra_jumps
@@ -85,11 +89,12 @@ func _physics_process(delta: float) -> void:
 			_:
 				state = State.AIR
 		return
-	if not input_locked and hurt_left <= 0.0 and dash_left <= 0.0 and combat.phase == MeleeCombat.Phase.IDLE and parry_cooldown_left <= 0.0 and Input.is_action_just_pressed("parry"):
+	var equipment_combat: bool = equipment == null or equipment.combat_allowed()
+	if equipment_combat and not input_locked and hurt_left <= 0.0 and dash_left <= 0.0 and combat.phase == MeleeCombat.Phase.IDLE and parry_cooldown_left <= 0.0 and Input.is_action_just_pressed("parry"):
 		health.guard_facing = facing
 		health.parry_left = movement.parry_seconds
 		parry_cooldown_left = movement.parry_cooldown
-	if not input_locked and hurt_left <= 0.0 and health.parry_left <= 0.0 and dash_left <= 0.0 and Input.is_action_just_pressed("attack"):
+	if equipment_combat and not input_locked and hurt_left <= 0.0 and health.parry_left <= 0.0 and dash_left <= 0.0 and Input.is_action_just_pressed("attack"):
 		combat.request_attack(facing)
 	combat.advance(delta)
 	var attacking: bool = combat.phase != MeleeCombat.Phase.IDLE or health.parry_left > 0.0 or hurt_left > 0.0

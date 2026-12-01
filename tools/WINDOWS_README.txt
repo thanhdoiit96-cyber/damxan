@@ -18,6 +18,11 @@ Settings: cùng thư mục, settings.cfg. Save có bản dự phòng .bak.
 P/Esc/Tab/Enter dành cho menu. Esc hủy gán; Backspace xóa phím phụ.
 Phím mới lưu riêng trong controls.cfg cùng thư mục save.
 
+Thử cầm/cất/rút trang bị: P > Equipment attachment lab (prototype).
+Chọn dao/spear/crossbow/shield/dao_shield hoặc Stow/Draw.
+Giữ phím bám sớm để cất xong, rồi leo; rút lại sau khi lên sàn.
+Lab dùng hình khối kỹ thuật, chưa có combat riêng, lộn hay đu dây.
+
 Đây là prototype phi canon. Nhân vật, quái, boss, vũ khí, animation,
 hiệu ứng và props chưa được duyệt làm thiết kế chính thức.
 Boss hiện tại là boss tutorial. Chưa nghiệm thu cảm giác chơi/độ khó.

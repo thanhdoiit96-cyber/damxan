@@ -8,7 +8,7 @@
 py tools/test_pipeline.py
 ```
 
-Mặc định chạy bốn suite đang liên quan: tutorial guidance, keybindings, recovery, progress save. Chọn phạm vi khác và thêm source để review:
+Mặc định chạy bảy suite đang liên quan: trail body rig, equipment transition/navigation, tutorial guidance, keybindings, recovery và progress save. Runner không tự export/package Windows. Chọn phạm vi khác và thêm source để review:
 
 ```powershell
 py tools/test_pipeline.py --suite tutorial_regression --suite recovery_regression --context scripts/levels/guided_tutorial.gd

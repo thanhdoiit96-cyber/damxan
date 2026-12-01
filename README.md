@@ -1,5 +1,13 @@
 # Dam Xan - Godot 2D scaffold
 
+Body Trail 01 vẽ tay đã chạy bằng rig 2D trong **P → Equipment attachment lab**, có idle/slow walk/walk/run và grip trang bị. [QA + ảnh](docs/trail-body-rig-qa.md). Chạy trong Godot; **không có Windows export mới**, và chỉ xuất khi bạn yêu cầu. Đây là first pass, chưa phải animation cuối.
+
+Thử chuyển cầm/cất/rút trang bị: **P → Equipment attachment lab (prototype)**. Có năm profile và leo/trèo thật; đây là hình khối kiểm tra socket/state, chưa phải art hoặc combat bốn vũ khí hoàn chỉnh. [Cách thử và QA](docs/equipment-attachment-qa.md).
+
+Trail 01 đã có [model sheet và 20 key pose locomotion](docs/art-direction/trail-01/README.md) để dựng bộ nhân vật đồng bộ. Đây là reference authoring, chưa thay animation runtime hiện tại; skill/VFX riêng vũ khí vẫn chờ duyệt demo.
+
+Concept đã được duyệt để phát triển demo nhân vật đồng bộ: đi/chạy/đi chậm/nhảy/lộn/leo/trèo và chiến đấu cơ bản đao–giáo–nỏ–khiên. [Phạm vi và checklist](docs/art-direction/character-animation-contract.md). Skill và VFX riêng vũ khí chờ duyệt demo; animation/trang bị mới chưa được triển khai chỉ bằng việc duyệt concept.
+
 Concept theo ảnh tham chiếu của người dùng: [nhân vật–trang bị và nhà dài–đồ vật](docs/art-direction/reference-studies/README.md). Hai board mới giữ style A vẽ tay; đây là đề xuất thiết kế chưa duyệt, chưa thay art trong game.
 
 Art direction đã chọn **A — 2D vẽ tay cách điệu** cho bộ thử P0. [Concept so sánh](docs/art-direction/style-comparison-v01.png) · [Art bible và kế hoạch hệ asset](docs/art-direction/README.md). Đây là chọn phong cách; chưa duyệt thiết kế cụ thể hoặc thay art prototype đang chạy.

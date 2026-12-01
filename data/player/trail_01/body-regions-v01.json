@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "atlas": "res://assets/sprites/trail_01/body-parts-v01.png",
+  "regions": {
+    "head": [
+      42,
+      33,
+      236,
+      265
+    ],
+    "torso": [
+      376,
+      30,
+      194,
+      265
+    ],
+    "waist": [
+      679,
+      67,
+      213,
+      217
+    ],
+    "cloth": [
+      1016,
+      47,
+      164,
+      244
+    ],
+    "upper_near": [
+      89,
+      340,
+      144,
+      269
+    ],
+    "fore_near": [
+      398,
+      330,
+      145,
+      284
+    ],
+    "hand_near": [
+      726,
+      358,
+      125,
+      229
+    ],
+    "upper_far": [
+      1026,
+      337,
+      141,
+      269
+    ],
+    "fore_far": [
+      106,
+      643,
+      118,
+      274
+    ],
+    "hand_far": [
+      417,
+      675,
+      111,
+      218
+    ],
+    "thigh_near": [
+      698,
+      645,
+      170,
+      279
+    ],
+    "shin_near": [
+      1021,
+      643,
+      154,
+      275
+    ],
+    "foot_near": [
+      49,
+      1014,
+      230,
+      190
+    ],
+    "thigh_far": [
+      386,
+      958,
+      183,
+      277
+    ],
+    "shin_far": [
+      711,
+      959,
+      144,
+      273
+    ],
+    "foot_far": [
+      975,
+      1016,
+      233,
+      187
+    ]
+  },
+  "note": "Read-only alpha bounds inspection; original PNG unmodified"
+}

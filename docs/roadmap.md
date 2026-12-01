@@ -1,5 +1,15 @@
 # Roadmap / dependency gates
 
+**Mới nhất:** Trail 01 có painted modular source + rig idle/đi chậm/đi/chạy trong equipment lab, [QA](trail-body-rig-qa.md). Đây là first pass, chưa phải demo hoặc animation cuối. Theo người dùng, **không tự export Windows khi chưa có yêu cầu**; [policy hiện hành](development-policy.md) thay các thói quen tự build/ZIP ở lịch sử bên dưới. Skill/VFX riêng và các nghiệm thu đã hoãn giữ nguyên.
+
+Đã có equipment attachment lab opt-in qua Settings: năm profile, cất–leo/trèo–rút, pause/hurt/retry và recovery; **287 assertions liên quan PASS**. [QA](equipment-attachment-qa.md). Đây là kiểm chứng kỹ thuật bằng primitive, chưa thay art vẽ tay hoặc hoàn thiện bộ động tác/chiến đấu. Ưu tiên kế tiếp: nối body source/frame locomotion và chuyển tiếp trang bị authored. Motor đu và skill/VFX riêng chưa triển khai; gate demo/DEFERRED giữ nguyên.
+
+Bổ sung yêu cầu demo: nhân vật có hold profile khi di chuyển theo vũ khí thay được; cất/đeo trước leo–trèo–đu, giữ trang bị hiện trên thân và rút lại sau khi thoát hợp lệ. [Equipment/traversal contract](art-direction/equipment-traversal-contract.md). Đu chưa có motor; chuỗi mới là yêu cầu authoring/triển khai, chưa đánh dấu runtime hoàn tất. Skill/VFX riêng vẫn chờ duyệt demo.
+
+Art authoring: đã có [model Trail 01 và 20 key pose locomotion](art-direction/trail-01/README.md), đã sửa sai lệch tay áo, lập pose index và marker contract. Chưa có animation runtime mới từ sheet. Bước tiếp theo là chuẩn hóa body source/anchor rồi dựng vòng idle/walk/slow_walk/run ở kích thước game trước khi mở rộng locomotion và combat cơ bản bốn vũ khí. Skill/VFX riêng tiếp tục chờ demo được duyệt.
+
+**Phê duyệt mới nhất:** concept tham chiếu đã được người dùng duyệt cho demo nhân vật. Ưu tiên model sheet thống nhất, locomotion đi/chạy/đi chậm/nhảy/lộn/leo/trèo và combat cơ bản **đao, giáo, nỏ, khiên**. [Contract + danh mục animation](art-direction/character-animation-contract.md). Skill/VFX riêng vũ khí DEFERRED_UNTIL_DEMO_APPROVED; chưa coi duyệt concept là duyệt demo. Các clip/trang bị mới hiện là kế hoạch, không phải tính năng runtime đã hoàn tất.
+
 Đã phát triển [reference studies v01](art-direction/reference-studies/README.md) theo 7 ảnh người dùng: ba biến thể nhân vật, NPC, dao/khiên, nhà dài, vật liệu, đồ vật và nhóm ý tưởng tương tác. Giữ style A; chưa duyệt thiết kế cụ thể, chưa đổi gameplay hoặc triển khai tương tác mới. Đề xuất bước nhỏ tiếp theo: chọn/sửa một silhouette rồi làm model sheet và đoạn art test P0. Full export/profiling và nghiệm thu cảm giác chơi/độ khó vẫn DEFERRED.
 
 Art direction: người dùng đã chọn **A — 2D vẽ tay cách điệu** sau so sánh ba hướng. Có [bộ hồ sơ](art-direction/README.md), art bible dự thảo và danh mục đầy đủ nhân vật/vũ khí/VFX/thú/wildlife/quái/lính/boss/đồ vật/môi trường tương tác. Bước tiếp theo là bộ art test P0 nhỏ ở kích thước game thật, không sản xuất hàng loạt hoặc tự duyệt thiết kế cụ thể. Canon văn hóa/chương còn cần nguồn; Copilot còn cần đăng nhập. M4 vẫn IN_PROGRESS, các nghiệm thu đã hoãn giữ nguyên.

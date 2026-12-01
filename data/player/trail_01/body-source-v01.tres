@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="TrailBodySource" load_steps=3 format=3]
+[ext_resource type="Script" path="res://scripts/resources/trail_body_source.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/trail_01/body-parts-v01.png" id="2"]
+[resource]
+script = ExtResource("1")
+atlas = ExtResource("2")
+regions = {
+&"head": Rect2(42, 33, 236, 265),
+&"torso": Rect2(376, 30, 194, 265),
+&"waist": Rect2(679, 67, 213, 217),
+&"cloth": Rect2(1016, 47, 164, 244),
+&"upper_near": Rect2(89, 340, 144, 269),
+&"fore_near": Rect2(398, 330, 145, 284),
+&"hand_near": Rect2(726, 358, 125, 229),
+&"upper_far": Rect2(1026, 337, 141, 269),
+&"fore_far": Rect2(106, 643, 118, 274),
+&"hand_far": Rect2(417, 675, 111, 218),
+&"thigh_near": Rect2(698, 645, 170, 279),
+&"shin_near": Rect2(1021, 643, 154, 275),
+&"foot_near": Rect2(49, 1014, 230, 190),
+&"thigh_far": Rect2(386, 958, 183, 277),
+&"shin_far": Rect2(711, 959, 144, 273),
+&"foot_far": Rect2(975, 1016, 233, 187)
+}

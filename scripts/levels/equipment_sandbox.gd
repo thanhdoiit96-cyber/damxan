@@ -1,0 +1,97 @@
+extends Node2D
+@onready var player: SandboxPlayer = $Player
+@onready var equipment: EquipmentTransition = $Player/Equipment
+var gait_mode: StringName = &"run"
+
+func _ready() -> void:
+	player.get_node("Visuals").hide()
+	player.movement = player.movement.duplicate()
+	player.traversal.config = player.movement
+	_platform(Rect2(0, 800, 1600, 100), false)
+	_platform(Rect2(650, 640, 220, 160), true)
+	_platform(Rect2(1120, 560, 180, 240), true)
+	player.spawn_position = Vector2(320, 800)
+	for id in EquipmentTransition.LOADOUTS:
+		_button(str(id), func() -> void: equipment.select_loadout(id))
+	_button("Stow", equipment.request_stow)
+	_button("Draw", equipment.request_draw)
+	_button("Retry", player.respawn)
+	_button("Tutorial", func() -> void: get_tree().change_scene_to_file("res://scenes/levels/tutorial/guided_tutorial.tscn"))
+	for mode in [&"slow_walk", &"walk", &"run"]:
+		var button := Button.new()
+		button.text = str(mode).replace("_", " ")
+		button.custom_minimum_size = Vector2(160, 42)
+		button.add_theme_font_size_override("font_size", 22)
+		button.pressed.connect(func() -> void:
+			set_gait(mode)
+			button.release_focus())
+		$HUD/Panel/GaitButtons.add_child(button)
+
+func set_gait(mode: StringName) -> bool:
+	if mode not in [&"slow_walk", &"walk", &"run"]:
+		return false
+	gait_mode = mode
+	player.movement.run_speed = 70 if mode == &"slow_walk" else (140 if mode == &"walk" else 260)
+	return true
+
+func _button(title: String, action: Callable) -> void:
+	var button := Button.new()
+	button.text = title
+	button.custom_minimum_size = Vector2(100, 42)
+	button.add_theme_font_size_override("font_size", 22)
+	button.pressed.connect(func() -> void:
+		action.call()
+		if is_instance_valid(button):
+			button.release_focus())
+	$HUD/Panel/Buttons.add_child(button)
+
+func _platform(rect: Rect2, climbable: bool) -> void:
+	var body := StaticBody2D.new()
+	body.position = rect.position
+	body.collision_layer = 1
+	body.collision_mask = 0
+	if climbable:
+		body.add_to_group("climbable")
+	var collision := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = rect.size
+	collision.shape = shape
+	collision.position = rect.size / 2
+	body.add_child(collision)
+	var visual: Node2D = preload("res://scripts/levels/terrain_piece.gd").new()
+	visual.size = rect.size
+	visual.climbable = climbable
+	visual.z_index = -1
+	body.add_child(visual)
+	add_child(body)
+
+func set_paused(value: bool) -> void:
+	if not value and $FailureMenu.opened:
+		return
+	get_tree().paused = value
+	player.clear_input_buffer()
+
+func store_recovery_state() -> void:
+	# This lab never overwrites the saved tutorial snapshot.
+	pass
+
+func recovery_options() -> Array[Dictionary]:
+	return get_node("/root/RunSession").options()
+
+func retry_from_failure() -> void:
+	player.respawn()
+
+func recover_to(destination: StringName) -> bool:
+	return get_node("/root/RunSession").open_destination(destination)
+
+func _process(_delta: float) -> void:
+	$HUD/Panel/Controls.text = get_node("/root/InputBindings").hint("A/D: move | Space: jump | C + W/S: grip/climb | R: retry | P: settings | Esc: pause")
+	$HUD/Panel/Status.text = "Gait: %s | Selected: %s | %s %.0f%% | Hands free: %s | Traversal: %s" % [gait_mode, equipment.requested_loadout, EquipmentTransition.State.keys()[equipment.state], equipment.storage_weight() * 100, equipment.hands_free(), TraversalMotor.Mode.keys()[player.traversal.mode]]
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.echo:
+		return
+	if event.is_action_pressed("restart"):
+		player.respawn()
+	elif event.is_action_pressed("pause"):
+		set_paused(not get_tree().paused)

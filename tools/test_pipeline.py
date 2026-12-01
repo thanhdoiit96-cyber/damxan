@@ -17,7 +17,7 @@ import uuid
 from copilot_quota import probe
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_SUITES = ["tutorial_guidance_regression", "keybindings_regression", "recovery_regression", "progress_save_regression"]
+DEFAULT_SUITES = ["trail_body_rig_regression", "equipment_transition_regression", "equipment_navigation", "tutorial_guidance_regression", "keybindings_regression", "recovery_regression", "progress_save_regression"]
 DEFAULT_GODOT = Path(r"C:\Users\ntdoi\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe")
 
 

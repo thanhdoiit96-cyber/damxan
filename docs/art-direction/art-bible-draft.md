@@ -1,5 +1,7 @@
 # Art bible dự thảo v0.1
 
+Concept tham chiếu đã được người dùng duyệt để phát triển demo. Yêu cầu mới nhất: [nhân vật/animation đồng bộ + đao/giáo/nỏ/khiên](character-animation-contract.md). Skill và bộ VFX riêng từng vũ khí phải chờ duyệt demo; các phần mô tả VFX bên dưới chỉ là nguyên tắc đọc hình, chưa phải nhiệm vụ thiết kế ngay.
+
 Trạng thái: **DRAFT / STYLE_A_SELECTED_FOR_P0**. Người dùng đã chọn hướng A vẽ tay cách điệu; các quy tắc readability tiếp tục áp dụng. Chưa duyệt bộ thử hoặc thiết kế cụ thể. Không coi trang này là bản duyệt trang phục/hoa văn/kiến trúc hoặc danh tính nhân vật.
 
 ## Ngôn ngữ chung

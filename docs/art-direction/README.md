@@ -1,5 +1,9 @@
 # Chọn art direction — DRAFT / CHƯA DUYỆT
 
+Đã có [Trail 01 model sheet và 20 locomotion key poses](trail-01/README.md) làm baseline dựng animation. Đây là tài liệu authoring, chưa phải atlas/vòng lặp hoặc animation chạy trong Godot. Bộ sheet giữ yêu cầu đồng bộ trang phục và chưa mở skill/VFX riêng vũ khí.
+
+**Cập nhật phê duyệt mới nhất:** người dùng đã duyệt concept tham chiếu để phát triển demo. Nhân vật phải đồng bộ các động tác đi/chạy/nhảy/lộn/đi chậm/leo/trèo và chiến đấu cơ bản với đao, giáo, nỏ, khiên. [Contract + checklist demo](character-animation-contract.md). Skill và VFX đặc trưng từng vũ khí **hoãn đến sau khi demo được duyệt**. Concept approval chưa có nghĩa animation/demo đã hoàn thành.
+
 Người dùng đã chọn **A — 2D vẽ tay cách điệu** cho bộ thử P0. Đây là duyệt hướng phong cách, chưa phải phê duyệt nhân vật, trang phục, vũ khí hoặc sinh vật cụ thể. Các đối tượng trong ảnh là mẫu vô danh để so sánh chất liệu; không phải nhân vật/sự kiện trong sử thi hoặc bản xác thực văn hóa.
 
 Cập nhật tham chiếu: đã xem 7 ảnh người dùng trong `imageToCompare` và tạo [hai board nhân vật–trang bị / nhà dài–đồ vật](reference-studies/README.md). Các board mới cụ thể hóa hướng A theo chất liệu và hình khối trong ảnh, nhưng chưa là thiết kế được duyệt hoặc nguồn canon.
