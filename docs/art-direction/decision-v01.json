@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "status": "STYLE_A_SELECTED_FOR_P0",
+  "style_id": "A",
+  "style_name": "2D stylized hand-painted",
+  "selected_by": "user",
+  "selection_source": "Explicit A choice in concept comparison in this session",
+  "approved_scope": "Art direction for a small P0 art test",
+  "character_design_approved": false,
+  "weapon_design_approved": false,
+  "creature_design_approved": false,
+  "boss_design_approved": false,
+  "culture_validation": "REFERENCE_IMAGES_PROVIDED_VALIDATION_PENDING",
+  "reference_studies": "reference-studies/README.md",
+  "canon_status": "BLOCKED_CANON",
+  "production_assets_ready": false,
+  "comparison_board": "style-comparison-v01.png"
+}

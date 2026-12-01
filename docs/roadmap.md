@@ -1,5 +1,13 @@
 # Roadmap / dependency gates
 
+Đã phát triển [reference studies v01](art-direction/reference-studies/README.md) theo 7 ảnh người dùng: ba biến thể nhân vật, NPC, dao/khiên, nhà dài, vật liệu, đồ vật và nhóm ý tưởng tương tác. Giữ style A; chưa duyệt thiết kế cụ thể, chưa đổi gameplay hoặc triển khai tương tác mới. Đề xuất bước nhỏ tiếp theo: chọn/sửa một silhouette rồi làm model sheet và đoạn art test P0. Full export/profiling và nghiệm thu cảm giác chơi/độ khó vẫn DEFERRED.
+
+Art direction: người dùng đã chọn **A — 2D vẽ tay cách điệu** sau so sánh ba hướng. Có [bộ hồ sơ](art-direction/README.md), art bible dự thảo và danh mục đầy đủ nhân vật/vũ khí/VFX/thú/wildlife/quái/lính/boss/đồ vật/môi trường tương tác. Bước tiếp theo là bộ art test P0 nhỏ ở kích thước game thật, không sản xuất hàng loạt hoặc tự duyệt thiết kế cụ thể. Canon văn hóa/chương còn cần nguồn; Copilot còn cần đăng nhập. M4 vẫn IN_PROGRESS, các nghiệm thu đã hoãn giữ nguyên.
+
+Đã thêm runner test → Copilot review khi quota hợp lệ → Codex bàn giao khi quota hết/unknown hoặc provider lỗi. 96 assertions Godot và 16 test điều phối PASS; CLI đã cài cục bộ nhưng preflight thật còn yêu cầu người dùng đăng nhập. Quy trình/giới hạn: [testing agent workflow](testing-agent-workflow.md). Không ảnh hưởng gameplay hoặc mở lại vòng full export/profiling đang DEFERRED.
+
+Bước màn đại diện mới nhất: card mục tiêu/checklist theo trạng thái thật, hướng dẫn theo tình huống, marker đích và notice checkpoint đã có trong tutorial. 140 regression PASS; [QA](tutorial-guidance-qa.md), [brief phác thảo](design/representative-screen-brief.md). Chưa thay layout/cơ chế hoặc chốt art chính thức. M4 vẫn IN_PROGRESS; full export/profiling và nghiệm thu cảm giác chơi/độ khó tiếp tục DEFERRED.
+
 **Điều chỉnh ưu tiên mới nhất:** hoãn vòng playthrough toàn tuyến/profiling export (`DEFERRED`), quay lại theo [checklist](deferred-export-checklist.md) khi có vertical slice đại diện hoặc trước mốc demo bên ngoài. Vẫn chạy smoke/regression liên quan từng thay đổi. Đã thêm đổi phím trong P → Keyboard controls, lưu/reset cấu hình và hướng dẫn động; xem [keyboard QA](keybindings-qa.md). Ưu tiên tiếp tục màn đại diện/yêu cầu thiết kế. Các đề xuất profiling ở lịch sử bên dưới không còn là bước bắt buộc ngay lúc này.
 
 Đã có ZIP Windows x86_64 chạy độc lập, preset player/QA, build/verify/package scripts và kiểm tra save qua hai tiến trình export, recovery, di chuyển/nhảy đôi, render OpenGL. Phạm vi và giới hạn tại [Windows export QA](windows-export-qa.md). Bước tiếp theo: profiling và playthrough toàn tuyến trong bản export; chưa đánh dấu M4/M5 hoàn thành. Trạng thái thiết kế PHÁC THẢO / CHƯA DUYỆT và nghiệm thu cảm giác chơi/độ khó DEFERRED giữ nguyên.

@@ -1,5 +1,13 @@
 # Dam Xan - Godot 2D scaffold
 
+Concept theo ảnh tham chiếu của người dùng: [nhân vật–trang bị và nhà dài–đồ vật](docs/art-direction/reference-studies/README.md). Hai board mới giữ style A vẽ tay; đây là đề xuất thiết kế chưa duyệt, chưa thay art trong game.
+
+Art direction đã chọn **A — 2D vẽ tay cách điệu** cho bộ thử P0. [Concept so sánh](docs/art-direction/style-comparison-v01.png) · [Art bible và kế hoạch hệ asset](docs/art-direction/README.md). Đây là chọn phong cách; chưa duyệt thiết kế cụ thể hoặc thay art prototype đang chạy.
+
+Luồng test có Copilot/Codex fallback: `py tools/test_pipeline.py` chạy test Godot trước, chỉ gọi Copilot khi xác nhận còn quota; trường hợp không khả dụng bàn giao về Codex hiện tại. Xem [thiết lập và đăng nhập Copilot](docs/testing-agent-workflow.md).
+
+Tutorial mới dùng card mục tiêu có checklist, hướng dẫn theo tình huống và notice checkpoint; xem [ảnh](docs/evidence/tutorial-guidance.png) và [QA](docs/tutorial-guidance-qa.md). Đây là bước hoàn thiện màn đại diện ở trạng thái phác thảo chưa duyệt.
+
 **Đổi phím:** P → Keyboard controls → chọn Primary/Alternate rồi nhấn phím mới. Có kiểm tra trùng, hủy và khôi phục mặc định; cấu hình được lưu. Xem [keyboard QA](docs/keybindings-qa.md). Vòng kiểm tra export toàn tuyến/profiling được [hoãn theo checklist](docs/deferred-export-checklist.md) để ưu tiên hoàn thiện prototype.
 
 Bản Windows độc lập: giải nén [ZIP prototype](builds/DamXanPrototype-Windows-x64.zip), chạy `DamXanPrototype.exe` và giữ `.pck` cạnh file chạy. Xem [Windows export QA](docs/windows-export-qa.md) để biết kết quả kiểm tra, save và lệnh build lại. Đây là phác thảo chưa duyệt.

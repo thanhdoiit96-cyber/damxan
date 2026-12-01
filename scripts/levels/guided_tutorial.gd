@@ -92,6 +92,12 @@ func _ready() -> void:
 		session.pending_destination = &""
 		visit_unlocked_section(destination)
 	store_recovery_state()
+	var guidance: PanelContainer = preload("res://scripts/ui/tutorial_guidance.gd").new()
+	guidance.name = "Guidance"
+	$HUD.add_child(guidance)
+	course_background.hide()
+	for item in [$HUD/Instructions, $HUD/Controls, $HUD/Status, $HUD/CombatCue, lesson_hint]:
+		item.hide()
 
 func _label(_at: Vector2, _text: String) -> void:
 	# Debug station labels belong to the laboratory. Course instructions use the HUD.
