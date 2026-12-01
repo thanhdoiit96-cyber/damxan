@@ -1,0 +1,64 @@
+[gd_resource type="SpriteFrames" load_steps=47 format=3]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/idle_0.svg" id="f0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/idle_1.svg" id="f1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/idle_2.svg" id="f2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/idle_3.svg" id="f3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/run_0.svg" id="f4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/run_1.svg" id="f5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/run_2.svg" id="f6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/run_3.svg" id="f7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/run_4.svg" id="f8"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/run_5.svg" id="f9"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/jump_0.svg" id="f10"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/jump_1.svg" id="f11"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/fall_0.svg" id="f12"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/fall_1.svg" id="f13"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/air_jump_0.svg" id="f14"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/air_jump_1.svg" id="f15"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/air_jump_2.svg" id="f16"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/air_jump_3.svg" id="f17"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/wall_grip_0.svg" id="f18"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/wall_grip_1.svg" id="f19"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/wall_climb_0.svg" id="f20"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/wall_climb_1.svg" id="f21"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/wall_climb_2.svg" id="f22"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/wall_climb_3.svg" id="f23"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/ledge_hang_0.svg" id="f24"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/ledge_hang_1.svg" id="f25"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/mantle_0.svg" id="f26"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/mantle_1.svg" id="f27"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/mantle_2.svg" id="f28"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/mantle_3.svg" id="f29"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/wall_jump_0.svg" id="f30"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/wall_jump_1.svg" id="f31"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/dash_0.svg" id="f32"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/dash_1.svg" id="f33"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/attack_0.svg" id="f34"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/attack_1.svg" id="f35"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/attack_2.svg" id="f36"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/parry_0.svg" id="f37"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/parry_1.svg" id="f38"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/hurt_0.svg" id="f39"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/hurt_1.svg" id="f40"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/dead_0.svg" id="f41"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/dead_1.svg" id="f42"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/dead_2.svg" id="f43"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/land_0.svg" id="f44"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/land_1.svg" id="f45"]
+[resource]
+animations = [{"frames": [{"duration": 1.0, "texture": ExtResource("f0")}, {"duration": 1.0, "texture": ExtResource("f1")}, {"duration": 1.0, "texture": ExtResource("f2")}, {"duration": 1.0, "texture": ExtResource("f3")}], "loop": true, "name": &"idle", "speed": 5.0},
+{"frames": [{"duration": 1.0, "texture": ExtResource("f4")}, {"duration": 1.0, "texture": ExtResource("f5")}, {"duration": 1.0, "texture": ExtResource("f6")}, {"duration": 1.0, "texture": ExtResource("f7")}, {"duration": 1.0, "texture": ExtResource("f8")}, {"duration": 1.0, "texture": ExtResource("f9")}], "loop": true, "name": &"run", "speed": 10.0},
+{"frames": [{"duration": 1.0, "texture": ExtResource("f10")}, {"duration": 1.0, "texture": ExtResource("f11")}], "loop": true, "name": &"jump", "speed": 6.0},
+{"frames": [{"duration": 1.0, "texture": ExtResource("f12")}, {"duration": 1.0, "texture": ExtResource("f13")}], "loop": true, "name": &"fall", "speed": 6.0},
+{"frames": [{"duration": 1.0, "texture": ExtResource("f14")}, {"duration": 1.0, "texture": ExtResource("f15")}, {"duration": 1.0, "texture": ExtResource("f16")}, {"duration": 1.0, "texture": ExtResource("f17")}], "loop": false, "name": &"air_jump", "speed": 16.0},
+{"frames": [{"duration": 1.0, "texture": ExtResource("f18")}, {"duration": 1.0, "texture": ExtResource("f19")}], "loop": true, "name": &"wall_grip", "speed": 3.0},
+{"frames": [{"duration": 1.0, "texture": ExtResource("f20")}, {"duration": 1.0, "texture": ExtResource("f21")}, {"duration": 1.0, "texture": ExtResource("f22")}, {"duration": 1.0, "texture": ExtResource("f23")}], "loop": true, "name": &"wall_climb", "speed": 8.0},
+{"frames": [{"duration": 1.0, "texture": ExtResource("f24")}, {"duration": 1.0, "texture": ExtResource("f25")}], "loop": true, "name": &"ledge_hang", "speed": 3.0},
+{"frames": [{"duration": 1.0, "texture": ExtResource("f26")}, {"duration": 1.0, "texture": ExtResource("f27")}, {"duration": 1.0, "texture": ExtResource("f28")}, {"duration": 1.0, "texture": ExtResource("f29")}], "loop": false, "name": &"mantle", "speed": 10.0},
+{"frames": [{"duration": 1.0, "texture": ExtResource("f30")}, {"duration": 1.0, "texture": ExtResource("f31")}], "loop": false, "name": &"wall_jump", "speed": 10.0},
+{"frames": [{"duration": 1.0, "texture": ExtResource("f32")}, {"duration": 1.0, "texture": ExtResource("f33")}], "loop": true, "name": &"dash", "speed": 12.0},
+{"frames": [{"duration": 1.0, "texture": ExtResource("f34")}, {"duration": 1.0, "texture": ExtResource("f35")}, {"duration": 1.0, "texture": ExtResource("f36")}], "loop": false, "name": &"attack", "speed": 9.0},
+{"frames": [{"duration": 1.0, "texture": ExtResource("f37")}, {"duration": 1.0, "texture": ExtResource("f38")}], "loop": true, "name": &"parry", "speed": 8.0},
+{"frames": [{"duration": 1.0, "texture": ExtResource("f39")}, {"duration": 1.0, "texture": ExtResource("f40")}], "loop": false, "name": &"hurt", "speed": 8.0},
+{"frames": [{"duration": 1.0, "texture": ExtResource("f41")}, {"duration": 1.0, "texture": ExtResource("f42")}, {"duration": 1.0, "texture": ExtResource("f43")}], "loop": false, "name": &"dead", "speed": 6.0},
+{"frames": [{"duration": 1.0, "texture": ExtResource("f44")}, {"duration": 1.0, "texture": ExtResource("f45")}], "loop": false, "name": &"land", "speed": 12.0}]

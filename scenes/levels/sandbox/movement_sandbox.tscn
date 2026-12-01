@@ -1,14 +1,23 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/movement_sandbox.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2"]
 [ext_resource type="Script" path="res://scripts/camera/follow_camera.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/ui/settings_menu.gd" id="settings"]
+[ext_resource type="Script" path="res://scripts/ui/combat_presentation.gd" id="feedback"]
+[ext_resource type="Resource" path="res://data/presentation/default_feedback.tres" id="profile"]
+
+[ext_resource type="Resource" path="res://data/levels/traversal_grove.tres" id="grove_layout"]
+
+[ext_resource type="Script" path="res://scripts/ui/failure_menu.gd" id="failure_menu"]
+
 [sub_resource type="StyleBoxFlat" id="Panel"]
 bg_color = Color(0.03, 0.06, 0.09, 0.9)
 
 [node name="MovementSandbox" type="Node2D"]
 process_mode = 3
 script = ExtResource("1")
+traversal_layout = ExtResource("grove_layout")
 
 [node name="Player" parent="." instance=ExtResource("2")]
 process_mode = 1
@@ -20,8 +29,8 @@ position_smoothing_enabled = true
 position_smoothing_speed = 7.0
 limit_left = 0
 limit_top = -1000
-limit_right = 3200
-limit_bottom = 1300
+limit_right = 6800
+limit_bottom = 1450
 script = ExtResource("3")
 target = NodePath("../Player")
 
@@ -30,8 +39,8 @@ target = NodePath("../Player")
 [node name="Instructions" type="Label" parent="HUD"]
 offset_left = 32.0
 offset_top = 24.0
-text = "MOVEMENT SANDBOX | PLACEHOLDER - NO CANON
-A/D or arrows: Move | Space: Jump | Shift: Dash | R: Respawn | Esc: Pause"
+offset_bottom = 58.0
+text = "LABORATORY / TRAVERSAL GROVE | N: GUIDED TUTORIAL | NO CANON"
 theme_override_font_sizes/font_size = 24
 
 [node name="PauseLabel" type="Label" parent="HUD"]
@@ -40,3 +49,36 @@ offset_left = 780.0
 offset_top = 450.0
 text = "PAUSED - Esc to resume"
 theme_override_font_sizes/font_size = 32
+
+[node name="Status" type="Label" parent="HUD"]
+offset_left = 32.0
+offset_top = 108.0
+offset_bottom = 144.0
+theme_override_font_sizes/font_size = 24
+text = "HP 100 | E: arena | K: parry"
+
+[node name="CombatCue" type="Label" parent="HUD"]
+offset_left = 32.0
+offset_top = 160.0
+offset_bottom = 198.0
+theme_override_font_sizes/font_size = 28
+text = ""
+
+[node name="Controls" type="Label" parent="HUD"]
+offset_left = 32.0
+offset_top = 64.0
+offset_bottom = 98.0
+theme_override_font_sizes/font_size = 22
+text = "A/D: Move | Space: Jump | Shift: Dash | J: Combo | K: Parry | N: Tutorial | T: Grove | F: Encounter | B: Boss | E: Travel | R: Retry | Esc: Pause"
+
+[node name="Presentation" type="CanvasLayer" parent="." node_paths=PackedStringArray("player", "camera")]
+script = ExtResource("feedback")
+player = NodePath("../Player")
+camera = NodePath("../CameraRig")
+profile = ExtResource("profile")
+[node name="SettingsMenu" type="CanvasLayer" parent="."]
+script = ExtResource("settings")
+
+[node name="FailureMenu" type="CanvasLayer" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("failure_menu")
+player = NodePath("../Player")

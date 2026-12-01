@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="TraversalLayout" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/resources/traversal_layout.gd" id="1"]
+[resource]
+script = ExtResource("1")
+platforms = Array[Rect2]([Rect2(3200, 900, 620, 240), Rect2(3820, 1140, 2060, 120), Rect2(3900, 740, 140, 400), Rect2(4220, 650, 220, 490), Rect2(4640, 420, 180, 720), Rect2(5000, 580, 220, 560), Rect2(5520, 700, 140, 440), Rect2(5880, 860, 920, 400)])
+checkpoints = {&"grove_rest": Vector2(4320, 650), &"canopy_rest": Vector2(5100, 580)}

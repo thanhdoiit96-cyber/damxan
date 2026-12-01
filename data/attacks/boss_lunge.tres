@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/resources/attack_data.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = &"boss_lunge"
+damage = 25.0
+startup_s = 0.05
+active_s = 0.18
+recovery_s = 0.2
+hitbox_size = Vector2(100, 72)
+hitbox_offset = Vector2(65, -36)

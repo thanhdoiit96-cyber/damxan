@@ -1,4 +1,9 @@
 # QA matrix (chưa chạy)
+
+Phần bảng bên dưới là matrix kỹ thuật gốc; kết quả thực chạy nằm trong các báo cáo QA theo phiên bản. Cảm giác chơi/độ khó được hoãn theo quyết định ngày 2026-12-01, chờ màn chơi và presentation đại diện. Dùng [checklist nghiệm thu người chơi](playtest-acceptance-checklist.md) để mở lại; các test tự động không thay thế lượt nghiệm thu đó.
+
+Coverage traversal mới (double jump, grip, climb, mantle, headroom, interrupt, checkpoints, animation/VFX) có 37 kiểm tra tại `tests/advanced_traversal_regression.gd`; bằng chứng và input-only route tại [advanced-traversal-qa.md](advanced-traversal-qa.md). Profile nhảy đơn vẫn được thử riêng bằng extra_jumps=0; kết quả đó không có nghĩa prototype hiện tại cấm double jump.
+
 | ID | Scenario | Expected |
 |---|---|---|
 | MOV01 | Jump 80ms sau rời mép | Coyote jump thành công |

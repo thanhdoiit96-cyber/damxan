@@ -1,7 +1,21 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1"]
 [ext_resource type="Resource" path="res://data/player/default_movement.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/components/melee_combat.gd" id="3"]
+[ext_resource type="Resource" path="res://data/attacks/sandbox_light.tres" id="4"]
+
+[ext_resource type="Script" path="res://scripts/components/health_component.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/components/hurtbox.gd" id="6"]
+[ext_resource type="Resource" path="res://data/attacks/combo_1.tres" id="7"]
+[ext_resource type="Resource" path="res://data/attacks/combo_2.tres" id="8"]
+[ext_resource type="Resource" path="res://data/attacks/combo_3.tres" id="9"]
+
+[ext_resource type="Script" path="res://scripts/player/traversal_motor.gd" id="traversal"]
+
+[ext_resource type="Script" path="res://scripts/player/player_visuals.gd" id="visuals"]
+[ext_resource type="SpriteFrames" path="res://data/player/player_frames.tres" id="frames"]
+
 [sub_resource type="RectangleShape2D" id="Body"]
 size = Vector2(32, 64)
 
@@ -15,6 +29,29 @@ movement = ExtResource("2")
 position = Vector2(0, -32)
 shape = SubResource("Body")
 
-[node name="Placeholder" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(-16, 0, 16, 0, 16, -64, -16, -64)
-color = Color(0.95, 0.71, 0.3, 1)
+[node name="Combat" type="Node2D" parent="."]
+script = ExtResource("3")
+attack = ExtResource("4")
+combo = Array[Resource]([ExtResource("7"), ExtResource("8"), ExtResource("9")])
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("5")
+invulnerability_s = 0.45
+[node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]
+position = Vector2(0, -32)
+collision_layer = 32
+collision_mask = 0
+script = ExtResource("6")
+health = NodePath("../Health")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("Body")
+
+[node name="Traversal" type="Node" parent="."]
+script = ExtResource("traversal")
+
+[node name="Visuals" type="Node2D" parent="."]
+script = ExtResource("visuals")
+[node name="Sprite" type="AnimatedSprite2D" parent="Visuals"]
+position = Vector2(0, -40)
+sprite_frames = ExtResource("frames")
+animation = &"idle"

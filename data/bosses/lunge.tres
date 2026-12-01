@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BossPattern" load_steps=3 format=3]
+[ext_resource type="Script" path="res://scripts/resources/boss_pattern.gd" id="1"]
+[ext_resource type="Resource" path="res://data/attacks/boss_lunge.tres" id="2"]
+[resource]
+script = ExtResource("1")
+label = "LUNGE"
+attack = ExtResource("2")
+telegraph_s = 0.85
+recover_s = 1.1
+lunge_speed = 220.0

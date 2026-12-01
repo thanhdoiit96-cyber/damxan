@@ -37,3 +37,6 @@ Mở project.godot, nhấn F5. A/D hoặc mũi tên để đi; Space nhảy; Shi
 4. Kiểm tra cảm giác điều khiển và camera trên cửa sổ thật; chưa có bằng chứng kiểm thử hình ảnh hay benchmark FPS.
 
 M1: IN_PROGRESS cho đến khi nghiệm thu trực tiếp. Controller/remap chưa triển khai. Canon vẫn BLOCKED_CANON. Bước tiếp theo sau nghiệm thu M1: combat một đòn và mục tiêu tập luyện theo contracts.md, rồi mới mở rộng quái/combo.
+
+
+Latest recovery behavior and verification: [recovery QA](recovery-qa.md). Session snapshots survive scene changes; disk progress saving is not implemented.

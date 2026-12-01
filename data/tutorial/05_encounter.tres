@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TutorialLesson" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/resources/tutorial_lesson.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = &"encounter"
+title = "Defeat Guard and Brute"
+hint = "Use combo, dodge or parry to defeat both enemies. They take turns attacking; R retries the court."
+required_events = Array[StringName]([])
+reach_x = -1.0
+condition_key = &"enemies_defeated"
+checkpoint_title = "Training court"
+checkpoint_id = &"mixed_court"
+checkpoint_position = Vector2(2710, 900)
+gate_x = 3260.0
+floor_y = 900.0

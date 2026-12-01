@@ -1,27 +1,62 @@
 # Dam Xan - Godot 2D scaffold
 
-Open project.godot in Godot 4.7.2 and press F5 to run the movement sandbox.
+**Đổi phím:** P → Keyboard controls → chọn Primary/Alternate rồi nhấn phím mới. Có kiểm tra trùng, hủy và khôi phục mặc định; cấu hình được lưu. Xem [keyboard QA](docs/keybindings-qa.md). Vòng kiểm tra export toàn tuyến/profiling được [hoãn theo checklist](docs/deferred-export-checklist.md) để ưu tiên hoàn thiện prototype.
+
+Bản Windows độc lập: giải nén [ZIP prototype](builds/DamXanPrototype-Windows-x64.zip), chạy `DamXanPrototype.exe` và giữ `.pck` cạnh file chạy. Xem [Windows export QA](docs/windows-export-qa.md) để biết kết quả kiểm tra, save và lệnh build lại. Đây là phác thảo chưa duyệt.
+
+**Progress save v1:** tutorial tự lưu checkpoint/bài đã mở và khôi phục khi mở game; khu laboratory/boss đã ghé cũng được giữ. N tạo tutorial mới và ghi reset. Chi tiết, phạm vi và kiểm tra mới nhất tại [progress save QA](docs/progress-save-qa.md); mục này thay thế các ghi chú “chỉ lưu trong phiên” ở tài liệu cũ.
+
+**Trạng thái thiết kế: PHÁC THẢO / CHƯA DUYỆT.** Nhân vật, quái, boss, vũ khí, animation, hiệu ứng và props hiện phục vụ prototype, chưa phải thiết kế chính thức. Đã thêm biển đường, đèn checkpoint và cọc cờ đấu trường; xem [route props QA](docs/route-props-qa.md).
+
+Guard, Brute và boss tutorial đã có puppet vector với animation bước, báo đòn, tấn công, hồi chiêu, choáng và gục. Xem [opponent presentation QA](docs/opponent-presentation-qa.md) và [ảnh đối thủ](docs/evidence/opponents.png).
+
+## Tutorial liền mạch — màn mở đầu
+
+**F5** chạy bảy bài: di chuyển → combo → nhảy đôi → parry → hai quái → bám/leo Grove → boss tutorial. **R** thử lại checkpoint và giữ bài đã xong; **E** bắt đầu boss khi sẵn sàng; **N** bắt đầu lại toàn tuyến.
+
+**L** vào laboratory để thử cơ chế riêng. Tại laboratory: **T** mở Grove, **F** mở encounter, **B** mở boss riêng, **N** mở tutorial mới. L giữ tiến trình course trong phiên chơi; N tạo tutorial mới. Tiến trình chưa lưu ra đĩa và bị xóa khi đóng game.
+
+Xem [thiết kế tuyến](docs/design/guided-tutorial.md), [QA](docs/tutorial-qa.md) và [ảnh mở đầu](docs/evidence/tutorial-entry.png).
+
+## Traversal Grove — bản mới
+
+Từ tutorial nhấn **L**, rồi **T** vào nhánh rừng/vách đá riêng. **Space, nhả, Space** để nhảy đôi; **giữ C** để bám mặt đá có dây leo; **W/S** để leo; **W hoặc Space khi treo mép** để trèo lên; **Space trên tường** để bật khỏi tường. Nhả C để buông. **R** về checkpoint, **E** về khu thử cũ.
+
+Nhân vật có 16 clip animation / 46 SVG frame gốc, hiệu ứng traversal và hai checkpoint mới. Xem [ảnh Grove](docs/evidence/grove-overview.png), [báo cáo QA](docs/advanced-traversal-qa.md), [thiết kế nhân vật](docs/design/character-traversal.md), [thiết kế map](docs/design/terrain-and-levels.md) và [animation/VFX](docs/design/animation-vfx-contract.md).
+
+Open project.godot in Godot 4.7.2 and press F5 for the guided tutorial. L opens the standalone laboratory.
 A/D or arrow keys: move. Space: jump. Shift: dash. R: respawn. Esc: pause/resume.
 All sandbox visuals are original geometric placeholders with no chapter content.
 
 ## Structure
 
 - scenes/player: reusable CharacterBody2D scene, foot pivot and collision.
-- scenes/levels/sandbox: runnable main scene.
+- scenes/levels/tutorial: guided tutorial main scene.
+- scenes/levels/sandbox: standalone laboratory and boss tests.
 - scenes/levels/chapters: reserved until approved canon is available.
-- scenes/enemies, bosses, ui, vfx: reserved feature scenes.
+- scenes/enemies, bosses: reusable opponents; ui/vfx scene folders remain available for future composition.
 - scripts/player, camera, levels: simulation and presentation scripts.
 - scripts/resources: typed Resource definitions.
-- scripts/components, services: reserved shared modules.
+- scripts/components, services: shared combat components, settings and coordination.
 - data/player: editable movement tuning Resource.
-- data/attacks, enemies, levels: reserved content data.
+- data/attacks, enemies, levels, tutorial: tuning and authored layout/lesson Resources.
 - assets/sprites, audio, shaders: reserved licensed assets.
-- tests: headless integration smoke test.
-- tools: reserved project tooling.
+- tests: regression suites, metrics and input-only playthroughs.
+- tools: sprite generator and render capture scripts.
 - docs: source specifications, contracts, roadmap, canon register, QA and ADR.
 
-Reserved directories contain .gitkeep only. Combat, enemies, save, controller support and input remapping are not implemented.
+Combat now includes a single melee attack (J) and a training dummy with health feedback; R resets the dummy and player. See docs/combat-qa.md for implementation and verification.
+Latest: three-hit combo (J during recovery), directional parry (K), player health and one melee enemy AI. E switches between movement start and the combat arena; R resets the encounter. See docs/combo-parry-ai-qa.md for current rules and test evidence.
+New mixed encounter: press F to fight Guard and Brute with coordinated attack turns. R retries inside the arena; E leaves. Telegraph bars/arrows and combo-window cues are visible. See docs/encounter-qa.md and docs/evidence/encounter.png for latest verification.
+Boss sandbox: B opens the separate two-phase boss arena; E starts, R retries from checkpoint, B returns. See docs/boss-qa.md and docs/evidence/boss.png. Boss patterns are Resources under data/bosses; all content is non-canon placeholder.
+The current boss is classified as a tutorial encounter; its easy profile is not the target difficulty for main-level bosses. The center column is now jumpable in both directions. Latest feedback and route checks: [playtest feedback](docs/playtest-feedback.md).
+Presentation: P opens shared settings (SFX volume/mute, reduced flash, disable shake, menu/feedback text size). Settings persist separately from progress saves. HP/cooldown bars and HIT/PARRY/HURT feedback are available in both sandboxes. See [presentation QA](docs/presentation-qa.md).
+Unused module directories contain .gitkeep only. Progress saves and keyboard remapping are implemented; controller support is not implemented.
 Original skill payloads remain in the source Downloads folder, loaded into session context only.
 See docs/setup-report.md for verification and limitations.
 
+Player feel/difficulty acceptance is deferred until a representative level, characters and effects are available. Reopen using [the playtest acceptance checklist](docs/playtest-acceptance-checklist.md); presentation development can continue meanwhile.
+
 Movement QA and latest evidence: docs/movement-qa.md.
+
+Khi thất bại hoặc rơi khỏi map, chọn **R / Return to latest checkpoint** hoặc **Choose an unlocked area**. Khu chưa mở bị khóa; quay lại bài cũ giữ lịch sử hoàn thành trong phiên chơi. Xem [recovery QA](docs/recovery-qa.md).

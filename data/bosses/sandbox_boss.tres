@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BossConfig" load_steps=5 format=3]
+[ext_resource type="Script" path="res://scripts/resources/boss_config.gd" id="1"]
+[ext_resource type="Resource" path="res://data/bosses/slow_sweep.tres" id="2"]
+[ext_resource type="Resource" path="res://data/bosses/fast_sweep.tres" id="3"]
+[ext_resource type="Resource" path="res://data/bosses/lunge.tres" id="4"]
+[resource]
+script = ExtResource("1")
+display_name = "TUTORIAL BOSS"
+encounter_role = &"tutorial"
+phase_one = Array[Resource]([ExtResource("2")])
+phase_two = Array[Resource]([ExtResource("3"), ExtResource("4")])

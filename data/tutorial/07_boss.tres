@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TutorialLesson" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/resources/tutorial_lesson.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = &"boss"
+title = "Defeat the tutorial boss"
+hint = "E starts the final lesson when ready: watch wind-up, K to parry, J during recovery. Below half HP the boss alternates sweep and lunge."
+required_events = Array[StringName]([&"boss_started"])
+reach_x = -1.0
+condition_key = &"boss_defeated"
+checkpoint_title = "Boss rest"
+checkpoint_id = &"boss_rest"
+checkpoint_position = Vector2(6000, 860)
+gate_x = -1.0
+floor_y = 860.0

@@ -29,6 +29,10 @@ func _run() -> void:
 	sandbox = load("res://scenes/levels/sandbox/movement_sandbox.tscn").instantiate()
 	root.add_child(sandbox)
 	player = sandbox.get_node("Player")
+	player.movement = player.movement.duplicate()
+	player.movement.extra_jumps = 0
+	player.traversal.config = player.movement
+	player.air_jumps_left = 0
 	await ticks(60)
 	check(player.is_on_floor(), "initial landing")
 	# Leave the real gap edge, then jump inside the coyote window.
@@ -53,7 +57,7 @@ func _run() -> void:
 	await ticks(3)
 	Input.action_press("jump")
 	await ticks(1)
-	check(player.velocity.y > -300.0, "no air double jump")
+	check(player.velocity.y > -300.0, "single-jump profile rejects extra jump")
 	Input.action_release("jump")
 	# Expired coyote window must not grant an air jump.
 	await reset_at(Vector2(1100, 930))
@@ -93,7 +97,8 @@ func _run() -> void:
 	player.respawn()
 	check(player.global_position == player.spawn_position and player.velocity == Vector2.ZERO, "respawn resets transform and velocity")
 	await reset_at(Vector2(180, 1450))
-	check(player.position.y < 1000.0, "fall respawns automatically")
+	check(player.health.current_health == 0 and player.state == SandboxPlayer.State.DEAD, "fall triggers recoverable defeat")
+	player.respawn()
 	# Walk up the actual slope.
 	await reset_at(Vector2(1660, 900))
 	Input.action_press("move_right")

@@ -1,0 +1,439 @@
+extends "res://scripts/levels/movement_sandbox.gd"
+
+@export var tutorial_flow: TutorialFlow
+var section_saves: Dictionary = {}
+var boss_fight_started: bool = false
+var progress: TutorialProgress
+var gates: Array[StaticBody2D] = []
+var partner: SandboxGuard
+var tutorial_boss: SandboxBoss
+var lesson_checkpoints: Dictionary = {}
+var checkpoint_labels: Dictionary = {}
+var boss_cue: AudioStreamPlayer
+var boss_bar: ProgressBar
+var completion_panel: PanelContainer
+var replay_button: Button
+var course_background: ColorRect
+var lesson_hint: Label
+
+func _ready() -> void:
+	super._ready()
+	$HUD/Instructions.text = "GUIDED TUTORIAL | NON-CANON PROTOTYPE"
+	$HUD/Controls.text = "A/D: move | Space: double jump | C + W/S: climb | J: combo | K: parry | P: settings | R: checkpoint | L: lab | N: restart"
+	$HUD/CombatCue.add_theme_font_size_override("font_size", 23)
+	$HUD/CombatCue.offset_right = 1880
+	$HUD/CombatCue.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	$TrainingDummy/Label.position = Vector2(-48, -150)
+	partner = $SandboxGuard
+	coordinator = AttackCoordinator.new()
+	coordinator.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(coordinator)
+	brute = preload("res://scenes/enemies/sandbox_brute.tscn").instantiate()
+	brute.name = "SandboxBrute"
+	brute.position = Vector2(3090, 900)
+	brute.target = player
+	brute.coordinator = coordinator
+	add_child(brute)
+	player.respawned.connect(brute.reset)
+	tutorial_boss = preload("res://scenes/bosses/sandbox_boss.tscn").instantiate()
+	tutorial_boss.name = "TutorialBoss"
+	tutorial_boss.position = Vector2(6550, 860)
+	tutorial_boss.target = player
+	tutorial_boss.config = tutorial_boss.config.duplicate()
+	tutorial_boss.config.arena_left = 5920
+	tutorial_boss.config.arena_right = 6740
+	add_child(tutorial_boss)
+	player.respawned.connect(tutorial_boss.reset)
+	boss_cue = AudioStreamPlayer.new()
+	boss_cue.bus = "SFX"
+	boss_cue.volume_db = -12
+	var data := PackedByteArray()
+	data.resize(4410)
+	for sample in range(2205):
+		data.encode_s16(sample * 2, int(3000 * sin(PI * sample / 2205.0) * sin(TAU * 660 * sample / 22050.0)))
+	var wave := AudioStreamWAV.new()
+	wave.format = AudioStreamWAV.FORMAT_16_BITS
+	wave.mix_rate = 22050
+	wave.data = data
+	boss_cue.stream = wave
+	add_child(boss_cue)
+	tutorial_boss.telegraph_started.connect(func(_name: String) -> void:
+		if DisplayServer.get_name() != "headless":
+			boss_cue.play())
+	progress = TutorialProgress.new()
+	progress.flow = tutorial_flow
+	add_child(progress)
+	progress.lesson_changed.connect(_lesson_changed)
+	progress.tutorial_completed.connect(_completed)
+	player.movement_event.connect(_movement_proof)
+	player.combat.hit_confirmed.connect(_combat_proof)
+	player.health.parried.connect(_parry_proof)
+	player.respawned.connect(_retry_lesson)
+	for lesson in tutorial_flow.lessons:
+		var gate: StaticBody2D = preload("res://scripts/levels/lesson_gate.gd").new()
+		gate.position.x = lesson.gate_x
+		gate.floor_y = lesson.floor_y
+		add_child(gate)
+		gates.append(gate)
+		if lesson.gate_x < 0:
+			gate.set_open(true)
+		_add_lesson_checkpoint(lesson)
+	_build_course_hud()
+	progress.capture_checkpoint(&"entry")
+	lesson_checkpoints[&"entry"] = true
+	checkpoint_labels[&"entry"].text = "CHECKPOINT ACTIVE"
+	player.spawn_position = tutorial_flow.lessons[0].checkpoint_position
+	_apply_lesson()
+	var session: Node = get_node("/root/RunSession")
+	if not session.tutorial_state.is_empty():
+		_restore_recovery_state(session.tutorial_state)
+	if str(session.pending_destination).begins_with("lesson/"):
+		var destination: StringName = session.pending_destination
+		session.pending_destination = &""
+		visit_unlocked_section(destination)
+	store_recovery_state()
+
+func _label(_at: Vector2, _text: String) -> void:
+	# Debug station labels belong to the laboratory. Course instructions use the HUD.
+	pass
+
+func _add_lesson_checkpoint(lesson: TutorialLesson) -> void:
+	for existing in checkpoint_labels.values():
+		if existing.get_parent().position == lesson.checkpoint_position:
+			checkpoint_labels[lesson.checkpoint_id] = existing
+			return
+	var marker := Node2D.new()
+	marker.position = lesson.checkpoint_position
+	var pole := Line2D.new()
+	pole.points = PackedVector2Array([Vector2.ZERO, Vector2(0, -64)])
+	pole.default_color = Color("b9d9b2")
+	pole.width = 3
+	marker.add_child(pole)
+	var flag := Polygon2D.new()
+	flag.polygon = PackedVector2Array([Vector2(0, -64), Vector2(28, -54), Vector2(0, -44)])
+	flag.color = Color("79aa9a")
+	marker.add_child(flag)
+	var label := Label.new()
+	label.position = Vector2(-64, -98)
+	label.add_theme_font_size_override("font_size", 16)
+	label.text = "CHECKPOINT"
+	marker.add_child(label)
+	add_child(marker)
+	checkpoint_labels[lesson.checkpoint_id] = label
+
+func _build_course_hud() -> void:
+	course_background = ColorRect.new()
+	course_background.color = Color(0.035, 0.075, 0.11, 0.94)
+	course_background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	course_background.size = Vector2(1920, 270)
+	$HUD.add_child(course_background)
+	$HUD.move_child(course_background, 0)
+	lesson_hint = Label.new()
+	lesson_hint.position = Vector2(32, 222)
+	lesson_hint.add_theme_font_size_override("font_size", 20)
+	$HUD.add_child(lesson_hint)
+	boss_bar = ProgressBar.new()
+	boss_bar.position = Vector2(32, 328)
+	boss_bar.size = Vector2(1450, 22)
+	boss_bar.show_percentage = false
+	boss_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var boss_background := StyleBoxFlat.new()
+	boss_background.bg_color = Color("142a35")
+	var boss_fill := StyleBoxFlat.new()
+	boss_fill.bg_color = Color("b54379")
+	boss_bar.add_theme_stylebox_override("background", boss_background)
+	boss_bar.add_theme_stylebox_override("fill", boss_fill)
+	$HUD.add_child(boss_bar)
+	completion_panel = PanelContainer.new()
+	completion_panel.position = Vector2(510, 365)
+	completion_panel.size = Vector2(900, 320)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("102731")
+	completion_panel.add_theme_stylebox_override("panel", style)
+	var margin := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 32)
+	completion_panel.add_child(margin)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 22)
+	margin.add_child(column)
+	var heading := Label.new()
+	heading.text = "TUTORIAL COMPLETE"
+	heading.add_theme_font_size_override("font_size", 32)
+	column.add_child(heading)
+	var description := Label.new()
+	description.text = "Movement, traversal, combat and tutorial boss completed."
+	description.add_theme_font_size_override("font_size", 22)
+	column.add_child(description)
+	replay_button = Button.new()
+	replay_button.text = "Replay tutorial (N)"
+	replay_button.pressed.connect(_restart_course)
+	column.add_child(replay_button)
+	var lab_button := Button.new()
+	lab_button.text = "Open laboratory (L)"
+	lab_button.pressed.connect(_open_lab)
+	column.add_child(lab_button)
+	$HUD.add_child(completion_panel)
+	completion_panel.hide()
+
+func _movement_proof(kind: StringName) -> void:
+	if player.health.current_health > 0:
+		progress.record_event(kind)
+
+func _combat_proof(event: DamageEvent) -> void:
+	if event.target_id == $TrainingDummy/Health.get_instance_id() and event.tags.has(&"combo_3"):
+		progress.record_event(&"combo_finisher")
+
+func _parry_proof(event: DamageEvent) -> void:
+	if event.source_id == partner.combat.get_instance_id():
+		progress.record_event(&"partner_parry")
+
+func _set_actor_active(actor: Node2D, active: bool) -> void:
+	actor.process_mode = Node.PROCESS_MODE_PAUSABLE if active else Node.PROCESS_MODE_DISABLED
+	actor.visible = active
+	actor.get_node("Hurtbox").set_deferred("collision_layer", 64 if active else 0)
+	if not active:
+		actor.get_node("Combat").cancel()
+
+func _apply_lesson() -> void:
+	var id: StringName = progress.lesson().id
+	var parry_lesson: bool = id == &"parry"
+	var mixed: bool = id == &"encounter"
+	partner.coordinator = coordinator if mixed else null
+	$TrainingDummy.visible = id == &"combo"
+	$TrainingDummy/Hurtbox.set_deferred("collision_layer", 64 if id == &"combo" else 0)
+	_set_actor_active(partner, parry_lesson or mixed)
+	_set_actor_active(brute, mixed)
+	partner.health.invulnerability_left = INF if parry_lesson else 0.0
+	_set_actor_active(tutorial_boss, id == &"boss")
+	if id == &"boss" and boss_fight_started:
+		tutorial_boss.start()
+	traversal_active = id == &"traversal"
+	for index in range(gates.size()):
+		gates[index].set_open(index != progress.lesson_index or tutorial_flow.lessons[index].gate_x < 0)
+
+func _lesson_changed(_index: int) -> void:
+	call_deferred("store_recovery_state")
+	if progress.lesson().id == &"boss":
+		boss_fight_started = false
+	_apply_lesson()
+	if progress.lesson().id == &"boss" and player.position.x >= 5880 and player.is_on_floor():
+		var checkpoint: TutorialLesson = progress.lesson()
+		_activate_checkpoint(checkpoint.checkpoint_id, checkpoint.checkpoint_position)
+
+func _retry_lesson() -> void:
+	if progress == null or progress.completed:
+		return
+	progress.retry_current()
+	if progress.lesson().id == &"boss":
+		boss_fight_started = progress.proofs.has(&"boss_started")
+	$TrainingDummy.reset()
+	coordinator.reset()
+	boss_cue.stop()
+	_apply_lesson()
+	$CameraRig._snap_to_target()
+
+func start_boss() -> void:
+	if progress.lesson().id != &"boss" or boss_fight_started or progress.completed or get_tree().paused or player.health.current_health <= 0:
+		return
+	boss_fight_started = true
+	player.clear_input_buffer()
+	progress.record_event(&"boss_started")
+	progress.capture_checkpoint(progress.checkpoint_id)
+	tutorial_boss.start()
+
+func _completed() -> void:
+	call_deferred("store_recovery_state")
+	for gate in gates:
+		gate.set_open(true)
+	player.clear_input_buffer()
+	player.process_mode = Node.PROCESS_MODE_DISABLED
+	boss_cue.stop()
+	completion_panel.show()
+	$HUD/Controls.text = "N: replay course | L: laboratory | P: settings"
+	replay_button.grab_focus()
+
+func _activate_checkpoint(id: StringName, at: Vector2) -> void:
+	if progress.checkpoint_id == id:
+		return
+	player.spawn_position = at
+	progress.capture_checkpoint(id)
+	call_deferred("store_recovery_state")
+	if not lesson_checkpoints.has(id):
+		lesson_checkpoints[id] = true
+		player.health.reset()
+	if checkpoint_labels.has(id):
+		checkpoint_labels[id].text = "CHECKPOINT ACTIVE"
+
+func _physics_process(delta: float) -> void:
+	if progress == null or get_tree().paused or progress.completed or player.health.current_health <= 0:
+		return
+	super._physics_process(delta)
+	var lesson: TutorialLesson = progress.lesson()
+	if player.is_on_floor() and absf(player.position.x - lesson.checkpoint_position.x) < 80 and absf(player.position.y - lesson.checkpoint_position.y) < 4:
+		_activate_checkpoint(lesson.checkpoint_id, lesson.checkpoint_position)
+	if lesson.id == &"traversal":
+		for id in traversal_layout.checkpoints:
+			var at: Vector2 = traversal_layout.checkpoints[id]
+			if player.is_on_floor() and absf(player.position.x - at.x) < 120 and absf(player.position.y - at.y) < 4:
+				_activate_checkpoint(id, at)
+		# Rest before boss is reached on foot, before the boss activates.
+		var boss_checkpoint: TutorialLesson = tutorial_flow.lessons[-1]
+		if player.is_on_floor() and absf(player.position.x - boss_checkpoint.checkpoint_position.x) < 80 and absf(player.position.y - boss_checkpoint.checkpoint_position.y) < 4:
+			_activate_checkpoint(boss_checkpoint.checkpoint_id, boss_checkpoint.checkpoint_position)
+	progress.evaluate({"alive": true, "player_x": player.position.x, "grounded": player.is_on_floor(), "enemies_defeated": partner.health.current_health <= 0 and brute.health.current_health <= 0, "traversal_complete": traversal_completed, "boss_defeated": tutorial_boss.health.current_health <= 0})
+
+func checkpoint_title() -> String:
+	for lesson in tutorial_flow.lessons:
+		if lesson.checkpoint_id == progress.checkpoint_id:
+			return lesson.checkpoint_title
+	return str(tutorial_flow.extra_checkpoint_titles.get(progress.checkpoint_id, "Rest point"))
+
+func _process(delta: float) -> void:
+	super._process(delta)
+	if progress == null:
+		return
+	course_background.size.x = get_viewport().get_visible_rect().size.x
+	var lesson: TutorialLesson = progress.lesson()
+	for marker_label in checkpoint_labels.values():
+		marker_label.get_parent().visible = false
+	checkpoint_labels[lesson.checkpoint_id].get_parent().visible = true
+	if lesson.id == &"traversal" and player.position.x > 5700:
+		checkpoint_labels[&"boss_rest"].get_parent().visible = true
+	if lesson.id == &"parry":
+		partner.get_node("Label").text = "PARRY PARTNER\nSHIELDED\n" + ("WIND-UP" if partner.state == SandboxGuard.State.TELEGRAPH else "WATCH THE STRIKE")
+	$HUD/Status.text = "%s %d / %d | %s" % ["REPLAY" if progress.completed_ids.has(lesson.id) else "LESSON", progress.lesson_index + 1, tutorial_flow.lessons.size(), lesson.title]
+	$HUD/CombatCue.text = "ALL LESSONS COMPLETE | N: replay | L: laboratory" if progress.completed else lesson.hint
+	lesson_hint.text = "Checkpoint: %s | Unlocked: %d / %d | Completed once: %d" % [checkpoint_title(), progress.furthest_lesson_index + 1, tutorial_flow.lessons.size(), progress.completed_ids.size()]
+	boss_bar.visible = lesson.id == &"boss" and not progress.completed
+	if boss_bar.visible:
+		boss_bar.max_value = tutorial_boss.health.max_health
+		boss_bar.value = tutorial_boss.health.current_health
+		lesson_hint.text += " | Boss phase %d, HP %d" % [tutorial_boss.phase_number, tutorial_boss.health.current_health]
+	if lesson.id == &"boss" and not boss_fight_started:
+		$HUD/CombatCue.text = "REST CHECKPOINT | E: begin tutorial boss when ready | R: return to entry"
+	if progress.completed:
+		$HUD/Status.text = "COURSE COMPLETE | %d / %d lessons" % [progress.completed_ids.size(), tutorial_flow.lessons.size()]
+		lesson_hint.text = "All objectives complete. Replay the course or return to the laboratory."
+	if player.health.current_health <= 0:
+		$HUD/CombatCue.text = "DEFEATED | R: retry checkpoint; completed lessons are kept"
+	$HUD/CombatCue.text = get_node("/root/InputBindings").hint($HUD/CombatCue.text)
+	$HUD/Controls.text = get_node("/root/InputBindings").hint("A/D: move | Space: double jump | C + W/S: climb | J: combo | K: parry | P: settings | R: checkpoint | L: lab | N: restart")
+
+func set_paused(value: bool) -> void:
+	super.set_paused(value)
+	if value and tutorial_boss != null:
+		tutorial_boss.interrupt_for_pause()
+		boss_cue.stop()
+
+func _restart_course() -> void:
+	get_node("/root/RunSession").new_tutorial()
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+func _open_lab() -> void:
+	store_recovery_state()
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://scenes/levels/sandbox/movement_sandbox.tscn")
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.echo:
+		return
+	if event.is_action_pressed("pause") and not progress.completed:
+		set_paused(not get_tree().paused)
+	elif not get_tree().paused:
+		if event.is_action_pressed("laboratory"):
+			_open_lab()
+		elif event.is_action_pressed("tutorial"):
+			_restart_course()
+		elif event.is_action_pressed("interact"):
+			start_boss()
+		elif event.is_action_pressed("restart") and not progress.completed:
+			player.respawn()
+
+func recovery_scene_id() -> StringName:
+	return &"tutorial"
+
+func _allowed_checkpoint_positions() -> Dictionary:
+	var positions: Dictionary = {}
+	for index in range(progress.furthest_lesson_index + 1):
+		var lesson: TutorialLesson = tutorial_flow.lessons[index]
+		positions[lesson.checkpoint_id] = lesson.checkpoint_position
+	if progress.furthest_lesson_index >= 5:
+		positions.merge(traversal_layout.checkpoints)
+	return positions
+
+func _remember_section() -> void:
+	if progress == null:
+		return
+	section_saves[progress.lesson().id] = {"checkpoint": progress.checkpoint_id, "proofs": progress.checkpoint_proofs.duplicate()}
+
+func store_recovery_state() -> void:
+	if progress == null or not is_inside_tree():
+		return
+	_remember_section()
+	get_node("/root/RunSession").tutorial_state = {"flow_id": tutorial_flow.id, "lesson": progress.lesson_index, "furthest": progress.furthest_lesson_index, "completed_ids": progress.completed_ids.duplicate(), "sections": section_saves.duplicate(true)}
+	get_node("/root/RunSession").persist()
+
+func _restore_recovery_state(snapshot: Dictionary) -> void:
+	if snapshot.get("flow_id", &"") != tutorial_flow.id:
+		return
+	progress.furthest_lesson_index = clampi(int(snapshot.get("furthest", 0)), 0, tutorial_flow.lessons.size() - 1)
+	progress.completed_ids.clear()
+	for index in range(progress.furthest_lesson_index + 1):
+		var id: StringName = tutorial_flow.lessons[index].id
+		if snapshot.get("completed_ids", []).has(id):
+			progress.completed_ids.append(id)
+	section_saves = snapshot.get("sections", {}).duplicate(true)
+	var index: int = clampi(int(snapshot.get("lesson", 0)), 0, progress.furthest_lesson_index)
+	visit_unlocked_section(StringName("lesson/" + str(tutorial_flow.lessons[index].id)), false)
+	if progress.completed_ids.size() == tutorial_flow.lessons.size():
+		progress.completed = true
+		_completed()
+
+func visit_unlocked_section(destination: StringName, remember: bool = true) -> bool:
+	var index: int = -1
+	for candidate in range(tutorial_flow.lessons.size()):
+		if destination == StringName("lesson/" + str(tutorial_flow.lessons[candidate].id)):
+			index = candidate
+			break
+	if not progress.can_visit(index):
+		return false
+	if remember:
+		_remember_section()
+	var lesson: TutorialLesson = tutorial_flow.lessons[index]
+	var saved: Dictionary = section_saves.get(lesson.id, {})
+	var checkpoint: StringName = saved.get("checkpoint", lesson.checkpoint_id)
+	var positions: Dictionary = _allowed_checkpoint_positions()
+	if not positions.has(checkpoint):
+		checkpoint = lesson.checkpoint_id
+		saved = {}
+	player.spawn_position = positions[checkpoint]
+	player.process_mode = Node.PROCESS_MODE_PAUSABLE
+	completion_panel.hide()
+	$HUD/Controls.text = "A/D: move | Space: double jump | C + W/S: climb | J: combo | K: parry | P: settings | R: checkpoint | L: lab | N: restart"
+	traversal_completed = false
+	progress.visit(index)
+	progress.proofs.clear()
+	for event in lesson.required_events:
+		if event != &"boss_started" and saved.get("proofs", {}).get(event, false) == true:
+			progress.proofs[event] = true
+	progress.capture_checkpoint(checkpoint)
+	boss_fight_started = false
+	player.respawn()
+	store_recovery_state()
+	return true
+
+func retry_from_failure() -> void:
+	player.respawn()
+	store_recovery_state()
+
+func recovery_options() -> Array[Dictionary]:
+	store_recovery_state()
+	return get_node("/root/RunSession").options()
+
+func recover_to(destination: StringName) -> bool:
+	store_recovery_state()
+	if str(destination).begins_with("lesson/"):
+		return visit_unlocked_section(destination)
+	return get_node("/root/RunSession").open_destination(destination)

@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/levels/route_props.gd" id="1"]
+[node name="RouteProps" type="Node2D"]
+script = ExtResource("1")
+signs = Array[Vector2]([Vector2(500, 900), Vector2(2330, 900), Vector2(3410, 900), Vector2(5140, 580), Vector2(6180, 860)])
+sign_titles = Array[String](["JUMP >", "PRACTICE", "CLIMB >", "CANOPY >", "ARENA >"])
+rest_points = Array[Vector2]([Vector2(2710, 900), Vector2(3350, 900), Vector2(4320, 650), Vector2(5100, 580), Vector2(6000, 860)])
+arena_posts = Array[Vector2]([Vector2(2620, 900), Vector2(3160, 900), Vector2(6040, 860), Vector2(6720, 860)])

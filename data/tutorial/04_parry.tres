@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TutorialLesson" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/resources/tutorial_lesson.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = &"parry"
+title = "Parry the training partner once"
+hint = "Continue to the training court. Face the partner; K just before the strike. The partner is shielded for this lesson."
+required_events = Array[StringName]([&"partner_parry"])
+reach_x = -1.0
+condition_key = &""
+checkpoint_title = "Training court"
+checkpoint_id = &"court_entry"
+checkpoint_position = Vector2(2710, 900)
+gate_x = 3060.0
+floor_y = 900.0

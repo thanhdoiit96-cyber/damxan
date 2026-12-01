@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TutorialLesson" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/resources/tutorial_lesson.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = &"traversal"
+title = "Climb the Grove and reach the exit"
+hint = "Follow the Grove. Hold C + W/S on vines; W or Space at a ledge mantles. Complete a mantle and reach the exit."
+required_events = Array[StringName]([&"mantle_completed"])
+reach_x = -1.0
+condition_key = &"traversal_complete"
+checkpoint_title = "Grove entrance"
+checkpoint_id = &"grove_entry"
+checkpoint_position = Vector2(3350, 900)
+gate_x = 6660.0
+floor_y = 860.0

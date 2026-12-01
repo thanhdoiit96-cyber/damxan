@@ -1,0 +1,100 @@
+[gd_scene load_steps=13 format=3]
+[ext_resource type="Script" path="res://scripts/levels/boss_sandbox.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/sandbox_boss.tscn" id="3"]
+[ext_resource type="Script" path="res://scripts/ui/settings_menu.gd" id="settings"]
+[ext_resource type="Script" path="res://scripts/ui/combat_presentation.gd" id="feedback"]
+[ext_resource type="Resource" path="res://data/presentation/default_feedback.tres" id="profile"]
+[ext_resource type="Script" path="res://scripts/camera/static_camera.gd" id="static_camera"]
+
+[ext_resource type="Script" path="res://scripts/ui/failure_menu.gd" id="failure_menu"]
+
+[sub_resource type="RectangleShape2D" id="Floor"]
+size = Vector2(1920, 80)
+[sub_resource type="RectangleShape2D" id="Wall"]
+size = Vector2(40, 1800)
+[sub_resource type="StyleBoxFlat" id="Panel"]
+bg_color = Color(0.04, 0.07, 0.1, 1)
+[sub_resource type="StyleBoxFlat" id="Fill"]
+bg_color = Color(0.75, 0.25, 0.5, 1)
+[node name="BossSandbox" type="Node2D"]
+process_mode = 3
+script = ExtResource("1")
+[node name="Player" parent="." instance=ExtResource("2")]
+process_mode = 1
+position = Vector2(400, 900)
+[node name="SandboxBoss" parent="." node_paths=PackedStringArray("target") instance=ExtResource("3")]
+position = Vector2(1300, 900)
+target = NodePath("../Player")
+[node name="Camera" type="Camera2D" parent="."]
+script = ExtResource("static_camera")
+position = Vector2(960, 700)
+[node name="Floor" type="StaticBody2D" parent="."]
+position = Vector2(960, 940)
+collision_layer = 1
+collision_mask = 6
+[node name="Shape" type="CollisionShape2D" parent="Floor"]
+shape = SubResource("Floor")
+[node name="Visual" type="Polygon2D" parent="Floor"]
+polygon = PackedVector2Array(-960, -40, 960, -40, 960, 40, -960, 40)
+color = Color(0.23, 0.4, 0.4, 1)
+[node name="LeftWall" type="StaticBody2D" parent="."]
+position = Vector2(0, 500)
+collision_layer = 1
+collision_mask = 6
+[node name="Shape" type="CollisionShape2D" parent="LeftWall"]
+shape = SubResource("Wall")
+[node name="RightWall" type="StaticBody2D" parent="."]
+position = Vector2(1920, 500)
+collision_layer = 1
+collision_mask = 6
+[node name="Shape" type="CollisionShape2D" parent="RightWall"]
+shape = SubResource("Wall")
+[node name="Cue" type="AudioStreamPlayer" parent="."]
+volume_db = -12.0
+[node name="HUD" type="CanvasLayer" parent="."]
+[node name="Title" type="Label" parent="HUD"]
+offset_left = 40.0
+offset_top = 24.0
+theme_override_font_sizes/font_size = 28
+text = "SANDBOX BOSS - NO CANON"
+[node name="Health" type="ProgressBar" parent="HUD"]
+offset_left = 40.0
+offset_top = 72.0
+offset_right = 1880.0
+offset_bottom = 96.0
+theme_override_styles/background = SubResource("Panel")
+theme_override_styles/fill = SubResource("Fill")
+show_percentage = false
+mouse_filter = 2
+[node name="Status" type="Label" parent="HUD"]
+offset_left = 40.0
+offset_top = 120.0
+theme_override_font_sizes/font_size = 24
+[node name="Controls" type="Label" parent="HUD"]
+offset_left = 40.0
+offset_top = 168.0
+theme_override_font_sizes/font_size = 22
+text = "A/D: move | Space: jump | Shift: dash | J: combo | K: parry | E: start fight | Placeholder geometry/audio"
+[node name="CombatCue" type="Label" parent="HUD"]
+offset_left = 40.0
+offset_top = 224.0
+theme_override_font_sizes/font_size = 26
+[node name="Pause" type="Label" parent="HUD"]
+visible = false
+offset_left = 760.0
+offset_top = 420.0
+text = "PAUSED - Esc to resume"
+theme_override_font_sizes/font_size = 32
+
+[node name="Presentation" type="CanvasLayer" parent="." node_paths=PackedStringArray("player", "camera")]
+script = ExtResource("feedback")
+player = NodePath("../Player")
+camera = NodePath("../Camera")
+profile = ExtResource("profile")
+[node name="SettingsMenu" type="CanvasLayer" parent="."]
+script = ExtResource("settings")
+
+[node name="FailureMenu" type="CanvasLayer" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("failure_menu")
+player = NodePath("../Player")

@@ -1,29 +1,159 @@
 extends Node2D
 
+var traversal_active: bool = false
+var traversal_completed: bool = false
+var traversal_checkpoint: StringName = &"grove_entry"
+var checkpoint_markers: Dictionary = {}
+@export var traversal_layout: TraversalLayout
+var encounter_active: bool = false
+var encounter_cleared: bool = false
+var start_position: Vector2
+var coordinator: AttackCoordinator
+var brute: SandboxGuard
 @onready var player: SandboxPlayer = $Player
 @onready var pause_label: Label = $HUD/PauseLabel
 
 func _ready() -> void:
+	start_position = player.spawn_position
+	$CameraRig.limit_right = traversal_layout.right_limit
+	$CameraRig.limit_bottom = traversal_layout.bottom_limit
 	# Independent test stations; no chapter content.
 	_add_platform(Rect2(0, 900, 1050, 80))
 	_add_platform(Rect2(1150, 900, 1050, 80))
 	_add_platform(Rect2(2300, 900, 900, 80))
 	_add_platform(Rect2(400, 820, 120, 24))
 	_add_platform(Rect2(650, 740, 64, 24))
-	_add_platform(Rect2(1250, 790, 260, 24))
-	_add_platform(Rect2(2050, 700, 40, 200))
-	_add_platform(Rect2(-40, -1000, 40, 2300))
-	_add_platform(Rect2(3200, -1000, 40, 2300))
+	_add_platform(Rect2(1250, 790, 260, 24), false)
+	_add_platform(Rect2(2050, 836, 40, 64))
+	_add_platform(Rect2(-40, -1000, 40, 2600), false)
+	_add_platform(Rect2(6800, -1000, 40, 2600), false)
+	var dummy: Node2D = preload("res://scenes/enemies/training_dummy.tscn").instantiate()
+	dummy.name = "TrainingDummy"
+	dummy.position = Vector2(320, 900)
+	add_child(dummy)
+	_label(Vector2(80, 560), "07 COMBAT: J to attack | R resets dummy")
+	var guard: SandboxGuard = preload("res://scenes/enemies/sandbox_guard.tscn").instantiate()
+	guard.name = "SandboxGuard"
+	guard.position = Vector2(2990, 900)
+	guard.target = player
+	add_child(guard)
+	player.respawned.connect(guard.reset)
+	_label(Vector2(2620, 500), "AI ARENA: J combo | K parry | R retry")
+	_add_traversal_grove()
+	add_child(preload("res://scenes/levels/props/route_props.tscn").instantiate())
+	var backdrop: Node2D = preload("res://scripts/levels/forest_backdrop.gd").new()
+	add_child(backdrop)
 	_add_slope()
 	_add_moving_platform()
 	_label(Vector2(90, 700), "01 RUN / JUMP / JUMP CUT")
 	_label(Vector2(420, 620), "02 NARROW LEDGE")
 	_label(Vector2(900, 650), "03 COYOTE / BUFFER: 100px GAP")
 	_label(Vector2(1250, 650), "04 LOW CEILING")
-	_label(Vector2(1680, 620), "05 SLOPE / WALL DASH")
+	_label(Vector2(1680, 620), "05 SLOPE / JUMP OVER / WALL DASH")
 	_label(Vector2(2360, 600), "06 MOVING PLATFORM")
+	get_node("/root/RunSession").unlock_scene(recovery_scene_id())
+	if recovery_scene_id() == &"laboratory":
+		call_deferred("_apply_pending_lab_recovery")
+
+func start_encounter() -> void:
+	get_node("/root/RunSession").unlock_lab(&"encounter")
+	traversal_active = false
+	if brute == null:
+		coordinator = AttackCoordinator.new()
+		coordinator.name = "AttackCoordinator"
+		coordinator.process_mode = Node.PROCESS_MODE_PAUSABLE
+		add_child(coordinator)
+		brute = preload("res://scenes/enemies/sandbox_brute.tscn").instantiate()
+		brute.name = "SandboxBrute"
+		brute.position = Vector2(3090, 900)
+		brute.target = player
+		brute.coordinator = coordinator
+		add_child(brute)
+		player.respawned.connect(brute.reset)
+		$SandboxGuard.coordinator = coordinator
+	encounter_active = true
+	encounter_cleared = false
+	brute.process_mode = Node.PROCESS_MODE_PAUSABLE
+	brute.visible = true
+	brute.get_node("Hurtbox").collision_layer = 64
+	player.spawn_position = Vector2(2710, 900)
+	player.respawn()
+	coordinator.reset()
+	$CameraRig._snap_to_target()
+
+func leave_encounter() -> void:
+	traversal_active = false
+	encounter_active = false
+	encounter_cleared = false
+	player.spawn_position = start_position
+	player.respawn()
+	if brute != null:
+		brute.process_mode = Node.PROCESS_MODE_DISABLED
+		brute.visible = false
+		brute.get_node("Hurtbox").collision_layer = 0
+		coordinator.reset()
+		$SandboxGuard.coordinator = null
+	$CameraRig._snap_to_target()
+
+func _add_traversal_grove() -> void:
+	for rect in traversal_layout.platforms:
+		_add_platform(rect)
+	_label(Vector2(3320, 650), "TRAVERSAL GROVE | T: entry checkpoint")
+	_label(Vector2(3810, 540), "SPACE, release, SPACE: double jump")
+	_label(Vector2(4480, 220), "VINES: hold C | W/S climb | SPACE wall jump")
+	_label(Vector2(4690, 120), "LEDGE: hold C, then W / SPACE to mantle")
+	_label(Vector2(5960, 580), "CANOPY EXIT | upper route + lower recovery path")
+	for id in traversal_layout.checkpoints:
+		var marker := Node2D.new()
+		marker.position = traversal_layout.checkpoints[id]
+		var pole := Line2D.new()
+		pole.points = PackedVector2Array([Vector2.ZERO, Vector2(0, -72)])
+		pole.width = 3
+		pole.default_color = Color("b5d9ba")
+		marker.add_child(pole)
+		var flag := Polygon2D.new()
+		flag.polygon = PackedVector2Array([Vector2(0, -72), Vector2(36, -62), Vector2(0, -48)])
+		flag.color = Color("6fa99c")
+		marker.add_child(flag)
+		add_child(marker)
+		checkpoint_markers[id] = marker
+
+func start_traversal() -> void:
+	get_node("/root/RunSession").unlock_lab(&"grove")
+	if encounter_active:
+		leave_encounter()
+	traversal_active = true
+	traversal_completed = false
+	traversal_checkpoint = &"grove_entry"
+	for marker in checkpoint_markers.values():
+		marker.modulate = Color.WHITE
+	player.spawn_position = traversal_layout.entry_position
+	player.respawn()
+	$CameraRig._snap_to_target()
+
+func leave_traversal() -> void:
+	traversal_active = false
+	traversal_completed = false
+	player.spawn_position = start_position
+	player.respawn()
+	$CameraRig._snap_to_target()
+
+func _physics_process(_delta: float) -> void:
+	if not traversal_active or get_tree().paused or not player.is_on_floor() or player.health.current_health <= 0:
+		return
+	for id in traversal_layout.checkpoints:
+		var at: Vector2 = traversal_layout.checkpoints[id]
+		if absf(player.position.x - at.x) < 120 and absf(player.position.y - at.y) < 4:
+			traversal_checkpoint = id
+			player.spawn_position = at
+			checkpoint_markers[id].modulate = Color(1.3, 1.2, 0.7)
+	if traversal_layout.finish_region.has_point(player.position):
+		traversal_completed = true
 
 func set_paused(value: bool) -> void:
+	var recovery: Node = get_node_or_null("FailureMenu")
+	if not value and recovery != null and recovery.opened:
+		return
 	player.clear_input_buffer()
 	get_tree().paused = value
 	pause_label.visible = value
@@ -34,6 +164,7 @@ func _label(at: Vector2, text: String) -> void:
 	label.text = text
 	label.add_theme_font_size_override("font_size", 20)
 	add_child(label)
+	get_node("/root/InputBindings").track_label(label)
 
 func _add_slope() -> void:
 	var body := StaticBody2D.new()
@@ -72,28 +203,124 @@ func _add_moving_platform() -> void:
 	tween.tween_property(platform, "position:x", 2890.0, 3.0)
 	tween.tween_property(platform, "position:x", 2450.0, 3.0)
 
+func _process(_delta: float) -> void:
+	$HUD/Controls.text = get_node("/root/InputBindings").hint("A/D: move | Space: jump | Shift: dash | C + W/S: climb | J: attack | K: parry | E: interact | R: retry | P: settings")
+	var cue: String = ""
+	if player.combat.queued:
+		cue = "NEXT HIT QUEUED"
+	elif player.combat.combo_window_open():
+		cue = "PRESS J NOW TO CHAIN"
+	elif player.health.current_health <= 0.0:
+		cue = "DEFEATED - R to retry"
+	if encounter_active:
+		encounter_cleared = $SandboxGuard.health.current_health <= 0.0 and brute.health.current_health <= 0.0
+		if encounter_cleared:
+			cue = "ENCOUNTER CLEAR - R to replay | E to leave"
+	if traversal_active and cue.is_empty():
+		cue = "TRAVERSAL COMPLETE | E: leave | R: checkpoint" if traversal_completed else "AIR JUMPS %d | C: grip | W/S: climb | Checkpoint: %s" % [player.air_jumps_left, traversal_checkpoint]
+	$HUD/CombatCue.text = cue
+	$HUD/Status.text = "HP %d | %s | Combo %d | E: arena/start | F: two enemies | K: parry" % [player.health.current_health, SandboxPlayer.State.keys()[player.state], player.combat.combo_index + 1]
+	$HUD/Status.text = get_node("/root/InputBindings").hint($HUD/Status.text)
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.echo:
+		return
+	if event.is_action_pressed("tutorial") and not get_tree().paused:
+		get_node("/root/RunSession").new_tutorial()
+		get_tree().change_scene_to_file("res://scenes/levels/tutorial/guided_tutorial.tscn")
+		return
+	if event.is_action_pressed("traversal_demo") and not get_tree().paused:
+		start_traversal()
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("boss_sandbox") and not get_tree().paused:
+		get_tree().change_scene_to_file("res://scenes/levels/sandbox/boss_sandbox.tscn")
+		return
+	if event.is_action_pressed("encounter") and not get_tree().paused:
+		start_encounter()
+		get_viewport().set_input_as_handled()
+	if event.is_action_pressed("interact") and not get_tree().paused:
+		if traversal_active:
+			leave_traversal()
+			get_viewport().set_input_as_handled()
+			return
+		if encounter_active:
+			leave_encounter()
+			get_viewport().set_input_as_handled()
+			return
+		var enter_arena: bool = player.position.x < 2300.0
+		player.spawn_position = Vector2(2710, 900) if enter_arena else start_position
+		player.respawn()
+		if enter_arena:
+			get_node("/root/RunSession").unlock_lab(&"practice")
+		$CameraRig._snap_to_target()
+		get_viewport().set_input_as_handled()
 	if event.is_action_pressed("pause"):
 		if event is InputEventKey and event.echo:
 			return
 		set_paused(not get_tree().paused)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("restart") and not get_tree().paused:
-		player.respawn()
+		retry_from_failure()
 
-func _add_platform(rect: Rect2) -> void:
+func _add_platform(rect: Rect2, climbable: bool = true) -> void:
 	var body := StaticBody2D.new()
 	body.position = rect.position
 	body.collision_layer = 1
-	body.collision_mask = 2
+	body.collision_mask = 6
+	if climbable:
+		body.add_to_group("climbable")
 	var shape := RectangleShape2D.new()
 	shape.size = rect.size
 	var collider := CollisionShape2D.new()
 	collider.position = rect.size / 2.0
 	collider.shape = shape
 	body.add_child(collider)
-	var visual := Polygon2D.new()
-	visual.polygon = PackedVector2Array([Vector2.ZERO, Vector2(rect.size.x, 0), rect.size, Vector2(0, rect.size.y)])
-	visual.color = Color(0.25, 0.43, 0.42)
+	var visual: Node2D = preload("res://scripts/levels/terrain_piece.gd").new()
+	visual.size = rect.size
+	visual.climbable = climbable
+	visual.seed_value = rect.position.x + rect.position.y
 	body.add_child(visual)
 	add_child(body)
+
+func recovery_scene_id() -> StringName:
+	return &"laboratory"
+
+func store_recovery_state() -> void:
+	pass
+
+func recovery_options() -> Array[Dictionary]:
+	store_recovery_state()
+	return get_node("/root/RunSession").options()
+
+func retry_from_failure() -> void:
+	player.respawn()
+	$TrainingDummy.reset()
+	encounter_cleared = false
+	traversal_completed = false
+	if coordinator != null:
+		coordinator.reset()
+
+func recover_to(destination: StringName) -> bool:
+	var session: Node = get_node("/root/RunSession")
+	if not session.is_allowed(destination):
+		return false
+	if str(destination).begins_with("lab/"):
+		match destination:
+			&"lab/entry": leave_encounter()
+			&"lab/grove": start_traversal()
+			&"lab/encounter": start_encounter()
+			&"lab/practice":
+				leave_encounter()
+				player.spawn_position = Vector2(2710, 900)
+				player.respawn()
+		$CameraRig._snap_to_target()
+		return true
+	return session.open_destination(destination)
+
+func _apply_pending_lab_recovery() -> void:
+	var session: Node = get_node("/root/RunSession")
+	if str(session.pending_destination).begins_with("lab/"):
+		var destination: StringName = session.pending_destination
+		session.pending_destination = &""
+		recover_to(destination)

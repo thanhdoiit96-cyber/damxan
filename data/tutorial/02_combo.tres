@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TutorialLesson" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/resources/tutorial_lesson.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = &"combo"
+title = "Land a three-hit combo"
+hint = "Face the training dummy. J attacks; press J again when the chain cue appears. Land the third hit."
+required_events = Array[StringName]([&"combo_finisher"])
+reach_x = -1.0
+condition_key = &""
+checkpoint_title = "Practice clearing"
+checkpoint_id = &"combo_entry"
+checkpoint_position = Vector2(260, 900)
+gate_x = 370.0
+floor_y = 900.0

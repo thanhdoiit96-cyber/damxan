@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/resources/attack_data.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = &"combo_1"
+damage = 25.0
+startup_s = 0.09
+active_s = 0.08
+recovery_s = 0.18
+cancel_windows = Array[Vector2]([Vector2(0.20, 0.32)])

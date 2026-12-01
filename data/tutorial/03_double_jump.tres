@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TutorialLesson" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/resources/tutorial_lesson.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = &"double_jump"
+title = "Use double jump across the platforms"
+hint = "Space, release, Space performs an air jump. Reach the far side of the platform practice area."
+required_events = Array[StringName]([&"air_jump"])
+reach_x = 800.0
+condition_key = &""
+checkpoint_title = "Platform trail"
+checkpoint_id = &"platform_entry"
+checkpoint_position = Vector2(350, 900)
+gate_x = 1020.0
+floor_y = 900.0

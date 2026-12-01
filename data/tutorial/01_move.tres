@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TutorialLesson" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/resources/tutorial_lesson.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = &"move"
+title = "Move to the first marker"
+hint = "A/D: move right to the first marker. P opens settings."
+required_events = Array[StringName]([])
+reach_x = 260.0
+condition_key = &""
+checkpoint_title = "Trailhead"
+checkpoint_id = &"entry"
+checkpoint_position = Vector2(180, 900)
+gate_x = 300.0
+floor_y = 900.0

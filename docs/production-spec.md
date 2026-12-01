@@ -1,4 +1,6 @@
 # Production spec — baseline đề xuất
+
+Mở rộng prototype ngày 2026-12-01: đã có double jump, static wall grip/climb, ledge hang/mantle, animation vector và Grove. Các baseline gốc bên dưới được giữ làm lịch sử thiết kế; dùng [profile nhân vật và số đo mới](design/character-traversal.md), [quy chuẩn map](design/terrain-and-levels.md) và [QA thực chạy](advanced-traversal-qa.md) khi thiết kế cho bộ kỹ năng hiện tại.
 Core loop: khám phá → vượt địa hình → đánh quái → nhận tài nguyên/kỹ năng → checkpoint → boss → mở tuyến mới. Không thay đổi kết quả sự kiện canon.
 ## Movement / combat tuning (giá trị thử nghiệm, không phải canon)
 | Parameter | Baseline |

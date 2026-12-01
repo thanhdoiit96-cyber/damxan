@@ -1,0 +1,54 @@
+[gd_scene load_steps=10 format=3]
+[ext_resource type="Script" path="res://scripts/enemies/sandbox_guard.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/components/health_component.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/components/hurtbox.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/components/melee_combat.gd" id="4"]
+[ext_resource type="Resource" path="res://data/enemies/sandbox_guard.tres" id="5"]
+[ext_resource type="Resource" path="res://data/attacks/enemy_melee.tres" id="6"]
+[ext_resource type="Script" path="res://scripts/enemies/opponent_visuals.gd" id="visuals"]
+[sub_resource type="RectangleShape2D" id="Body"]
+size = Vector2(32, 64)
+[sub_resource type="RectangleShape2D" id="Hurt"]
+size = Vector2(40, 72)
+[node name="SandboxGuard" type="CharacterBody2D"]
+process_mode = 1
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1")
+config = ExtResource("5")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -32)
+shape = SubResource("Body")
+[node name="Health" type="Node" parent="."]
+script = ExtResource("2")
+[node name="Body" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-16, 0, 16, 0, 16, -64, -16, -64)
+[node name="Label" type="Label" parent="."]
+offset_left = -36.0
+offset_top = -160.0
+theme_override_font_sizes/font_size = 16
+[node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]
+position = Vector2(0, -36)
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("3")
+health = NodePath("../Health")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("Hurt")
+[node name="Combat" type="Node2D" parent="."]
+script = ExtResource("4")
+attack = ExtResource("6")
+hit_layer = 16
+target_mask = 32
+
+[node name="Telegraph" type="ProgressBar" parent="."]
+offset_left = -40.0
+offset_top = -85.0
+offset_right = 40.0
+offset_bottom = -75.0
+show_percentage = false
+mouse_filter = 2
+visible = false
+
+[node name="Visuals" type="Node2D" parent="."]
+script = ExtResource("visuals")
