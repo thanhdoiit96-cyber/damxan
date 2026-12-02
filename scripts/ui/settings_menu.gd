@@ -1,5 +1,10 @@
 extends CanvasLayer
 
+const UI := preload("res://scripts/ui/dam_san_theme.gd")
+const WOVEN_RULE := preload("res://scripts/ui/woven_rule.gd")
+const HUB := "res://scenes/ui/main_hub.tscn"
+
+@export var allow_hub_return: bool = true
 @onready var settings: Node = get_node("/root/GameSettings")
 
 var panel: PanelContainer
@@ -24,22 +29,16 @@ var capture_slot: int = 0
 var keys_open: bool = false
 var keys_button: Button
 var equipment_button: Button
+var volume_label: Label
 
 func _ready() -> void:
 	layer = 40
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	dim = ColorRect.new()
-	dim.color = Color(0.02, 0.03, 0.05, 0.94)
+	dim.color = Color(0.035, 0.035, 0.055, 0.77)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	panel = PanelContainer.new()
-	var background := StyleBoxFlat.new()
-	background.bg_color = Color(0.06, 0.08, 0.11, 1.0)
-	panel.add_theme_stylebox_override("panel", background)
-	panel.offset_left = 510
-	panel.offset_top = 230
-	panel.offset_right = 1410
-	panel.offset_bottom = 850
 	add_child(panel)
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
@@ -50,45 +49,62 @@ func _ready() -> void:
 	column.add_theme_constant_override("separation", 16)
 	margin.add_child(column)
 	title = Label.new()
-	title.text = "SETTINGS | P / Esc: close"
+	title.text = "Cài đặt"
 	column.add_child(title)
-	var volume_label := Label.new()
-	volume_label.text = "SFX volume (Left / Right)"
-	column.add_child(volume_label)
+	column.add_child(WOVEN_RULE.new())
+	var groups := HBoxContainer.new()
+	groups.add_theme_constant_override("separation", 20)
+	column.add_child(groups)
+	var audio := _section(groups, "Âm thanh")
+	var display := _section(groups, "Hiển thị và trợ năng")
+	volume_label = Label.new()
+	audio.add_child(volume_label)
 	volume = HSlider.new()
 	volume.min_value = 0
 	volume.max_value = 100
 	volume.step = 5
 	volume.custom_minimum_size.y = 36
-	column.add_child(volume)
-	mute = _checkbox(column, "Mute sound")
-	flash = _checkbox(column, "Reduced flash / impact brightness")
-	shake = _checkbox(column, "Disable camera shake")
+	audio.add_child(volume)
+	mute = _checkbox(audio, "Tắt âm thanh")
+	flash = _checkbox(display, "Giảm chớp sáng")
+	shake = _checkbox(display, "Tắt rung máy quay")
 	text_size = OptionButton.new()
-	for label in ["Text: 100%", "Text: 125%", "Text: 150%"]:
+	for label in ["Cỡ chữ 100%", "Cỡ chữ 125%", "Cỡ chữ 150%"]:
 		text_size.add_item(label)
-	column.add_child(text_size)
+	display.add_child(text_size)
 	status = Label.new()
+	status.add_theme_color_override("font_color", UI.JADE)
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(status)
+	var shortcuts := HBoxContainer.new()
+	shortcuts.add_theme_constant_override("separation", 10)
+	column.add_child(shortcuts)
 	keys_button = Button.new()
-	keys_button.text = "Keyboard controls..."
-	column.add_child(keys_button)
+	keys_button.text = "Đổi phím"
+	keys_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	shortcuts.add_child(keys_button)
 	keys_button.pressed.connect(_open_keys)
 	equipment_button = Button.new()
-	equipment_button.text = "Equipment attachment lab (prototype)"
+	equipment_button.text = "Thử trang bị"
+	equipment_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	equipment_button.pressed.connect(_open_equipment_lab)
-	column.add_child(equipment_button)
+	shortcuts.add_child(equipment_button)
 	_build_keys(margin)
 	resume = Button.new()
-	resume.text = "Resume / close settings"
+	resume.text = "Đóng cài đặt (Esc)"
+	UI.primary(resume)
 	column.add_child(resume)
-	var controls: Array[Control] = [volume, mute, flash, shake, text_size, keys_button, equipment_button, resume]
-	var focus_style := StyleBoxFlat.new()
-	focus_style.bg_color = Color(0, 0, 0, 0)
-	focus_style.border_color = Color(1, 0.8, 0.3)
-	focus_style.set_border_width_all(2)
+	var controls: Array[Control] = [volume, mute, flash, shake, text_size, keys_button, equipment_button]
+	if allow_hub_return:
+		var hub := Button.new()
+		hub.text = "Về sảnh"
+		hub.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		hub.pressed.connect(_open_hub)
+		shortcuts.add_child(hub)
+		controls.append(hub)
+	controls.append(resume)
 	for i in range(controls.size()):
-		controls[i].add_theme_stylebox_override("focus", focus_style)
+		controls[i].add_theme_stylebox_override("focus", UI.surface(Color.TRANSPARENT, Color("ffcf87"), 3, 0))
 		controls[i].focus_neighbor_top = controls[i].get_path_to(controls[(i + controls.size() - 1) % controls.size()])
 		controls[i].focus_neighbor_bottom = controls[i].get_path_to(controls[(i + 1) % controls.size()])
 		controls[i].focus_next = controls[i].focus_neighbor_bottom
@@ -104,6 +120,30 @@ func _ready() -> void:
 	panel.hide()
 	dim.hide()
 
+func _section(parent: Control, caption: String) -> VBoxContainer:
+	var box := PanelContainer.new()
+	box.add_theme_stylebox_override("panel", UI.surface(UI.INK, Color("61505b"), 1, 18))
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(box)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 10)
+	box.add_child(column)
+	var heading := Label.new()
+	heading.text = caption
+	heading.add_theme_color_override("font_color", UI.COPPER)
+	column.add_child(heading)
+	return column
+
+func _open_hub() -> void:
+	var level := get_parent()
+	if level.has_method("store_recovery_state"):
+		level.store_recovery_state()
+	var tree := get_tree()
+	if tree.change_scene_to_file(HUB) == OK:
+		tree.paused = false
+	else:
+		status.text = "Không mở được sảnh."
+
 func _open_equipment_lab() -> void:
 	var level: Node = get_parent()
 	if level.has_method("store_recovery_state"):
@@ -113,26 +153,27 @@ func _open_equipment_lab() -> void:
 	if result == OK:
 		tree.paused = false
 	else:
-		status.text = "Equipment lab could not be opened."
+		status.text = "Không mở được phòng thử trang bị."
 
 func _build_keys(parent: Node) -> void:
 	key_column = VBoxContainer.new()
 	key_column.add_theme_constant_override("separation", 12)
 	parent.add_child(key_column)
 	var heading := Label.new()
-	heading.text = "KEYBOARD CONTROLS"
+	heading.text = "Phím điều khiển"
 	key_column.add_child(heading)
+	key_column.add_child(WOVEN_RULE.new())
 	key_status = Label.new()
-	key_status.text = "Choose a key. Esc: cancel. Backspace: clear alternate.\nP / Esc / Tab / Enter stay reserved for menus."
+	key_status.text = "Chọn phím cần đổi. Esc để hủy, Backspace để xóa phím phụ."
 	key_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	key_status.custom_minimum_size.x = 760
 	key_column.add_child(key_status)
 	var headers := HBoxContainer.new()
 	key_column.add_child(headers)
-	for caption in ["Action", "Primary", "Alternate"]:
+	for caption in ["Hành động", "Phím chính", "Phím phụ"]:
 		var header := Label.new()
 		header.text = caption
-		if caption == "Action":
+		if caption == "Hành động":
 			header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		else:
 			header.custom_minimum_size.x = 160
@@ -140,6 +181,7 @@ func _build_keys(parent: Node) -> void:
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(780, 340)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
 	key_column.add_child(scroll)
 	var rows := VBoxContainer.new()
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -161,7 +203,7 @@ func _build_keys(parent: Node) -> void:
 			buttons.append(button)
 		key_buttons[action] = buttons
 	var reset := Button.new()
-	reset.text = "Restore default keys"
+	reset.text = "Khôi phục phím mặc định"
 	reset.pressed.connect(func() -> void:
 		capture_action = &""
 		bindings.reset_defaults()
@@ -169,7 +211,7 @@ func _build_keys(parent: Node) -> void:
 	)
 	key_column.add_child(reset)
 	var back := Button.new()
-	back.text = "Back to settings (Esc)"
+	back.text = "Quay lại (Esc)"
 	back.pressed.connect(_close_keys)
 	key_column.add_child(back)
 	bindings.changed.connect(_sync_keys)
@@ -239,11 +281,10 @@ func _sync() -> void:
 	shake.button_pressed = settings.values.reduced_shake
 	text_size.select(clampi(roundi((settings.values.text_scale - 1) / 0.25), 0, 2))
 	var font_size: int = roundi(20 * settings.values.text_scale)
-	var menu_theme := Theme.new()
-	menu_theme.default_font_size = font_size
-	panel.theme = menu_theme
-	title.add_theme_font_size_override("font_size", font_size + 4)
-	status.text = "Settings saved" if settings.save_error == OK else "Applied this session; save unavailable"
+	panel.theme = UI.build(settings.values.text_scale)
+	title.add_theme_font_size_override("font_size", font_size + 18)
+	volume_label.text = "Âm lượng hiệu ứng · %d%%" % volume.value
+	status.text = "Đã lưu cài đặt" if settings.save_error == OK else "Đã áp dụng cho phiên này. Không lưu được cài đặt."
 	updating = false
 
 func open_menu() -> void:
@@ -273,7 +314,7 @@ func close_menu() -> void:
 func _process(_delta: float) -> void:
 	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
 	dim.size = viewport_size
-	panel.size = Vector2(900, maxf(620, panel.get_combined_minimum_size().y))
+	panel.size = Vector2(minf(1040, viewport_size.x - 48), panel.get_combined_minimum_size().y)
 	panel.position = (viewport_size - panel.size) / 2.0
 
 func _input(event: InputEvent) -> void:

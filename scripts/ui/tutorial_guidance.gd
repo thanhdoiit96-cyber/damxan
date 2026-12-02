@@ -91,7 +91,9 @@ func contextual_hint() -> String:
 		return "Hold C and use A/D to swing. Press Space to leap, or release C to drop."
 	if actor.traversal.mode == TraversalMotor.Mode.HANG:
 		return "Lip caught. Space: pull up. S: drop."
-	if actor.combat.combo_window_open() and not actor.combat.queued:
+	if actor.combat.queued:
+		return "Next strike queued."
+	if actor.combat.can_queue_combo():
 		return "J: chain the next hit now."
 	if lesson.id == &"parry" and actor.position.x < 2500:
 		return "Continue right to the training court."

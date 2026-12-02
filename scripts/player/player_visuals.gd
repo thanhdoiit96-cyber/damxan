@@ -4,6 +4,28 @@ const AIR_ROLL_SECONDS: float = 0.32
 const CLIMB_VISUAL_SCALE: float = 1.18
 const STORED_VISUAL_SCALE: float = 1.08
 const WALL_CONTACT_ATLAS_X: float = 18.5
+# Registration corrections for the drawn poses, in startup/active/recovery order.
+const COMBO_FRAME_SCALE: Array[Vector3] = [
+	Vector3.ONE,
+	Vector3(1.075, 1.045, 1.04),
+	Vector3(1.00, 1.01, 1.01),
+]
+# Each entry is the neck pivot in atlas-cell pixels and the local head scale.
+const HEAD_POSES: Dictionary[StringName, Array] = {
+	&"attack_2_right": [Vector3(56, 40, 1.11), Vector3(63, 35, 1.11), Vector3(63, 34, 1.11)],
+	&"attack_2_left": [Vector3(69, 42, 1.11), Vector3(66, 37, 1.11), Vector3(65, 34, 1.11)],
+	&"guard_right": [Vector3(66, 29, 0.89)],
+	&"parry_right": [Vector3(58, 29, 0.89)],
+	&"guard_left": [Vector3(64, 30, 0.89)],
+	&"parry_left": [Vector3(59, 30, 0.89)],
+}
+const POSE_SCALE: Dictionary[StringName, float] = {
+	&"walk_left": 0.96, &"walk_right": 0.96,
+	&"run_left": 1.03, &"run_right": 1.03,
+	&"hurt_left": 0.96,
+	&"dead_left": 0.96, &"dead_right": 0.96,
+	&"stored_dead_left": 0.94, &"stored_dead_right": 0.94,
+}
 
 @onready var actor: CharacterBody2D = get_parent()
 @onready var settings: Node = get_node("/root/GameSettings")
@@ -15,6 +37,8 @@ var forced_left: float = 0.0
 var dust_left: float = 0.0
 var parry_pose_left: float = 0.0
 var effects: Array[Node2D] = []
+var player_palette: ShaderMaterial
+var head_adjustment: Vector3 = Vector3.ZERO
 
 func _ready() -> void:
 	actor.movement_event.connect(_movement)
@@ -23,6 +47,10 @@ func _ready() -> void:
 	var health := get_node("../Health") as HealthComponent
 	health.parried.connect(_parry_confirmed)
 	settings.changed.connect(_refresh_effects)
+	if sprite.material is ShaderMaterial:
+		player_palette = sprite.material.duplicate() as ShaderMaterial
+		sprite.material = player_palette
+		player_palette.set_shader_parameter("head_adjustment", head_adjustment)
 
 func _refresh_effects() -> void:
 	for effect in effects:
@@ -86,10 +114,14 @@ func _process(delta: float) -> void:
 		visible_clip = &"idle_left"
 	elif clip == &"run":
 		visible_clip = &"run_left" if facing_left else &"run_right"
-	var aerial: bool = clip in [&"jump", &"fall", &"air_jump", &"land"]
+	var aerial: bool = clip in [&"jump", &"fall", &"air_jump", &"land", &"wall_jump"]
 	if aerial:
 		var clip_facing_left: bool = air_jump_facing_left if clip == &"air_jump" else facing_left
-		visible_clip = StringName(str(clip) + ("_left" if clip_facing_left else "_right"))
+		var pose: StringName = &"jump" if clip == &"wall_jump" else clip
+		visible_clip = StringName(str(pose) + ("_left" if clip_facing_left else "_right"))
+	var reaction_pose: bool = clip in [&"dash", &"hurt", &"dead"]
+	if reaction_pose:
+		visible_clip = StringName(str(clip) + ("_left" if facing_left else "_right"))
 	var combat_pose: bool = clip in [&"attack", &"guard", &"parry"]
 	if combat_pose:
 		var pose: String = str(clip)
@@ -100,18 +132,21 @@ func _process(delta: float) -> void:
 		visible_clip = StringName(pose + ("_left" if facing < 0.0 else "_right"))
 	var equipment := actor.equipment as EquipmentTransition
 	var equipped_traversal: bool = equipment != null and equipment.use_gameplay_loadout and equipment.state != EquipmentTransition.State.READY
+	var traversal_pose: bool = clip in [&"swing", &"wall_grip", &"wall_climb", &"ledge_hang", &"mantle"]
 	var storage_clip: StringName = &""
-	if equipped_traversal and clip not in [&"hurt", &"dead"]:
-		if clip == &"swing":
-			storage_clip = &"ledge_hang"
-		elif clip in [&"wall_grip", &"wall_climb", &"ledge_hang", &"mantle"]:
-			storage_clip = clip
+	if traversal_pose:
+		storage_clip = &"ledge_hang" if clip == &"swing" else clip
+		if clip != &"swing":
 			facing_left = actor.traversal.direction < 0
-		elif clip == &"land" and equipment.landing_recovery_left > 0.0:
+	elif equipped_traversal and clip in [&"hurt", &"dead"]:
+		if equipment.storage_weight() >= 0.5:
+			storage_clip = StringName("stored_" + str(clip))
+	elif equipped_traversal:
+		if clip == &"land" and equipment.landing_recovery_left > 0.0:
 			storage_clip = &"stored_land"
 		elif equipment.state == EquipmentTransition.State.SECURED:
 			match clip:
-				&"jump": storage_clip = &"stored_jump"
+				&"jump", &"wall_jump", &"dash": storage_clip = &"stored_jump"
 				&"fall": storage_clip = &"stored_fall"
 				&"air_jump":
 					storage_clip = &"stored_air_jump"
@@ -123,7 +158,7 @@ func _process(delta: float) -> void:
 		visible_clip = StringName(str(storage_clip) + ("_left" if facing_left else "_right"))
 	if sprite.animation != visible_clip:
 		sprite.play(visible_clip)
-	var directional: bool = storage_clip != &"" or aerial or combat_pose or visible_clip in [&"idle", &"idle_left", &"walk_left", &"walk_right", &"run_left", &"run_right"]
+	var directional: bool = storage_clip != &"" or aerial or combat_pose or reaction_pose or visible_clip in [&"idle", &"idle_left", &"walk_left", &"walk_right", &"run_left", &"run_right"]
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if directional else CanvasItem.TEXTURE_FILTER_PARENT_NODE
 	sprite.flip_h = facing_left and not directional
 	sprite.speed_scale = clampf(absf(actor.velocity.x) / actor.movement.run_speed, 0.6, 1.4) if clip == &"run" else 1.0
@@ -142,8 +177,16 @@ func _process(delta: float) -> void:
 		sprite.frame = clampi(int(4 * actor.traversal.mantle_elapsed / actor.movement.mantle_seconds), 0, 3)
 	elif not sprite.is_playing() and clip not in [&"dead", &"jump", &"air_jump", &"land"]:
 		sprite.play()
-	var storage_weight: float = equipment.storage_weight() if storage_clip != &"" else 0.0
-	_align_traversal_sprite(storage_clip, storage_weight)
+	_update_head_pose(visible_clip)
+	var storage_weight: float = 1.0 if traversal_pose else (equipment.storage_weight() if storage_clip != &"" else 0.0)
+	var visual_scale: float = lerpf(1.0, STORED_VISUAL_SCALE, storage_weight) * POSE_SCALE.get(visible_clip, 1.0)
+	if clip == &"attack" and actor.combat.combo_index < COMBO_FRAME_SCALE.size():
+		visual_scale *= COMBO_FRAME_SCALE[actor.combat.combo_index][sprite.frame]
+	if sprite.frame == 0 and visible_clip in [&"jump_right", &"air_jump_right"]:
+		visual_scale *= 0.95
+	elif storage_clip == &"stored_air_jump" and sprite.frame in [1, 3]:
+		visual_scale *= 1.04
+	_align_traversal_sprite(storage_clip, visual_scale)
 	sprite.rotation = 0.0
 	if clip == &"swing":
 		var hand: Vector2 = to_local(actor.traversal.swing_hand_position())
@@ -155,10 +198,27 @@ func _process(delta: float) -> void:
 		_burst(&"climb" if clip == &"wall_climb" else &"dash")
 		dust_left = 0.16
 	var reduced: bool = settings.values.reduced_flash
-	sprite.modulate = Color(0.88, 0.98, 1.0) if clip == &"parry" else ((Color(0.75, 0.5, 0.4) if reduced else Color(1.0, 0.4, 0.4)) if clip == &"hurt" else (Color(0.6, 0.6, 0.6) if clip == &"dead" else Color.WHITE))
+	match clip:
+		&"parry": sprite.modulate = Color(0.88, 0.98, 1.0)
+		&"hurt": sprite.modulate = Color(0.93, 0.85, 0.80) if reduced else Color(1.0, 0.76, 0.73)
+		&"dead": sprite.modulate = Color(0.6, 0.6, 0.6)
+		_: sprite.modulate = Color.WHITE
 
-func _align_traversal_sprite(clip: StringName, storage_weight: float) -> void:
-	var visual_scale: float = lerpf(1.0, STORED_VISUAL_SCALE, storage_weight)
+func _update_head_pose(visible_clip: StringName) -> void:
+	if player_palette == null:
+		return
+	var adjustment := Vector3.ZERO
+	if HEAD_POSES.has(visible_clip):
+		var pose: Vector3 = HEAD_POSES[visible_clip][sprite.frame]
+		var texture := sprite.sprite_frames.get_frame_texture(visible_clip, sprite.frame) as AtlasTexture
+		if texture != null:
+			var pivot: Vector2 = texture.region.position + Vector2(pose.x, pose.y)
+			adjustment = Vector3(pivot.x, pivot.y, 1.0 - 1.0 / pose.z)
+	if adjustment != head_adjustment:
+		head_adjustment = adjustment
+		player_palette.set_shader_parameter("head_adjustment", adjustment)
+
+func _align_traversal_sprite(clip: StringName, visual_scale: float) -> void:
 	sprite.scale = Vector2.ONE * visual_scale
 	sprite.position = sprite_rest_position
 	if clip != &"stored_air_jump":
@@ -170,10 +230,12 @@ func _align_traversal_sprite(clip: StringName, storage_weight: float) -> void:
 		# Keep the foot baseline as the body grows around the wall grip pose.
 		sprite.position.y = sprite_rest_position.y * CLIMB_VISUAL_SCALE
 	elif (clip == &"ledge_hang" and motor.mode == TraversalMotor.Mode.HANG) or (clip == &"mantle" and sprite.frame < 3):
-		sprite.scale = Vector2.ONE * CLIMB_VISUAL_SCALE
+		var anchor_scale: float = CLIMB_VISUAL_SCALE
 		var palm := Vector2(motor.direction * 16.0, -23.0 if motor.direction > 0 else -24.0)
 		var contact: Vector2 = motor.edge
 		if clip == &"mantle" and sprite.frame > 0:
+			anchor_scale = lerpf(CLIMB_VISUAL_SCALE, STORED_VISUAL_SCALE, sprite.frame / 3.0)
 			palm = Vector2(18.0 if motor.direction > 0 else -19.0, 12.0)
 			contact.x += motor.direction * (4.0 if sprite.frame == 1 else 11.0)
-		sprite.position = to_local(contact) - palm * CLIMB_VISUAL_SCALE
+		sprite.scale = Vector2.ONE * anchor_scale
+		sprite.position = to_local(contact) - palm * anchor_scale

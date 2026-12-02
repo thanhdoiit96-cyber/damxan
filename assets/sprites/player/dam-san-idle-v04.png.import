@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://qu16y6xchhh3"
-path="res://.godot/imported/body-connected-v01.png-04cac27e46cbf51bc83a3be488b84fd5.ctex"
+uid="uid://dsv1lu368n8lx"
+path="res://.godot/imported/dam-san-idle-v04.png-3a29bb520b32a3c8cfc3b9e7e9318381.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/trail_01/body-connected-v01.png"
-dest_files=["res://.godot/imported/body-connected-v01.png-04cac27e46cbf51bc83a3be488b84fd5.ctex"]
+source_file="res://assets/sprites/player/dam-san-idle-v04.png"
+dest_files=["res://.godot/imported/dam-san-idle-v04.png-3a29bb520b32a3c8cfc3b9e7e9318381.ctex"]
 
 [params]
 

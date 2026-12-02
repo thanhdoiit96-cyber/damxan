@@ -85,6 +85,8 @@ func _movement_hint(kind: StringName) -> void:
 
 func _hit(event: DamageEvent) -> void:
 	_feedback("HIT", event)
+	if player.combat.combo_hit_count > 1:
+		message.text += " | COMBO %d" % player.combat.combo_hit_count
 
 func _hurt(event: DamageEvent) -> void:
 	_feedback("HURT", event)

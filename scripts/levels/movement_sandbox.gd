@@ -248,7 +248,7 @@ func _process(_delta: float) -> void:
 	var cue: String = ""
 	if player.combat.queued:
 		cue = "NEXT HIT QUEUED"
-	elif player.combat.combo_window_open():
+	elif player.combat.can_queue_combo():
 		cue = "PRESS J NOW TO CHAIN"
 	elif player.health.current_health <= 0.0:
 		cue = "DEFEATED - R to retry"
@@ -264,7 +264,7 @@ func _process(_delta: float) -> void:
 		else:
 			cue = "AIR JUMPS %d | C: grip | W/S: climb | Checkpoint: %s" % [player.air_jumps_left, traversal_checkpoint]
 	$HUD/CombatCue.text = cue
-	$HUD/Status.text = "HP %d | %s | Combo %d | E: arena/start | F: two enemies | K: parry/guard" % [player.health.current_health, SandboxPlayer.State.keys()[player.state], player.combat.combo_index + 1]
+	$HUD/Status.text = "HP %d | %s | Combo hits %d | E: arena/start | F: two enemies | K: parry/guard" % [player.health.current_health, SandboxPlayer.State.keys()[player.state], player.combat.combo_hit_count]
 	$HUD/Status.text = get_node("/root/InputBindings").hint($HUD/Status.text)
 
 func _unhandled_input(event: InputEvent) -> void:

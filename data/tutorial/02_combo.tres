@@ -4,7 +4,7 @@
 script = ExtResource("1")
 id = &"combo"
 title = "Land a three-hit combo"
-hint = "Face the training dummy. J attacks; press J again when the chain cue appears. Land the third hit."
+hint = "Face the training dummy. Tap and release J, then tap again at each chain prompt to link all three strikes."
 required_events = Array[StringName]([&"combo_finisher"])
 reach_x = -1.0
 condition_key = &""

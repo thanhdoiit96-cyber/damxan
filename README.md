@@ -11,5 +11,5 @@ Mở `project.godot` bằng Godot 4.7 và nhấn **F5** để chạy [tutorial �
 - Nhấn **A/D** hoặc **←/→** để đi. Giữ cùng một hướng khoảng **1,75 giây** trên mặt đất để chuyển sang chạy.
 - Tới gần vòng đu để tự cất dao và khiên. Nhảy rồi giữ **C** để bám, dùng **A/D** lấy đà và nhấn **Space** để phóng sang bờ. Trang bị tự rút khi tiếp đất.
 - Ở vòng xanh sát vách, giữ **C** và đu về phía mép xanh để tự bám mép. Có thể thả **C**, nhấn **Space** để trèo hoặc **S** để buông.
-- **J** đánh, bấm lại khi hiện gợi ý để nối combo 3 đòn. Bấm **K** đúng nhịp để parry hoặc giữ **K** để đỡ đòn trước mặt.
+- **J** đánh, bấm lại khi hiện gợi ý để nối tối đa 3 đòn. Bộ đếm combo tăng khi đòn trúng. Bấm **K** đúng nhịp để parry hoặc giữ **K** để đỡ đòn trước mặt.
 - [Quy trình kiểm thử](docs/testing-agent-workflow.md)

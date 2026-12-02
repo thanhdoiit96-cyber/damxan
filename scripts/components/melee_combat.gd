@@ -9,7 +9,10 @@ enum Phase { IDLE, STARTUP, ACTIVE, RECOVERY }
 @export var hit_layer: int = 8
 @export var target_mask: int = 64
 @export var show_attack_shape: bool = true
+@export_range(0.0, 0.15, 0.01) var combo_buffer_seconds: float = 0.0
 var combo_index: int = 0
+var combo_hit_count: int = 0
+var strike_landed: bool = false
 var queued: bool = false
 var base_attack: AttackData
 var phase: Phase = Phase.IDLE
@@ -39,19 +42,26 @@ func _ready() -> void:
 	_update_visual()
 
 func combo_window_open() -> bool:
+	return _combo_input_allowed(0.0)
+
+func can_queue_combo() -> bool:
+	return not queued and _combo_input_allowed(combo_buffer_seconds)
+
+func _combo_input_allowed(lead_time: float) -> bool:
 	if phase == Phase.IDLE or combo_index + 1 >= combo.size():
 		return false
 	for window in attack.cancel_windows:
-		if elapsed >= window.x and elapsed <= window.y:
+		if elapsed >= maxf(0.0, window.x - lead_time) and elapsed <= window.y:
 			return true
 	return false
 
 func request_attack(facing: float) -> bool:
 	if phase == Phase.IDLE:
 		combo_index = 0
+		combo_hit_count = 0
 		attack = combo[0] if not combo.is_empty() else base_attack
 		return begin(facing)
-	if combo_window_open():
+	if can_queue_combo():
 		queued = true
 		return true
 	return false
@@ -60,6 +70,7 @@ func begin(facing: float) -> bool:
 	if phase != Phase.IDLE:
 		return false
 	queued = false
+	strike_landed = false
 	direction = facing
 	sequence += 1
 	hit_targets.clear()
@@ -77,6 +88,8 @@ func begin(facing: float) -> bool:
 func cancel() -> void:
 	queued = false
 	combo_index = 0
+	combo_hit_count = 0
+	strike_landed = false
 	attack = base_attack
 	phase = Phase.IDLE
 	elapsed = 0.0
@@ -88,6 +101,8 @@ func advance(delta: float) -> void:
 	if phase == Phase.IDLE:
 		return
 	elapsed += delta
+	if not strike_landed and elapsed >= attack.startup_s + attack.active_s:
+		combo_hit_count = 0
 	if elapsed >= attack.startup_s + attack.active_s + attack.recovery_s:
 		phase = Phase.IDLE
 		if queued:
@@ -96,6 +111,7 @@ func advance(delta: float) -> void:
 			begin(direction)
 		else:
 			combo_index = 0
+			combo_hit_count = 0
 			attack = base_attack
 	elif elapsed >= attack.startup_s + attack.active_s:
 		phase = Phase.RECOVERY
@@ -120,6 +136,9 @@ func advance(delta: float) -> void:
 				event.direction = Vector2(direction, 0)
 				event.tags = [&"melee", attack.id]
 				if target.receive(event):
+					if not strike_landed:
+						strike_landed = true
+						combo_hit_count += 1
 					hit_confirmed.emit(event)
 	_update_visual()
 

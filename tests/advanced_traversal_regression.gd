@@ -99,7 +99,7 @@ func _run() -> void:
 	await ticks(2)
 	check(player.traversal.mode == TraversalMotor.Mode.HANG, "ledge probe acquires top edge")
 	check(absf(player.position.y - 792) < 0.1, "hang hands align to terrain top")
-	check(player.get_node("Visuals/Sprite").animation == &"ledge_hang", "hang state selects hang animation")
+	check(player.get_node("Visuals/Sprite").animation == &"ledge_hang_right", "hang state selects the matching direction atlas")
 	var ceiling: StaticBody2D = fixture(Rect2(3890, 650, 150, 60))
 	await ticks(2)
 	Input.action_press("climb_up")
@@ -213,7 +213,7 @@ func _run() -> void:
 	player.respawn()
 	check(player.position == Vector2(4320, 650) and player.air_jumps_left == 1, "retry restores new checkpoint and jump budget")
 	var frames: SpriteFrames = player.get_node("Visuals/Sprite").sprite_frames
-	check(frames.get_animation_names().size() == 16 and frames.get_frame_count(&"wall_climb") == 4, "16 animation clips with actual traversal frames")
+	check(frames.get_frame_count(&"wall_climb_right") == 2 and frames.get_frame_count(&"wall_climb_left") == 2 and frames.get_frame_count(&"mantle_right") == 4, "wall climbing and mantle have authored directional frames")
 	var count_before: int = player.get_node("Visuals").effects.size()
 	player.movement_event.emit(&"air_jump")
 	check(player.get_node("Visuals").effects.size() > count_before, "air jump event spawns original traversal VFX")

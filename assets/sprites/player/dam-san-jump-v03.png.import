@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bk0vfbe2m0r3j"
-path="res://.godot/imported/torso-clean-v01.png-c154badf0c06b8a0cdda3056ebde0ad4.ctex"
+uid="uid://o4r0h6h4sk42"
+path="res://.godot/imported/dam-san-jump-v03.png-6be7b4419955f20fbc9dbb9803ff2140.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/trail_01/torso-clean-v01.png"
-dest_files=["res://.godot/imported/torso-clean-v01.png-c154badf0c06b8a0cdda3056ebde0ad4.ctex"]
+source_file="res://assets/sprites/player/dam-san-jump-v03.png"
+dest_files=["res://.godot/imported/dam-san-jump-v03.png-6be7b4419955f20fbc9dbb9803ff2140.ctex"]
 
 [params]
 

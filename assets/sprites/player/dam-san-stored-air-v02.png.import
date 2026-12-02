@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bpvpc6by7dk7u"
-path="res://.godot/imported/body-layered-v02.png-1eb4df3d391f94a9c45ecc8fa272841d.ctex"
+uid="uid://cpat2vrq8mby8"
+path="res://.godot/imported/dam-san-stored-air-v02.png-9f1cf15577a852536a1b1e0633dcbcb1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/trail_01/body-layered-v02.png"
-dest_files=["res://.godot/imported/body-layered-v02.png-1eb4df3d391f94a9c45ecc8fa272841d.ctex"]
+source_file="res://assets/sprites/player/dam-san-stored-air-v02.png"
+dest_files=["res://.godot/imported/dam-san-stored-air-v02.png-9f1cf15577a852536a1b1e0633dcbcb1.ctex"]
 
 [params]
 

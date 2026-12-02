@@ -89,8 +89,11 @@ func _run() -> void:
 	check(not progress.proofs.has(&"combo_finisher"), "light hit alone does not satisfy combo objective")
 	fake.tags = [&"melee", &"combo_3"]
 	arena._combat_proof(fake)
+	check(not progress.proofs.has(&"combo_finisher"), "third strike alone does not satisfy combo objective")
+	arena.player.combat.combo_hit_count = 3
+	arena._combat_proof(fake)
 	await ticks(1)
-	check(progress.lesson().id == &"double_jump", "actual finisher tag satisfies combo objective")
+	check(progress.lesson().id == &"double_jump", "three confirmed strikes satisfy combo objective")
 	fixture_lesson(3)
 	await ticks(1)
 	var attack := DamageEvent.new()

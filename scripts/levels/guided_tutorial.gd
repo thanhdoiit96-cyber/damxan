@@ -187,7 +187,7 @@ func _movement_proof(kind: StringName) -> void:
 		progress.record_event(kind)
 
 func _combat_proof(event: DamageEvent) -> void:
-	if event.target_id == $TrainingDummy/Health.get_instance_id() and event.tags.has(&"combo_3"):
+	if event.target_id == $TrainingDummy/Health.get_instance_id() and event.tags.has(&"combo_3") and player.combat.combo_hit_count == 3:
 		progress.record_event(&"combo_finisher")
 
 func _parry_proof(event: DamageEvent) -> void:
