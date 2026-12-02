@@ -4,7 +4,7 @@
 script = ExtResource("1")
 id = &"parry"
 title = "Parry the training partner once"
-hint = "Continue to the training court. Face the partner; K just before the strike. The partner is shielded for this lesson."
+hint = "Face the partner. Tap K just before the strike to parry. Holding K after that window guards and reduces damage. A guard does not complete this lesson."
 required_events = Array[StringName]([&"partner_parry"])
 reach_x = -1.0
 condition_key = &""

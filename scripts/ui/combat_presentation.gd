@@ -50,7 +50,7 @@ func _ready() -> void:
 	sound.bus = "SFX"
 	sound.volume_db = -12
 	add_child(sound)
-	for entry in [["HIT", 440.0], ["PARRY", 880.0], ["HURT", 220.0]]:
+	for entry in [["HIT", 440.0], ["PARRY", 880.0], ["HURT", 220.0], ["BLOCK", 310.0]]:
 		var data := PackedByteArray()
 		data.resize(3528)
 		for sample in range(1764):
@@ -63,6 +63,7 @@ func _ready() -> void:
 	player.combat.hit_confirmed.connect(_hit)
 	player.health.damaged.connect(_hurt)
 	player.health.parried.connect(_parry)
+	player.health.blocked.connect(_block)
 	player.respawned.connect(clear_effects)
 	player.movement_event.connect(_movement_hint)
 	settings.changed.connect(_settings_changed)
@@ -91,8 +92,12 @@ func _hurt(event: DamageEvent) -> void:
 func _parry(event: DamageEvent) -> void:
 	_feedback("PARRY", event)
 
-func _feedback(kind: String, event: DamageEvent) -> void:
-	message.text = kind + (" -%d" % event.damage if kind != "PARRY" else " SUCCESS")
+func _block(event: DamageEvent, chip_damage: float) -> void:
+	_feedback("BLOCK", event, chip_damage)
+
+func _feedback(kind: String, event: DamageEvent, chip_damage: float = -1.0) -> void:
+	var amount: float = event.damage if chip_damage < 0.0 else chip_damage
+	message.text = kind + (" -%.1f" % amount if kind == "BLOCK" else (" -%d" % amount if kind != "PARRY" else " SUCCESS"))
 	message.visible = true
 	message_left = profile.message_seconds
 	if not settings.values.reduced_shake:

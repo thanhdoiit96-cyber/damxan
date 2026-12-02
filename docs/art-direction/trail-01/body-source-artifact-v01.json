@@ -1,9 +1,0 @@
-{
-  "schema_version": 1,
-  "file": "assets/sprites/trail_01/body-parts-v01.png",
-  "sha256": "51bb86f94ab61275bf4ef12bce1113dd02fae7bd9ce9b711dd7be386884186e4",
-  "source_type": "BUILT_IN_IMAGEGEN_MODULAR_PAINTED_ATLAS",
-  "reference": "docs/art-direction/trail-01/model-sheet-v01.png",
-  "status": "FIRST_PASS_NOT_PRODUCTION_APPROVED",
-  "bitmap_modified_after_generation": false
-}

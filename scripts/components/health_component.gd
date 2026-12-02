@@ -4,8 +4,11 @@ extends Node
 signal damaged(event: DamageEvent)
 signal died
 signal parried(event: DamageEvent)
+signal blocked(event: DamageEvent, chip_damage: float)
+const GUARD_DAMAGE_MULTIPLIER: float = 0.25
 var parry_left: float = 0.0
 var guard_facing: float = 1.0
+var shield_guard: bool = false
 @export var max_health: float = 100.0
 @export var invulnerability_s: float = 0.0
 var current_health: float
@@ -18,6 +21,7 @@ func _ready() -> void:
 
 func reset() -> void:
 	parry_left = 0.0
+	shield_guard = false
 	current_health = max_health
 	invulnerability_left = 0.0
 	last_attack_by_source.clear()
@@ -34,22 +38,35 @@ func receive(event: DamageEvent) -> bool:
 	if event.attack_instance_id <= int(last_attack_by_source.get(event.source_id, -1)):
 		return false
 	last_attack_by_source[event.source_id] = event.attack_instance_id
-	if parry_left > 0.0 and event.direction.x * guard_facing < 0.0:
+	var from_front: bool = event.direction.x * guard_facing < 0.0
+	if parry_left > 0.0 and from_front:
 		parry_left = 0.0
 		parried.emit(event)
+		return false
+	if shield_guard and from_front and event.tags.has(&"melee"):
+		var chip_damage: float = event.damage * GUARD_DAMAGE_MULTIPLIER
+		current_health = maxf(0.0, current_health - chip_damage)
+		invulnerability_left = invulnerability_s
+		blocked.emit(event, chip_damage)
+		if current_health == 0.0:
+			_emit_defeat()
 		return false
 	current_health = maxf(0.0, current_health - event.damage)
 	invulnerability_left = invulnerability_s
 	damaged.emit(event)
 	if current_health == 0.0:
-		died.emit()
+		_emit_defeat()
 	return true
 
 func defeat() -> bool:
 	if current_health <= 0:
 		return false
 	current_health = 0
-	parry_left = 0
 	invulnerability_left = 0
-	died.emit()
+	_emit_defeat()
 	return true
+
+func _emit_defeat() -> void:
+	parry_left = 0
+	shield_guard = false
+	died.emit()

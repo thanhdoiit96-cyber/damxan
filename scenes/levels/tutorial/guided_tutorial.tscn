@@ -1,7 +1,16 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=6 format=3]
 [ext_resource type="PackedScene" path="res://scenes/levels/sandbox/movement_sandbox.tscn" id="1"]
 [ext_resource type="Script" path="res://scripts/levels/guided_tutorial.gd" id="2"]
 [ext_resource type="Resource" path="res://data/tutorial/grove_tutorial.tres" id="3"]
+[ext_resource type="Script" path="res://scripts/player/equipment_transition.gd" id="equipment"]
+[ext_resource type="Resource" path="res://data/levels/tutorial_swing_grove.tres" id="swing_layout"]
 [node name="GuidedTutorial" instance=ExtResource("1")]
 script = ExtResource("2")
 tutorial_flow = ExtResource("3")
+traversal_layout = ExtResource("swing_layout")
+
+[node name="Equipment" type="Node" parent="Player"]
+script = ExtResource("equipment")
+use_gameplay_loadout = true
+
+[editable path="Player"]

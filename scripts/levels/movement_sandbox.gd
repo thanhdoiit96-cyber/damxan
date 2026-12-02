@@ -1,9 +1,12 @@
 extends Node2D
 
+const SWING_EXIT_COLOR := Color("8bd9c8")
+
 var traversal_active: bool = false
 var traversal_completed: bool = false
 var traversal_checkpoint: StringName = &"grove_entry"
 var checkpoint_markers: Dictionary = {}
+var swing_tether: Line2D
 @export var traversal_layout: TraversalLayout
 var encounter_active: bool = false
 var encounter_cleared: bool = false
@@ -38,9 +41,15 @@ func _ready() -> void:
 	guard.target = player
 	add_child(guard)
 	player.respawned.connect(guard.reset)
-	_label(Vector2(2620, 500), "AI ARENA: J combo | K parry | R retry")
+	_label(Vector2(2620, 500), "AI ARENA: J combo | K parry/guard | R retry")
 	_add_traversal_grove()
-	add_child(preload("res://scenes/levels/props/route_props.tscn").instantiate())
+	var route_props: Node2D = preload("res://scenes/levels/props/route_props.tscn").instantiate()
+	if not traversal_layout.swing_points.is_empty():
+		route_props.sign_titles[2] = "SWING >"
+		route_props.signs[3].y = traversal_layout.checkpoints[&"canopy_rest"].y
+		route_props.rest_points[2] = traversal_layout.checkpoints[&"grove_rest"]
+		route_props.rest_points[3] = traversal_layout.checkpoints[&"canopy_rest"]
+	add_child(route_props)
 	var backdrop: Node2D = preload("res://scripts/levels/forest_backdrop.gd").new()
 	add_child(backdrop)
 	_add_slope()
@@ -96,13 +105,40 @@ func leave_encounter() -> void:
 	$CameraRig._snap_to_target()
 
 func _add_traversal_grove() -> void:
-	for rect in traversal_layout.platforms:
-		_add_platform(rect)
+	var swing_course: bool = not traversal_layout.swing_points.is_empty()
+	for index in traversal_layout.platforms.size():
+		var body := _add_platform(traversal_layout.platforms[index], not swing_course)
+		var point: Variant = traversal_layout.swing_exit_platforms.find_key(index)
+		if point != null:
+			body.add_to_group("climbable")
+			player.traversal.swing_exits[point] = body
+			var lip := Line2D.new()
+			lip.points = PackedVector2Array([Vector2(0, 12), Vector2.ZERO, Vector2(34, 0)])
+			lip.width = 4.0
+			lip.default_color = SWING_EXIT_COLOR
+			body.add_child(lip)
 	_label(Vector2(3320, 650), "TRAVERSAL GROVE | T: entry checkpoint")
-	_label(Vector2(3810, 540), "SPACE, release, SPACE: double jump")
-	_label(Vector2(4480, 220), "VINES: hold C | W/S climb | SPACE wall jump")
-	_label(Vector2(4690, 120), "LEDGE: hold C, then W / SPACE to mantle")
-	_label(Vector2(5960, 580), "CANOPY EXIT | upper route + lower recovery path")
+	if swing_course:
+		player.traversal.swing_points = traversal_layout.swing_points
+		swing_tether = Line2D.new()
+		swing_tether.width = 3
+		swing_tether.default_color = Color("b79b6d")
+		add_child(swing_tether)
+		for index in traversal_layout.swing_points.size():
+			var ring := Line2D.new()
+			ring.position = traversal_layout.swing_points[index]
+			ring.points = PackedVector2Array([Vector2(-12, -8), Vector2(0, -14), Vector2(12, -8), Vector2(12, 4), Vector2(0, 12), Vector2(-12, 4), Vector2(-12, -8)])
+			ring.width = 4
+			ring.default_color = SWING_EXIT_COLOR if traversal_layout.swing_exit_platforms.has(index) else Color("e1bd7a")
+			add_child(ring)
+		_label(Vector2(3700, 630), "HOLD C IN THE AIR | A/D SWING | SPACE LEAP")
+		_label(Vector2(5490, 570), "GREEN RING | SWING TOWARD THE LIP | SPACE TO PULL UP")
+		_label(Vector2(5960, 580), "CANOPY EXIT")
+	else:
+		_label(Vector2(3810, 540), "SPACE, release, SPACE: double jump")
+		_label(Vector2(4480, 220), "VINES: hold C | W/S climb | SPACE wall jump")
+		_label(Vector2(4690, 120), "LEDGE: hold C, then W / SPACE to mantle")
+		_label(Vector2(5960, 580), "CANOPY EXIT | upper route + lower recovery path")
 	for id in traversal_layout.checkpoints:
 		var marker := Node2D.new()
 		marker.position = traversal_layout.checkpoints[id]
@@ -204,7 +240,11 @@ func _add_moving_platform() -> void:
 	tween.tween_property(platform, "position:x", 2450.0, 3.0)
 
 func _process(_delta: float) -> void:
-	$HUD/Controls.text = get_node("/root/InputBindings").hint("A/D: move | Space: jump | Shift: dash | C + W/S: climb | J: attack | K: parry | E: interact | R: retry | P: settings")
+	if swing_tether != null:
+		swing_tether.visible = player.traversal.mode == TraversalMotor.Mode.SWING
+		if swing_tether.visible:
+			swing_tether.points = PackedVector2Array([to_local(player.traversal.swing_anchor), to_local(player.traversal.swing_hand_position())])
+	$HUD/Controls.text = get_node("/root/InputBindings").hint("A/D: move | Space: jump | Shift: dash | C + W/S: climb | J: attack | K: parry/guard | E: interact | R: retry | P: settings")
 	var cue: String = ""
 	if player.combat.queued:
 		cue = "NEXT HIT QUEUED"
@@ -217,9 +257,14 @@ func _process(_delta: float) -> void:
 		if encounter_cleared:
 			cue = "ENCOUNTER CLEAR - R to replay | E to leave"
 	if traversal_active and cue.is_empty():
-		cue = "TRAVERSAL COMPLETE | E: leave | R: checkpoint" if traversal_completed else "AIR JUMPS %d | C: grip | W/S: climb | Checkpoint: %s" % [player.air_jumps_left, traversal_checkpoint]
+		if traversal_completed:
+			cue = "TRAVERSAL COMPLETE | E: leave | R: checkpoint"
+		elif swing_tether != null:
+			cue = "C: grab | A/D: swing | Space: leap | Checkpoint: %s" % traversal_checkpoint
+		else:
+			cue = "AIR JUMPS %d | C: grip | W/S: climb | Checkpoint: %s" % [player.air_jumps_left, traversal_checkpoint]
 	$HUD/CombatCue.text = cue
-	$HUD/Status.text = "HP %d | %s | Combo %d | E: arena/start | F: two enemies | K: parry" % [player.health.current_health, SandboxPlayer.State.keys()[player.state], player.combat.combo_index + 1]
+	$HUD/Status.text = "HP %d | %s | Combo %d | E: arena/start | F: two enemies | K: parry/guard" % [player.health.current_health, SandboxPlayer.State.keys()[player.state], player.combat.combo_index + 1]
 	$HUD/Status.text = get_node("/root/InputBindings").hint($HUD/Status.text)
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -263,7 +308,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("restart") and not get_tree().paused:
 		retry_from_failure()
 
-func _add_platform(rect: Rect2, climbable: bool = true) -> void:
+func _add_platform(rect: Rect2, climbable: bool = true) -> StaticBody2D:
 	var body := StaticBody2D.new()
 	body.position = rect.position
 	body.collision_layer = 1
@@ -282,6 +327,7 @@ func _add_platform(rect: Rect2, climbable: bool = true) -> void:
 	visual.seed_value = rect.position.x + rect.position.y
 	body.add_child(visual)
 	add_child(body)
+	return body
 
 func recovery_scene_id() -> StringName:
 	return &"laboratory"

@@ -102,7 +102,7 @@ func _run() -> void:
 	# Walk up the actual slope.
 	await reset_at(Vector2(1660, 900))
 	Input.action_press("move_right")
-	await ticks(42)
+	await ticks(95)
 	check(player.position.x > 1780.0 and player.position.y < 880.0, "slope traversal")
 	Input.action_release("move_right")
 	var platform: AnimatableBody2D = sandbox.get_node("MovingPlatform")

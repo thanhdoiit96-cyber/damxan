@@ -90,18 +90,18 @@ func _run() -> void:
 	course.progress.furthest_lesson_index = 5
 	course.progress.lesson_index = 5
 	course._apply_lesson()
-	course.progress.record_event(&"mantle_completed")
+	course.progress.record_event(&"swing_grip")
 	course.progress.capture_checkpoint(&"canopy_rest")
-	course.player.spawn_position = Vector2(5100, 580)
+	course.player.spawn_position = Vector2(5100, 860)
 	course.store_recovery_state()
 	course.visit_unlocked_section(&"lesson/combo")
 	course.traversal_completed = true
 	course.visit_unlocked_section(&"lesson/traversal")
 	await ticks(2)
 	check(course.progress.lesson_index == 5 and not course.traversal_completed, "revisit clears stale traversal completion instead of skipping area")
-	check(course.player.spawn_position == Vector2(5100, 580) and course.progress.proofs.has(&"mantle_completed"), "revisited Grove retains checkpoint proof and location")
+	check(course.player.spawn_position == Vector2(5100, 860) and course.progress.proofs.has(&"swing_grip"), "revisited Grove retains checkpoint proof and location")
 	course.visit_unlocked_section(&"lesson/combo")
-	course.section_saves[&"traversal"] = {"checkpoint": &"invalid_checkpoint", "proofs": {&"mantle_completed": true}}
+	course.section_saves[&"traversal"] = {"checkpoint": &"invalid_checkpoint", "proofs": {&"swing_grip": true}}
 	course.visit_unlocked_section(&"lesson/traversal")
 	check(course.player.spawn_position == Vector2(3350, 900) and course.progress.proofs.is_empty(), "unknown checkpoint falls back to authored entry and clears stale proof")
 	course.visit_unlocked_section(&"lesson/parry")

@@ -1,12 +1,17 @@
 class_name TraversalMotor
 extends Node
 
-enum Mode { FREE, WALL, HANG, MANTLE }
+enum Mode { FREE, WALL, HANG, MANTLE, SWING }
+const SWING_APPROACH_RADIUS: float = 190.0
+const SWING_CATCH_RADIUS: float = 126.0
+const SWING_HAND_HEIGHT: float = 58.0
+const SWING_MAX_LENGTH: float = 88.0
 var mode: Mode = Mode.FREE
 var actor: CharacterBody2D
 var config: MovementConfig
 var direction: float = 1.0
 var surface: StaticBody2D
+var wall_contact_x: float = 0.0
 var edge: Vector2
 var hang_position: Vector2
 var mantle_start: Vector2
@@ -18,6 +23,14 @@ var require_release: bool = false
 var blocked_left: float = 0.0
 var half_width: float = 16.0
 var body_collider: CollisionShape2D
+var swing_points: PackedVector2Array = []
+var swing_exits: Dictionary[int, StaticBody2D] = {}
+var swing_anchor: Vector2
+var active_swing_point: int = -1
+var released_swing_point: int = -1
+var swing_length: float = 0.0
+var swing_angle: float = 0.0
+var swing_speed: float = 0.0
 
 func _ready() -> void:
 	actor = get_parent()
@@ -26,6 +39,10 @@ func _ready() -> void:
 	half_width = (body_collider.shape as RectangleShape2D).size.x / 2.0
 
 func cancel(with_delay: bool = true) -> void:
+	if not with_delay:
+		released_swing_point = -1
+	elif mode == Mode.SWING:
+		released_swing_point = active_swing_point
 	mode = Mode.FREE
 	surface = null
 	mantle_elapsed = 0.0
@@ -40,6 +57,102 @@ func _ray(from: Vector2, to: Vector2) -> Dictionary:
 func _grippable(hit: Dictionary) -> bool:
 	return not hit.is_empty() and hit.collider is StaticBody2D and not hit.collider is AnimatableBody2D and hit.collider.is_in_group("climbable")
 
+func has_approach_surface(axis: float, stow_seconds: float) -> bool:
+	var toward: float = actor.facing if is_zero_approx(axis) else signf(axis)
+	var distance: float = config.wall_probe_distance + absf(actor.velocity.x) * stow_seconds
+	for height in [-32.0, 8.0, 48.0]:
+		var origin: Vector2 = actor.global_position + Vector2(0, height)
+		var hit := _ray(origin, origin + Vector2(toward * distance, 0))
+		if _grippable(hit) and hit.normal.x * toward < -0.8:
+			return true
+	return false
+
+func swing_hand_position() -> Vector2:
+	return actor.global_position - Vector2(0, SWING_HAND_HEIGHT)
+
+func nearby_swing_point(radius: float) -> int:
+	var hand: Vector2 = swing_hand_position()
+	var nearest: int = -1
+	var best: float = radius * radius
+	for index in swing_points.size():
+		var anchor: Vector2 = swing_points[index]
+		var distance: float = hand.distance_squared_to(anchor)
+		if hand.y > anchor.y + 12.0 and distance < best:
+			nearest = index
+			best = distance
+	return nearest
+
+func swing_has_exit() -> bool:
+	return is_instance_valid(swing_exits.get(active_swing_point))
+
+func _try_swing_exit(axis: float) -> bool:
+	if is_zero_approx(axis) or not swing_has_exit():
+		return false
+	var target: StaticBody2D = swing_exits[active_swing_point]
+	if (target.global_position.x - actor.global_position.x) * axis <= 0.0:
+		return false
+	direction = signf(axis)
+	if not _try_ledge(target):
+		return false
+	actor.facing = direction
+	released_swing_point = active_swing_point
+	return true
+
+func _step_swing(delta: float, allowed: bool, grabbing: bool) -> bool:
+	if not allowed:
+		if mode == Mode.SWING:
+			cancel()
+		return false
+	if mode == Mode.FREE:
+		if actor.is_on_floor():
+			released_swing_point = -1
+			return false
+		if not grabbing or require_release or regrab_left > 0.0:
+			return false
+		var index: int = nearby_swing_point(SWING_CATCH_RADIUS)
+		if index < 0 or index == released_swing_point:
+			return false
+		var hand: Vector2 = swing_hand_position()
+		swing_anchor = swing_points[index]
+		if not _ray(hand, swing_anchor).is_empty():
+			return false
+		var arm: Vector2 = hand - swing_anchor
+		swing_length = minf(arm.length(), SWING_MAX_LENGTH)
+		swing_angle = atan2(arm.x, arm.y)
+		swing_speed = actor.velocity.dot(Vector2(cos(swing_angle), -sin(swing_angle))) / swing_length
+		active_swing_point = index
+		mode = Mode.SWING
+		actor.buffer_left = 0.0
+		actor.coyote_left = 0.0
+		actor.movement_event.emit(&"swing_grip")
+	var launch: bool = Input.is_action_just_pressed("jump")
+	var axis: float = Input.get_axis("move_left", "move_right")
+	if grabbing and _try_swing_exit(axis):
+		return true
+	if not grabbing or launch:
+		var travel: float = signf(swing_speed) if absf(swing_speed) > 0.1 else actor.facing
+		cancel()
+		jump_lock_left = config.wall_jump_lock_seconds
+		if launch:
+			actor.velocity = Vector2(travel * maxf(absf(actor.velocity.x), config.run_speed), minf(actor.velocity.y, -430.0))
+			actor.movement_event.emit(&"swing_release")
+			return true
+		return false
+	if not is_zero_approx(axis):
+		actor.facing = signf(axis)
+	swing_speed = clampf(swing_speed + (axis * 13.0 - sin(swing_angle) * 9.0) * delta, -8.0, 8.0)
+	swing_angle = clampf(swing_angle + swing_speed * delta, -1.36, 1.36)
+	if absf(swing_angle) >= 1.36:
+		swing_speed = 0.0
+	var target := swing_anchor + Vector2(sin(swing_angle), cos(swing_angle)) * swing_length + Vector2(0, SWING_HAND_HEIGHT)
+	var displacement: Vector2 = target - actor.global_position
+	actor.velocity = Vector2(cos(swing_angle), -sin(swing_angle)) * swing_speed * swing_length
+	if actor.move_and_collide(displacement) != null:
+		if not _try_swing_exit(axis):
+			cancel()
+			actor.velocity = Vector2.ZERO
+	return true
+
 func body_clear(at: Vector2) -> bool:
 	var query := PhysicsShapeQueryParameters2D.new()
 	query.shape = body_collider.shape
@@ -49,10 +162,12 @@ func body_clear(at: Vector2) -> bool:
 	query.collision_mask = 1
 	return actor.get_world_2d().direct_space_state.intersect_shape(query).is_empty()
 
-func _try_ledge() -> bool:
+func _try_ledge(target: StaticBody2D = null) -> bool:
 	var origin: Vector2 = actor.global_position
 	var top: Dictionary = _ray(origin + Vector2(direction * (half_width + 10), -config.hang_hand_height - 32), origin + Vector2(direction * (half_width + 10), -config.hang_hand_height + 16))
 	if not _grippable(top) or top.normal.y > -0.8:
+		return false
+	if target != null and top.collider != target:
 		return false
 	var side: Dictionary = _ray(Vector2(origin.x, top.position.y + 8), Vector2(origin.x + direction * (half_width + 26), top.position.y + 8))
 	if not _grippable(side) or side.collider != top.collider or side.normal.x * direction > -0.8:
@@ -92,6 +207,8 @@ func step(delta: float, allowed: bool) -> bool:
 	var grabbing: bool = Input.is_action_pressed("grab")
 	if not grabbing:
 		require_release = false
+	if not swing_points.is_empty() and mode in [Mode.FREE, Mode.SWING]:
+		return _step_swing(delta, allowed, grabbing)
 	if not allowed:
 		if mode != Mode.FREE:
 			cancel()
@@ -112,13 +229,16 @@ func step(delta: float, allowed: bool) -> bool:
 			actor.velocity = Vector2.ZERO
 			actor.air_jumps_left = config.extra_jumps
 			actor.movement_event.emit(&"mantle_completed")
+			if not swing_points.is_empty():
+				actor.movement_event.emit(&"swing_mantle_completed")
 		return true
 	if mode == Mode.HANG:
-		if not grabbing or Input.is_action_pressed("climb_down"):
+		var from_swing: bool = not swing_points.is_empty()
+		if Input.is_action_pressed("climb_down") or (not from_swing and not grabbing):
 			cancel()
 			actor.movement_event.emit(&"drop")
 			return false
-		if Input.is_action_just_pressed("jump") or Input.is_action_pressed("climb_up"):
+		if Input.is_action_just_pressed("jump") or (not from_swing and Input.is_action_pressed("climb_up")):
 			_begin_mantle()
 		actor.velocity = Vector2.ZERO
 		return true
@@ -157,6 +277,7 @@ func step(delta: float, allowed: bool) -> bool:
 		if not _grippable(wall) or wall.collider != surface:
 			cancel()
 			return false
+		wall_contact_x = wall.position.x
 		var vertical: float = Input.get_axis("climb_up", "climb_down")
 		actor.velocity = Vector2(direction * 20, vertical * config.climb_speed)
 		actor.move_and_slide()

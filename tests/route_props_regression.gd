@@ -23,12 +23,12 @@ func run() -> void:
 		positions[at] = true
 	for at in props.rest_points:
 		check(positions.has(at), "rest prop matches authored checkpoint " + str(at))
-	level.player.spawn_position = Vector2(4320, 650)
+	level.player.spawn_position = Vector2(4320, 900)
 	props._process(0)
-	check(props.active_rest == props.rest_points.find(Vector2(4320, 650)), "rest state reads latest checkpoint")
-	level.player.spawn_position = Vector2(5100, 580)
+	check(props.active_rest == props.rest_points.find(Vector2(4320, 900)), "rest state reads latest checkpoint")
+	level.player.spawn_position = Vector2(5100, 860)
 	props._process(0)
-	check(props.active_rest == props.rest_points.find(Vector2(5100, 580)), "old rest clears when checkpoint changes")
+	check(props.active_rest == props.rest_points.find(Vector2(5100, 860)), "old rest clears when checkpoint changes")
 	check(level.progress.lesson_index == 0 and level.progress.furthest_lesson_index == 0, "props cannot unlock tutorial progress")
 	level.queue_free()
 	await process_frame

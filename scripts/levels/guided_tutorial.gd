@@ -19,7 +19,7 @@ var lesson_hint: Label
 func _ready() -> void:
 	super._ready()
 	$HUD/Instructions.text = "GUIDED TUTORIAL | NON-CANON PROTOTYPE"
-	$HUD/Controls.text = "A/D: move | Space: double jump | C + W/S: climb | J: combo | K: parry | P: settings | R: checkpoint | L: lab | N: restart"
+	$HUD/Controls.text = "A/D: move | Space: jump | C: swing grip | J: combo | K: parry/guard | P: settings | R: checkpoint | L: lab | N: restart"
 	$HUD/CombatCue.add_theme_font_size_override("font_size", 23)
 	$HUD/CombatCue.offset_right = 1880
 	$HUD/CombatCue.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -281,11 +281,13 @@ func _physics_process(delta: float) -> void:
 	if lesson.id == &"traversal":
 		for id in traversal_layout.checkpoints:
 			var at: Vector2 = traversal_layout.checkpoints[id]
+			if id == &"canopy_rest" and not progress.proofs.has(&"swing_grip"):
+				continue
 			if player.is_on_floor() and absf(player.position.x - at.x) < 120 and absf(player.position.y - at.y) < 4:
 				_activate_checkpoint(id, at)
 		# Rest before boss is reached on foot, before the boss activates.
 		var boss_checkpoint: TutorialLesson = tutorial_flow.lessons[-1]
-		if player.is_on_floor() and absf(player.position.x - boss_checkpoint.checkpoint_position.x) < 80 and absf(player.position.y - boss_checkpoint.checkpoint_position.y) < 4:
+		if progress.proofs.has(&"swing_mantle_completed") and player.is_on_floor() and absf(player.position.x - boss_checkpoint.checkpoint_position.x) < 80 and absf(player.position.y - boss_checkpoint.checkpoint_position.y) < 4:
 			_activate_checkpoint(boss_checkpoint.checkpoint_id, boss_checkpoint.checkpoint_position)
 	progress.evaluate({"alive": true, "player_x": player.position.x, "grounded": player.is_on_floor(), "enemies_defeated": partner.health.current_health <= 0 and brute.health.current_health <= 0, "traversal_complete": traversal_completed, "boss_defeated": tutorial_boss.health.current_health <= 0})
 
@@ -324,7 +326,7 @@ func _process(delta: float) -> void:
 	if player.health.current_health <= 0:
 		$HUD/CombatCue.text = "DEFEATED | R: retry checkpoint; completed lessons are kept"
 	$HUD/CombatCue.text = get_node("/root/InputBindings").hint($HUD/CombatCue.text)
-	$HUD/Controls.text = get_node("/root/InputBindings").hint("A/D: move | Space: double jump | C + W/S: climb | J: combo | K: parry | P: settings | R: checkpoint | L: lab | N: restart")
+	$HUD/Controls.text = get_node("/root/InputBindings").hint("A/D: move | Space: jump | C: swing grip | J: combo | K: parry/guard | P: settings | R: checkpoint | L: lab | N: restart")
 
 func set_paused(value: bool) -> void:
 	super.set_paused(value)
@@ -414,10 +416,14 @@ func visit_unlocked_section(destination: StringName, remember: bool = true) -> b
 	if not positions.has(checkpoint):
 		checkpoint = lesson.checkpoint_id
 		saved = {}
+	elif lesson.id == &"traversal" and checkpoint in [&"canopy_rest", &"boss_rest"] and saved.get("proofs", {}).get(&"swing_grip", false) != true:
+		checkpoint = &"grove_rest"
+	elif lesson.id == &"traversal" and checkpoint == &"boss_rest" and saved.get("proofs", {}).get(&"swing_mantle_completed", false) != true:
+		checkpoint = &"canopy_rest"
 	player.spawn_position = positions[checkpoint]
 	player.process_mode = Node.PROCESS_MODE_PAUSABLE
 	completion_panel.hide()
-	$HUD/Controls.text = "A/D: move | Space: double jump | C + W/S: climb | J: combo | K: parry | P: settings | R: checkpoint | L: lab | N: restart"
+	$HUD/Controls.text = "A/D: move | Space: jump | C: swing grip | J: combo | K: parry/guard | P: settings | R: checkpoint | L: lab | N: restart"
 	traversal_completed = false
 	progress.visit(index)
 	progress.proofs.clear()

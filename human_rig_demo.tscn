@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bs00674s8uh5w"]
+
+[ext_resource type="Script" path="res://scenes/demos/human_rig_demo.gd" id="1_xn30e"]
+
+[node name="HumanRigDemo" type="Node2D" unique_id=972648793]
+script = ExtResource("1_xn30e")

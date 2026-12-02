@@ -3,9 +3,9 @@
 [resource]
 script = ExtResource("1")
 id = &"traversal"
-title = "Climb the Grove and reach the exit"
-hint = "Follow the Grove. Hold C + W/S on vines; W or Space at a ledge mantles. Complete a mantle and reach the exit."
-required_events = Array[StringName]([&"mantle_completed"])
+title = "Swing across the Grove and climb out"
+hint = "Jump and hold C to catch a ring. A/D swings. At the green ring, swing toward the wall to catch the lip, then press Space to pull up."
+required_events = Array[StringName]([&"swing_grip", &"swing_mantle_completed"])
 reach_x = -1.0
 condition_key = &"traversal_complete"
 checkpoint_title = "Grove entrance"

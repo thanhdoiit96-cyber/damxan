@@ -33,6 +33,7 @@ shape = SubResource("Body")
 script = ExtResource("3")
 attack = ExtResource("4")
 combo = Array[Resource]([ExtResource("7"), ExtResource("8"), ExtResource("9")])
+show_attack_shape = false
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("5")
@@ -52,6 +53,7 @@ script = ExtResource("traversal")
 [node name="Visuals" type="Node2D" parent="."]
 script = ExtResource("visuals")
 [node name="Sprite" type="AnimatedSprite2D" parent="Visuals"]
+texture_filter = 1
 position = Vector2(0, -40)
 sprite_frames = ExtResource("frames")
 animation = &"idle"

@@ -63,7 +63,7 @@ func objective_rows() -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	var progress: TutorialProgress = level.progress
 	var lesson: TutorialLesson = progress.lesson()
-	var names: Dictionary = {&"combo_finisher": "Land the third combo hit", &"air_jump": "Perform a double jump", &"partner_parry": "Parry the training partner", &"mantle_completed": "Climb onto a ledge", &"boss_started": "Start the boss when ready"}
+	var names: Dictionary = {&"combo_finisher": "Land the third combo hit", &"air_jump": "Perform a double jump", &"partner_parry": "Parry the training partner", &"swing_grip": "Catch a swing point", &"swing_mantle_completed": "Pull up from the wall swing", &"boss_started": "Start the boss when ready"}
 	for event in lesson.required_events:
 		rows.append({"text": names.get(event, str(event)), "done": progress.proofs.has(event)})
 	if lesson.reach_x >= 0:
@@ -85,22 +85,22 @@ func contextual_hint() -> String:
 	var lesson: TutorialLesson = level.progress.lesson()
 	if lesson.id == &"boss" and not level.boss_fight_started:
 		return "E: begin when ready. R: return to the rest checkpoint."
+	if actor.traversal.mode == TraversalMotor.Mode.SWING:
+		if actor.traversal.swing_has_exit():
+			return "Hold C and swing toward the green lip with D. Grab is automatic when the lip is in reach."
+		return "Hold C and use A/D to swing. Press Space to leap, or release C to drop."
 	if actor.traversal.mode == TraversalMotor.Mode.HANG:
-		return "Hold C, then W or Space to climb onto the ledge."
-	if actor.traversal.mode == TraversalMotor.Mode.WALL:
-		return "Hold C + W/S to climb. Space: wall jump. Release C: let go."
-	if actor.traversal.mode == TraversalMotor.Mode.MANTLE:
-		return "Climbing onto the ledge..."
-	if lesson.id == &"combo" and actor.combat.combo_window_open():
+		return "Lip caught. Space: pull up. S: drop."
+	if actor.combat.combo_window_open() and not actor.combat.queued:
 		return "J: chain the next hit now."
 	if lesson.id == &"parry" and actor.position.x < 2500:
 		return "Continue right to the training court."
 	if lesson.id == &"traversal":
-		if actor.position.x >= 5880:
+		if actor.position.x >= 5740:
 			return "Follow the path right to the exit. Check any unfinished objective above."
-		if not actor.is_on_floor() and actor.air_jumps_left > 0:
-			return "Release Space, then press Space again for your air jump."
-		return "Climb the vine-marked faces with C + W/S; reach a ledge to pull up."
+		if actor.equipment.state == EquipmentTransition.State.STOWING:
+			return "Stowing gear. Jump and hold C to catch the ring."
+		return lesson.hint
 	return lesson.hint
 
 func _process(delta: float) -> void:

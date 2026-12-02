@@ -43,13 +43,14 @@ func run() -> void:
 		for i in range(5):
 			level.progress.completed_ids.append(level.tutorial_flow.lessons[i].id)
 		level.visit_unlocked_section(&"lesson/traversal")
-		level._activate_checkpoint(&"canopy_rest", Vector2(5100, 580))
+		level.progress.record_event(&"swing_grip")
+		level._activate_checkpoint(&"canopy_rest", Vector2(5100, 860))
 		session.unlock_scene(&"laboratory")
 		session.unlock_lab(&"grove")
 		level.store_recovery_state()
 		check(session.save_error == OK and FileAccess.file_exists(path), "export writes checkpoint save")
 	else:
-		check(level.progress.lesson_index == 5 and level.player.spawn_position == Vector2(5100, 580), "export resumes Grove checkpoint")
+		check(level.progress.lesson_index == 5 and level.player.spawn_position == Vector2(5100, 860), "export resumes Grove checkpoint")
 		check(level.progress.completed_ids.size() == 5 and session.unlocked_lab_sections.has(&"grove"), "export preserves completed lessons and unlocks")
 	level.player.fail()
 	await ticks(30)

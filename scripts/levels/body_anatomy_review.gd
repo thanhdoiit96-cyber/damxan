@@ -2,7 +2,7 @@ extends Node2D
 ## Static source review ONLY. This is deliberately not a playable animation claim.
 func _ready() -> void:
 	var rejected := Sprite2D.new()
-	rejected.texture = ImageTexture.create_from_image(Image.load_from_file("res://docs/evidence/trail-body-v03-user-rejected.png"))
+	rejected.texture = ImageTexture.create_from_image(Image.load_from_file("res://assets/sprites/trail_01/body-v03-review-reference.png"))
 	rejected.position = Vector2(390, 555)
 	rejected.scale = Vector2(2, 2)
 	add_child(rejected)

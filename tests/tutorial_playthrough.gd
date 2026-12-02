@@ -5,7 +5,8 @@ var player: SandboxPlayer
 var jump_hold: int = 0
 var stage_seen: int = -1
 var travel_jump: int = 0
-var grove_goal: int = 0
+var swing_catches: int = 0
+var wall_hang_ticks: int = 0
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -98,21 +99,29 @@ func _run() -> void:
 					elif distance < 75 and (nearest.state == SandboxGuard.State.STAGGER or nearest.state == SandboxGuard.State.RECOVER) and nearest.timer > 0.42 and player.combat.phase == MeleeCombat.Phase.IDLE:
 						Input.action_press("attack")
 			5:
-				var goals: Array[Vector2] = [Vector2(3980, 740), Vector2(4320, 650), Vector2(4720, 420), Vector2(5100, 580), Vector2(5580, 700), Vector2(6440, 860)]
-				var launches: Array[float] = [3760, 4008, 4400, 4780, 5180, 5620]
-				if grove_goal < goals.size() and player.is_on_floor() and player.position.x >= goals[grove_goal].x - 12 and absf(player.position.y - goals[grove_goal].y) < 4:
-					grove_goal += 1
 				Input.action_press("move_right")
-				if not player.traversal.require_release:
+				var x: float = player.position.x
+				var at_gap: bool = (x >= 3730.0 and x < 4000.0) or (x >= 4590.0 and x < 4880.0)
+				var at_wall_gap: bool = x >= 5440.0 and x < 5740.0
+				if (at_gap or at_wall_gap) and not player.traversal.require_release and player.traversal.mode != TraversalMotor.Mode.HANG:
 					Input.action_press("grab")
-				Input.action_press("climb_up")
-				if jump_hold == 0 and grove_goal < goals.size() and player.traversal.mode == TraversalMotor.Mode.FREE and not player.is_on_wall():
-					if player.is_on_floor() and player.position.x >= launches[grove_goal]:
+				if at_wall_gap:
+					if jump_hold == 0 and player.is_on_floor() and x >= 5490.0 and x < 5530.0:
+						Input.action_press("jump")
+						jump_hold = 10
+					elif player.traversal.mode == TraversalMotor.Mode.HANG:
+						wall_hang_ticks += 1
+						if jump_hold == 0 and wall_hang_ticks == 8:
+							Input.action_press("jump")
+							jump_hold = 24
+				if jump_hold == 0 and at_gap:
+					if player.is_on_floor() and (x >= 3775.0 and x < 3820.0 or x >= 4635.0 and x < 4680.0):
+						Input.action_press("jump")
+						jump_hold = 10
+					elif player.traversal.mode == TraversalMotor.Mode.SWING and player.traversal.swing_angle >= 0.28:
 						Input.action_press("jump")
 						jump_hold = 24
-					elif not player.is_on_floor() and player.velocity.y >= -10 and player.air_jumps_left > 0:
-						Input.action_press("jump")
-						jump_hold = 24
+						swing_catches += 1
 			6:
 				if not course.boss_fight_started:
 					Input.action_release("jump")
@@ -141,8 +150,8 @@ func _run() -> void:
 		ticks_used = tick + 1
 	for action in ["move_right", "move_left", "attack", "parry", "grab", "climb_up", "climb_down", "jump"]:
 		Input.action_release(action)
-	var success: bool = course.progress.completed and course.progress.completed_ids.size() == 7 and course.tutorial_boss.phase_transitions == 1
-	print("PASS" if success else "FAIL", " input-only tutorial; ticks=", ticks_used, " lesson=", course.progress.lesson_index, " position=", player.position, " hp=", player.health.current_health, " deaths=", deaths, " completed=", course.progress.completed_ids, " proofs=", course.progress.proofs)
+	var success: bool = course.progress.completed and course.progress.completed_ids.size() == 7 and course.tutorial_boss.phase_transitions == 1 and swing_catches == 2
+	print("PASS" if success else "FAIL", " input-only tutorial; ticks=", ticks_used, " lesson=", course.progress.lesson_index, " position=", player.position, " hp=", player.health.current_health, " deaths=", deaths, " swings=", swing_catches, " completed=", course.progress.completed_ids, " proofs=", course.progress.proofs)
 	course.queue_free()
 	await process_frame
 	quit(0 if success else 1)

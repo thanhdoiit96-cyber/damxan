@@ -8,6 +8,7 @@ enum Phase { IDLE, STARTUP, ACTIVE, RECOVERY }
 @export var combo: Array[AttackData] = []
 @export var hit_layer: int = 8
 @export var target_mask: int = 64
+@export var show_attack_shape: bool = true
 var combo_index: int = 0
 var queued: bool = false
 var base_attack: AttackData
@@ -125,5 +126,5 @@ func advance(delta: float) -> void:
 func _update_visual() -> void:
 	if visual == null:
 		return
-	visual.visible = phase != Phase.IDLE
+	visual.visible = show_attack_shape and phase != Phase.IDLE
 	visual.color = Color(1, 0.85, 0.3, 0.65) if phase == Phase.ACTIVE else Color(0.5, 0.7, 1, 0.15)

@@ -80,7 +80,7 @@ func run() -> void:
 	var level: Node2D = load("res://scenes/levels/tutorial/guided_tutorial.tscn").instantiate()
 	root.add_child(level)
 	await process_frame
-	check(level.progress.lesson_index == 5 and level.player.spawn_position == Vector2(5100, 580), "loaded save resumes real tutorial at canonical checkpoint")
+	check(level.progress.lesson_index == 5 and level.player.spawn_position == Vector2(4320, 900), "Grove save without swing proof resumes before a reachable swing point")
 	level.queue_free()
 	await process_frame
 	autoload.tutorial_state.lesson = 6

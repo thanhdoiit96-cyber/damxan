@@ -22,17 +22,15 @@ func run() -> void:
 	level.progress.furthest_lesson_index = 6
 	level.visit_unlocked_section(&"lesson/traversal")
 	await ticks()
-	check(card.objective_rows().size() == 2 and not card.objective_rows()[0].done, "Grove shows mantle and exit as separate objectives")
-	level.progress.record_event(&"mantle_completed")
-	check(card.objective_rows()[0].done and not card.objective_rows()[1].done, "mantle proof does not falsely complete exit")
-	level.player.traversal.mode = TraversalMotor.Mode.HANG
-	check(card.contextual_hint().contains("ledge"), "ledge hang offers mantle guidance")
-	level.player.traversal.mode = TraversalMotor.Mode.WALL
-	check(card.contextual_hint().contains("wall jump"), "wall grip offers climb and escape guidance")
+	check(card.objective_rows().size() == 3 and not card.objective_rows()[0].done, "Grove shows catch, wall transfer and exit as separate objectives")
+	level.progress.record_event(&"swing_grip")
+	check(card.objective_rows()[0].done and not card.objective_rows()[1].done and not card.objective_rows()[2].done, "swing proof does not falsely complete wall transfer or exit")
+	level.player.traversal.mode = TraversalMotor.Mode.SWING
+	check(card.contextual_hint().contains("leap") and card.contextual_hint().contains("drop"), "swing guidance explains both exits")
 	level.player.traversal.cancel(false)
-	level._activate_checkpoint(&"grove_rest", Vector2(4320, 650))
+	level._activate_checkpoint(&"grove_rest", level.traversal_layout.checkpoints[&"grove_rest"])
 	await ticks()
-	check(card.toast.visible and card.toast.text.contains("Grove ledge"), "checkpoint change shows arrival notice")
+	check(card.toast.visible and card.toast.text.contains("Grove rest"), "checkpoint change shows arrival notice")
 	var timer_before: float = card.toast_left
 	level.set_paused(true)
 	await ticks(10)
