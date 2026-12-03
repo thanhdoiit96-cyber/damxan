@@ -5,22 +5,48 @@
 @export var forest_canopy: Texture2D
 @export var waterfall: Texture2D
 var origin: Node2D
+var drift_clock := 0.0
+var wisps: Array[ShaderMaterial] = []
+const WISP_SHADER := preload("res://scripts/levels/drifting_wisps.gdshader")
 
 func _ready() -> void:
 	origin = get_parent()
 	z_index = [-100, -80, -10][depth]
-	if depth == 0 and distant_ridges != null:
-		_add_distant_ridges()
+	if depth == 0:
+		_add_wisps(77.0, 190.0, 4.5, -0.025, Color("eee1cf50"), 1.0)
+		_add_wisps(208.0, 156.0, 2.9, 0.02, Color("e6d4c650"), 9.0)
+		if distant_ridges != null:
+			_add_distant_ridges()
 	if depth == 1:
 		_build_forest()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if not get_tree().paused:
+		drift_clock += delta
+		for wisp in wisps:
+			wisp.set_shader_parameter("drift_time", drift_clock)
 	var camera := get_viewport().get_camera_2d()
 	if camera == null:
 		return
 	var center := origin.to_local(camera.get_screen_center_position())
 	var factor: float = [0.15, 0.50, 0.82][depth]
 	position = (Vector2(center.x - 960.0, center.y - 540.0) * (1.0 - factor)).round()
+
+func _add_wisps(y: float, height: float, speed: float, density: float, tint: Color, seed_value: float) -> void:
+	var layer := ColorRect.new()
+	layer.position = Vector2(-1700.0, y)
+	layer.size = Vector2(8500.0, height)
+	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var material := ShaderMaterial.new()
+	material.shader = WISP_SHADER
+	material.set_shader_parameter("world_span", layer.size)
+	material.set_shader_parameter("speed", speed)
+	material.set_shader_parameter("density", density)
+	material.set_shader_parameter("mist_color", tint)
+	material.set_shader_parameter("offset_seed", seed_value)
+	layer.material = material
+	add_child(layer)
+	wisps.append(material)
 
 func _draw() -> void:
 	match depth:
@@ -40,12 +66,6 @@ func _draw_sky() -> void:
 		draw_rect(Rect2(-3000, y, 13500, 22), tint)
 	draw_circle(Vector2(1710, 255), 45, Color("e6bd91"))
 	draw_circle(Vector2(1710, 255), 39, Color("edcba4"))
-	for i in range(15):
-		var x := -900.0 + i * 463.0
-		var y := 180.0 + sin(i * 1.79) * 100.0
-		var color := Color("efd6bc42")
-		draw_rect(Rect2(x, y, 165 + i % 4 * 31, 4), color)
-		draw_rect(Rect2(x + 34, y - 4, 59 + i % 3 * 23, 4), color)
 	_ridge(745, 50, 290, Color("536d63"))
 	if distant_ridges == null:
 		_ridge(435, 108, 232, Color("a7a4af"), 0.35)
@@ -83,6 +103,7 @@ func _build_forest() -> void:
 			var x := i * 600.0
 			var y := 510.0 + sin(i * 1.9) * 45.0
 			_add_forest_sprite(forest_canopy, Rect2(x, y, 930, 585), Color("acbfa4"), posmod(i, 2) == 1)
+	_add_wisps(614.0, 160.0, -3.4, 0.10, Color("a5beb057"), 5.0)
 	if waterfall != null:
 		_add_forest_sprite(waterfall, Rect2(2460, 455, 635, 675), Color("d4dcd4"), false)
 	if forest_canopy != null:
@@ -90,6 +111,7 @@ func _build_forest() -> void:
 			var x := -330.0 + i * 760.0
 			var y := 754.0 + cos(i * 2.1) * 61.0
 			_add_forest_sprite(forest_canopy, Rect2(x, y, 990, 555), Color("829776"), posmod(i, 2) == 0)
+	_add_wisps(777.0, 180.0, 7.2, 0.015, Color("a2bfb342"), 27.0)
 
 func _add_forest_sprite(texture: Texture2D, rect: Rect2, tint: Color, mirror: bool) -> Sprite2D:
 	var sprite := Sprite2D.new()

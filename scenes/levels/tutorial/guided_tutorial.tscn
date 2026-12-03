@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=21 format=3]
 [ext_resource type="PackedScene" path="res://scenes/levels/sandbox/movement_sandbox.tscn" id="1"]
 [ext_resource type="Script" path="res://scripts/levels/guided_tutorial.gd" id="2"]
 [ext_resource type="Resource" path="res://data/tutorial/grove_tutorial.tres" id="3"]
@@ -7,7 +7,8 @@
 [ext_resource type="Script" path="res://scripts/levels/tutorial_parallax.gd" id="parallax"]
 [ext_resource type="Script" path="res://scripts/levels/tutorial_flora.gd" id="flora"]
 [ext_resource type="Texture2D" path="res://assets/levels/tutorial/distant-ridges.png" id="ridges"]
-[ext_resource type="Texture2D" path="res://assets/levels/tutorial/basalt-laterite.png" id="rock"]
+[ext_resource type="Texture2D" path="res://assets/levels/shared/basalt-columns.png" id="rock"]
+[ext_resource type="Texture2D" path="res://assets/levels/stream_trail/rapids.png" id="rapids"]
 [ext_resource type="Texture2D" path="res://assets/levels/tutorial/moss-edge.png" id="moss"]
 [ext_resource type="Texture2D" path="res://assets/levels/tutorial/midground-canopy.png" id="canopy"]
 [ext_resource type="Texture2D" path="res://assets/levels/tutorial/midground-waterfall.png" id="waterfall"]
@@ -16,6 +17,7 @@
 [ext_resource type="Texture2D" path="res://assets/levels/tutorial/trail-longhouse.png" id="longhouse"]
 [ext_resource type="Texture2D" path="res://assets/levels/tutorial/trail-gate.png" id="gate"]
 [ext_resource type="Shader" path="res://scripts/levels/tutorial_ravine_mist.gdshader" id="mist"]
+[ext_resource type="Script" path="res://scripts/levels/landscape_trim.gd" id="trim"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ravine"]
 shader = ExtResource("mist")
@@ -28,6 +30,7 @@ traversal_layout = ExtResource("swing_layout")
 show_world_checkpoints = false
 natural_traversal_art = true
 rock_material = ExtResource("rock")
+rapids_art = ExtResource("rapids")
 moss_edge = ExtResource("moss")
 swing_tree = ExtResource("tree")
 longhouse_art = ExtResource("longhouse")
@@ -45,6 +48,13 @@ forest_canopy = ExtResource("canopy")
 waterfall = ExtResource("waterfall")
 
 [node name="GameplayTerrain" type="Node2D" parent="."]
+
+[node name="LandscapeTrim" type="Node2D" parent="."]
+z_index = -2
+script = ExtResource("trim")
+rock = ExtResource("rock")
+hardwood_sites = PackedVector2Array(-383, 563, 904, 335, 1410, 391, 2020, 548, 2580, 490, 3240, 448, 4467, 410, 5330, 430, 6050, 398, 6738, 584)
+bamboo_sites = PackedVector2Array(-341, 195, 560, 178, 1025, 192, 1580, 164, 2350, 161, 3590, 146, 4550, 155, 5050, 180, 6420, 162, 6757, 241)
 
 [node name="NearBankScenery" type="Node2D" parent="."]
 script = ExtResource("parallax")

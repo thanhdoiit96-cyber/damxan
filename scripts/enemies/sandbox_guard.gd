@@ -169,8 +169,10 @@ func _physics_process(delta: float) -> void:
 func _fire() -> void:
 	clear_projectile()
 	var projectile := PROJECTILE.new()
-	projectile.position = get_parent().to_local(global_position + Vector2(facing * PROJECTILE.TIP_REACH, PROJECTILE.SHOT_HEIGHT))
-	projectile.launch_backtrack = PROJECTILE.TIP_REACH - 20.0
+	var tip: Vector2 = $Visuals.arrow_tip()
+	projectile.position = get_parent().to_local(global_position + Vector2(facing * tip.x, tip.y))
+	projectile.launch_backtrack = maxf(0.0, tip.x - 20.0)
+	projectile.shaft_length *= tip.x / PROJECTILE.TIP_REACH
 	projectile.source_id = get_instance_id()
 	shot_number += 1
 	projectile.sequence = shot_number

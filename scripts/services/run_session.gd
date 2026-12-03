@@ -1,9 +1,12 @@
 extends Node
 
 const SCENES: Dictionary = {&"tutorial": "res://scenes/levels/tutorial/guided_tutorial.tscn", &"laboratory": "res://scenes/levels/sandbox/movement_sandbox.tscn", &"boss": "res://scenes/levels/sandbox/boss_sandbox.tscn"}
+const STREAM_TRAIL := "res://scenes/levels/campaign/stream_trail.tscn"
+const STREAM_CHECKPOINTS := [&"entry", &"watch", &"ledge", &"outlook"]
 var unlocked_scenes: Dictionary = {&"tutorial": true}
 var unlocked_lab_sections: Dictionary = {&"entry": true}
 var tutorial_state: Dictionary = {}
+var stream_state: Dictionary = {}
 var pending_destination: StringName = &""
 var file_path: String = "user://progress-v1.json"
 var persistence_enabled: bool = DisplayServer.get_name() != "headless" and not OS.has_feature("export_qa")
@@ -33,7 +36,7 @@ func persist() -> Error:
 		return OK
 	if not writes_allowed:
 		return _save_failed(ERR_UNAVAILABLE)
-	var payload: String = JSON.stringify({"schema": 1, "tutorial": tutorial_state, "scenes": unlocked_scenes.keys(), "lab": unlocked_lab_sections.keys()})
+	var payload: String = JSON.stringify({"schema": 1, "tutorial": tutorial_state, "scenes": unlocked_scenes.keys(), "lab": unlocked_lab_sections.keys(), "stream": stream_state})
 	if payload == last_payload:
 		return OK
 	var file := FileAccess.open(file_path + ".tmp", FileAccess.WRITE)
@@ -70,6 +73,7 @@ func load_progress() -> Error:
 	last_payload = ""
 	writes_allowed = true
 	tutorial_state = {}
+	stream_state = {}
 	unlocked_scenes = {&"tutorial": true}
 	unlocked_lab_sections = {&"entry": true}
 	for path in [file_path, file_path + ".bak"]:
@@ -92,6 +96,7 @@ func load_progress() -> Error:
 		if clean.is_empty():
 			continue
 		tutorial_state = clean.tutorial
+		stream_state = clean.stream
 		unlocked_scenes = clean.scenes
 		unlocked_lab_sections = clean.lab
 		primary_valid = path == file_path
@@ -101,7 +106,7 @@ func load_progress() -> Error:
 func validate_save(raw: Dictionary) -> Dictionary:
 	if not raw.get("tutorial") is Dictionary or not raw.get("scenes") is Array or not raw.get("lab") is Array:
 		return {}
-	var clean: Dictionary = {"tutorial": {}, "scenes": {&"tutorial": true}, "lab": {&"entry": true}}
+	var clean: Dictionary = {"tutorial": {}, "scenes": {&"tutorial": true}, "lab": {&"entry": true}, "stream": {}}
 	for id in raw.scenes:
 		if id is String and SCENES.has(StringName(id)):
 			clean.scenes[StringName(id)] = true
@@ -137,6 +142,10 @@ func validate_save(raw: Dictionary) -> Dictionary:
 					proofs[event] = true
 		result.sections[lesson.id] = {"checkpoint": checkpoint if valid else lesson.checkpoint_id, "proofs": proofs}
 	clean.tutorial = result
+	if result.completed_ids.size() == flow.lessons.size() and raw.get("stream") is Dictionary:
+		var checkpoint := StringName(str(raw.stream.get("checkpoint", "")))
+		if checkpoint in STREAM_CHECKPOINTS:
+			clean.stream = {"checkpoint": checkpoint}
 	return clean
 
 func unlock_scene(id: StringName) -> void:
@@ -151,8 +160,25 @@ func unlock_lab(id: StringName) -> void:
 
 func new_tutorial() -> void:
 	tutorial_state.clear()
+	stream_state.clear()
 	pending_destination = &""
 	persist()
+
+func can_open_stream() -> bool:
+	var flow := preload("res://data/tutorial/grove_tutorial.tres")
+	return tutorial_state.get("flow_id") == flow.id and tutorial_state.get("completed_ids", []).size() == flow.lessons.size()
+
+func store_stream_checkpoint(id: StringName) -> void:
+	if can_open_stream() and id in STREAM_CHECKPOINTS:
+		stream_state = {"checkpoint": id}
+		persist()
+
+func open_stream() -> bool:
+	if not can_open_stream() or get_tree().change_scene_to_file(STREAM_TRAIL) != OK:
+		return false
+	pending_destination = &""
+	get_tree().paused = false
+	return true
 
 func options() -> Array[Dictionary]:
 	var entries: Array[Dictionary] = []

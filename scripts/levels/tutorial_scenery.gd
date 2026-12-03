@@ -6,6 +6,7 @@ var rings: PackedVector2Array
 var banks: Array[Rect2] = []
 var rock_material: Texture2D
 var cliff_foliage: Texture2D
+@export var rapids_art: Texture2D
 var swing_tree: Texture2D
 var longhouse_art: Texture2D
 var destination_gate_art: Texture2D
@@ -38,7 +39,11 @@ func _ready() -> void:
 
 func _draw() -> void:
 	# Course landmarks sit behind actors and have no collision.
-	if swing_tree == null:
+	if rapids_art != null:
+		for i in rings.size():
+			var grip := rings[i]
+			draw_texture_rect(rapids_art, Rect2(grip.x - 210.0, 960.0 + i * 22.0, 420.0, 642.0), false, Color("adc5bb"), i % 2 == 1)
+	elif swing_tree == null:
 		_draw_watercourse()
 	_draw_outcrops()
 	_draw_longhouse(Vector2(-280, 900))
@@ -66,12 +71,8 @@ func _draw_outcrops() -> void:
 			_draw_outcrop(foot + Vector2(-profile.y * 0.23, 0), Vector2(profile.y * 0.56, profile.z * 0.64), true)
 			_draw_outcrop(foot + Vector2(profile.y * 0.12, 0), Vector2(profile.y * 0.75, profile.z), false)
 			break
-	# Lower silhouettes give the ravines depth below the playable lips.
-	for at: Vector2 in [Vector2(600, 1285), Vector2(1090, 1350), Vector2(2255, 1295), Vector2(3918, 1340), Vector2(4785, 1360), Vector2(5625, 1350)]:
-		_draw_outcrop(at, Vector2(128, 200), true, 240.0)
-		_draw_outcrop(at + Vector2(30, 9), Vector2(95, 142), false, 240.0)
 
-func _draw_outcrop(foot: Vector2, size: Vector2, mirror: bool, buried_depth: float = 0.0) -> void:
+func _draw_outcrop(foot: Vector2, size: Vector2, mirror: bool) -> void:
 	var direction := -1.0 if mirror else 1.0
 	var scale_by := Vector2(size.x * direction, size.y)
 	var outline := PackedVector2Array()
@@ -80,10 +81,7 @@ func _draw_outcrop(foot: Vector2, size: Vector2, mirror: bool, buried_depth: flo
 		Vector2(-0.5, 0), Vector2(-0.42, -0.58), Vector2(-0.25, -0.91),
 		Vector2(0.07, -1), Vector2(0.36, -0.68), Vector2(0.5, -0.08), Vector2(0.22, 0.07),
 	]:
-		var point := foot + corner * scale_by
-		if corner.y >= -0.08:
-			point.y += buried_depth
-		outline.append(point)
+		outline.append(foot + corner * scale_by)
 		uvs.append(Vector2(0.5, 0.71) + corner * Vector2(0.33, 0.38))
 	draw_colored_polygon(outline, Color("464942"))
 	if rock_material != null:
@@ -91,9 +89,8 @@ func _draw_outcrop(foot: Vector2, size: Vector2, mirror: bool, buried_depth: flo
 	var crease := foot + Vector2(0.03, -0.53) * scale_by
 	draw_colored_polygon(PackedVector2Array([outline[3], outline[4], outline[5], outline[6], crease]), Color("272c3080"))
 	draw_polyline(PackedVector2Array([outline[1], outline[2], outline[3], crease]), Color("888f6a"), 2.0)
-	draw_polyline(PackedVector2Array([outline[2], crease + Vector2(-size.x * 0.15, size.y * 0.19), foot + Vector2(0, buried_depth)]), Color("252c2b8c"), 2.0)
-	if buried_depth == 0.0:
-		_draw_moss_crown(outline[2], outline[3], outline[4], size.x)
+	draw_polyline(PackedVector2Array([outline[2], crease + Vector2(-size.x * 0.15, size.y * 0.19), foot]), Color("252c2b8c"), 2.0)
+	_draw_moss_crown(outline[2], outline[3], outline[4], size.x)
 
 func _draw_moss_crown(left: Vector2, crest: Vector2, right: Vector2, width: float) -> void:
 	var shoulder := left.lerp(crest, 0.28)
@@ -175,7 +172,7 @@ func _tree_rect(at: Vector2, near_wall: bool) -> Rect2:
 	var height := (ground - at.y + 42.0) / 0.38
 	var width := 405.0 if near_wall else (500.0 if at.x < 4000.0 else 560.0)
 	var offset := 0.30 if near_wall else 0.70
-	return Rect2(at.x - width * offset, ground - height * 0.93 + 6.0, width, height)
+	return Rect2(at.x - width * offset, ground - height * 0.923 + 9.0, width, height)
 
 func tree_footprints() -> PackedVector2Array:
 	var feet := PackedVector2Array()

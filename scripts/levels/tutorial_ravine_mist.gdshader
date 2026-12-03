@@ -1,5 +1,6 @@
 shader_type canvas_item;
 render_mode unshaded;
+uniform float veil_strength = 0.76;
 
 void fragment() {
 	vec2 world_band = UV * vec2(6800.0, 480.0);
@@ -11,5 +12,5 @@ void fragment() {
 		smoothstep(-20.0, 28.0, depth) * (1.0 - smoothstep(36.0, 113.0, depth));
 	float taper = smoothstep(0.0, 0.035, UV.x) * (1.0 - smoothstep(0.965, 1.0, UV.x));
 	vec3 tint = mix(vec3(0.61, 0.72, 0.68), vec3(0.25, 0.42, 0.41), veil);
-	COLOR = vec4(tint, (veil * 0.76 + wisps * 0.09) * taper);
+	COLOR = vec4(tint, (veil * veil_strength + wisps * 0.09) * taper);
 }

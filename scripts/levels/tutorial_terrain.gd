@@ -10,12 +10,19 @@ var support_depth := 0.0
 var left_exposed := false
 var right_exposed := false
 var mantle_edge := false
+var creek_bridge := false
+
+func _ready() -> void:
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 
 func _draw() -> void:
 	var size := course_rect.size
 	var x := course_rect.position.x
 	if size.y <= 32.0:
-		BAMBOO_ART.deck(self, size, support_depth)
+		if creek_bridge:
+			BAMBOO_ART.footbridge(self, size.x)
+		else:
+			BAMBOO_ART.deck(self, size, support_depth)
 	else:
 		var rocky := smoothstep(1100.0, 5500.0, x)
 		var body := Color("724838").lerp(Color("404545"), rocky)
@@ -38,24 +45,15 @@ func _draw_mantle_edge() -> void:
 func _draw_bank(size: Vector2, body: Color, shadow: Color, cap: Color) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(course_rect.position.x * 53 + course_rect.position.y)
-	draw_rect(Rect2(Vector2.ZERO, size), shadow)
-	draw_rect(Rect2(0, 0, size.x, minf(50, size.y)), body)
 	if rock_material != null:
-		_draw_rock(size, body)
+		_draw_rock(size, body, shadow)
 		_draw_vertical_fractures(size, rng)
-		if left_exposed:
-			_draw_cliff_edge(0.0, -1.0, size.y, rng)
-		if right_exposed:
-			_draw_cliff_edge(size.x, 1.0, size.y, rng)
 		_draw_cliff_plants(size, rng)
-	for band in range(18, int(size.y) - 8, 36):
-		var rise := rng.randi_range(0, 3) * 4
-		draw_colored_polygon(PackedVector2Array([
-			Vector2(0, band), Vector2(size.x * 0.32, band + rise), Vector2(size.x * 0.72, band - 8),
-			Vector2(size.x, band - 4), Vector2(size.x, band + 8), Vector2(size.x * 0.72, band + 4),
-			Vector2(size.x * 0.32, band + rise + 12), Vector2(0, band + 12),
-		]), Color(body.darkened(minf(0.58, band / 600.0)), 0.16 if rock_material != null else 1.0))
-		if rock_material == null:
+		_draw_earthen_lip(size, body, rng)
+	else:
+		draw_rect(Rect2(Vector2.ZERO, size), shadow)
+		draw_rect(Rect2(0, 0, size.x, minf(50, size.y)), body)
+		for band in range(18, int(size.y) - 8, 36):
 			for i in range(8, int(size.x) - 20, 28):
 				var dot_x := i + rng.randi_range(0, 4) * 4
 				var dot_y := band + rng.randi_range(1, 5) * 4
@@ -74,26 +72,51 @@ func _draw_bank(size: Vector2, body: Color, shadow: Color, cap: Color) -> void:
 			draw_rect(Rect2(x, -4, width, 4), cap.darkened(0.2))
 			draw_rect(Rect2(x + 4, -8, 4, 4), cap.darkened(0.09))
 
-func _draw_rock(size: Vector2, body: Color) -> void:
-	var tile := Vector2(330, 275)
-	var ratio := rock_material.get_size() / tile
-	var offset := Vector2(fposmod(course_rect.position.x, tile.x), fposmod(course_rect.position.y, tile.y))
-	var tint := Color("fff1e3").lerp(body, 0.26)
-	var row := -offset.y
-	while row < size.y:
-		var column := -offset.x
-		while column < size.x:
-			var sample := Rect2(Vector2(column, row), tile).intersection(Rect2(Vector2.ZERO, size))
-			var source := Rect2((sample.position - Vector2(column, row)) * ratio, sample.size * ratio)
-			draw_texture_rect_region(rock_material, sample, source, tint)
-			column += tile.x
-		row += tile.y
+func _draw_rock(size: Vector2, body: Color, shadow: Color) -> void:
+	var silhouette := _bank_profile(0.0, 1.0, size.y, left_exposed)
+	var right := _bank_profile(size.x, -1.0, size.y, right_exposed)
+	right.reverse()
+	silhouette.append_array(right)
+	var uvs := PackedVector2Array()
+	for point in silhouette:
+		uvs.append((course_rect.position + point) / Vector2(490, 670))
+	draw_colored_polygon(silhouette, shadow)
+	draw_polygon(silhouette, PackedColorArray([Color("ede2d5").lerp(body, 0.13)]), uvs, rock_material)
+
+func _bank_profile(edge: float, inside: float, depth: float, exposed: bool) -> PackedVector2Array:
+	var points := PackedVector2Array([Vector2(edge, 0)])
+	if exposed and depth >= 155.0:
+		var side_variation := sin(course_rect.position.x * 0.017 + inside) * 6.0
+		for node: Vector2 in [
+			Vector2(2, 9), Vector2(16, 20), Vector2(9, 37), Vector2(30, 63),
+			Vector2(22, 97), Vector2(45, 128), Vector2(37, 179), Vector2(15, 217),
+			Vector2(28, 260), Vector2(47, 315), Vector2(32, 369), Vector2(47, 426),
+			Vector2(24, 482), Vector2(12, 553), Vector2(39, 612),
+		]:
+			if node.y >= depth:
+				break
+			var offset := node.x + side_variation * smoothstep(30.0, 175.0, node.y)
+			points.append(Vector2(edge + inside * offset, node.y))
+		points.append(Vector2(points[-1].x, depth))
+	else:
+		points.append(Vector2(edge, depth))
+	return points
+
+func _draw_earthen_lip(size: Vector2, tint: Color, rng: RandomNumberGenerator) -> void:
+	var profile := PackedVector2Array([Vector2(0, 0), Vector2(size.x, 0)])
+	for x in range(int(size.x) - 6, 3, -13):
+		profile.append(Vector2(x, rng.randf_range(6.0, 18.0)))
+	profile.append(Vector2(0, 7))
+	draw_colored_polygon(profile, Color(tint.lerp(Color("815a3d"), 0.78), 0.78))
+	for x in range(13, int(size.x) - 8, 41):
+		var at := Vector2(x + rng.randf_range(-5.0, 5.0), rng.randf_range(2.0, 6.0))
+		draw_line(at, at + Vector2(rng.randf_range(4.0, 13.0), 1.0), Color("b18b5b90"), 2.0)
 
 func _draw_vertical_fractures(size: Vector2, rng: RandomNumberGenerator) -> void:
 	if size.y < 160.0:
 		return
-	var x := 42.0
-	while x < size.x - 25.0:
+	var x := 65.0
+	while x < size.x - 58.0:
 		var points := PackedVector2Array()
 		var start_y := rng.randf_range(16.0, 66.0)
 		var end_y := minf(size.y - 6.0, start_y + rng.randf_range(230.0, 545.0))
@@ -115,50 +138,6 @@ func _draw_vertical_fractures(size: Vector2, rng: RandomNumberGenerator) -> void
 			center + Vector2(-width, -18), center + Vector2(-width * 0.26, -9), center + Vector2(width * 0.7, -22),
 			center + Vector2(width, 9), center + Vector2(width * 0.6, 82), center + Vector2(-width * 0.45, 67),
 		]), Color("191f264d"))
-
-func _draw_cliff_edge(edge: float, side: float, depth: float, rng: RandomNumberGenerator) -> void:
-	var y := 76 if depth >= 160.0 else 24
-	while y < int(depth) - 68:
-		var reach: float = rng.randf_range(9.0, 29.0 if y < 160 else 53.0)
-		var drop: float = rng.randf_range(33.0, 72.0)
-		var inset := rng.randf_range(12.0, 45.0)
-		var at := Vector2(edge, y)
-		var points := PackedVector2Array([
-			at + Vector2(-inset * side, -8), at + Vector2(3.0 * side, -4),
-			at + Vector2(reach * side, 10), at + Vector2((reach - 3.0) * side, drop * 0.57),
-			at + Vector2(5.0 * side, drop), at + Vector2(-inset * side, drop - 7.0),
-		])
-		var sample_x := rng.randf_range(0.12, 0.72)
-		var uvs := PackedVector2Array([Vector2(sample_x, 0.29), Vector2(sample_x + 0.09, 0.31), Vector2(sample_x + 0.16, 0.35), Vector2(sample_x + 0.15, 0.45), Vector2(sample_x + 0.10, 0.50), Vector2(sample_x, 0.48)])
-		draw_polygon(points, PackedColorArray([Color("c0ada0").darkened(rng.randf_range(0.0, 0.2))]), uvs, rock_material)
-		draw_polyline(PackedVector2Array([points[0], points[1], points[2]]), Color("ab8f735a"), 2)
-		draw_polyline(PackedVector2Array([points[3], points[4], points[5]]), Color("28272bc9"), 3)
-		var crack := at + Vector2(-inset * side, 23)
-		draw_polyline(PackedVector2Array([crack + Vector2(-33.0 * side, -13), crack + Vector2(-15.0 * side, 2), crack, points[4]]), Color("2d282b94"), 3)
-		var planted := rng.randf() < 0.65
-		if planted:
-			_draw_ledge_moss(points[1], points[2])
-			if cliff_foliage != null:
-				var anchor := points[1].lerp(points[2], 0.45)
-				_draw_rock_shrub(anchor, rng.randf_range(26.0, 52.0), rng.randf_range(18.0, 39.0))
-		y += rng.randi_range(56, 98)
-	for root_y in [9, 18, 32, 49]:
-		if root_y >= depth - 4:
-			break
-		var root := Vector2(edge - 6.0 * side, root_y)
-		var tip := root + Vector2((3.0 if root_y < 21 else -4.0) * side, 12)
-		draw_polyline(PackedVector2Array([root, root + Vector2(2 * side, 6), tip]), Color("746445"), 2)
-		draw_rect(Rect2(minf(root.x, root.x - 10.0 * side), root_y + 2, 10, 3), Color("687348"))
-
-func _draw_ledge_moss(from: Vector2, to: Vector2) -> void:
-	var start := from.lerp(to, 0.17)
-	var end := from.lerp(to, 0.87)
-	var middle := start.lerp(end, 0.45)
-	draw_colored_polygon(PackedVector2Array([
-		start, middle - Vector2(0, 2), end, end + Vector2(0, 4),
-		middle + Vector2(0, 7), start + Vector2(0, 4),
-	]), Color("405039"))
-	draw_line(start.lerp(middle, 0.55), middle, Color("687952"), 2.0)
 
 func _draw_cliff_plants(size: Vector2, rng: RandomNumberGenerator) -> void:
 	if cliff_foliage == null or size.y < 160.0:

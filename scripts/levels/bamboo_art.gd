@@ -71,3 +71,44 @@ static func deck(canvas: CanvasItem, size: Vector2, support_depth: float) -> voi
 	pole(canvas, Vector2(3, size.y - 3), Vector2(size.x - 3, size.y - 3), 5)
 	tie(canvas, Vector2(14, size.y * 0.48), size.y - 3, PI * 0.5)
 	tie(canvas, Vector2(size.x - 14, size.y * 0.48), size.y - 3, PI * 0.5)
+
+static func cloth_stake(canvas: CanvasItem, foot: Vector2, height: float, sway: float = 0.0) -> void:
+	stake(canvas, foot, height)
+	var rail := foot + Vector2(0, 13.0 - height)
+	pole(canvas, rail + Vector2(-9, 0), rail + Vector2(29, 0), 6.0)
+	tie(canvas, rail, 12.0)
+	var tag := rail + Vector2(12, 2)
+	var tail := Vector2(sway, 0)
+	canvas.draw_colored_polygon(PackedVector2Array([
+		tag, tag + Vector2(15, 0), tag + Vector2(12, 33) + tail,
+		tag + Vector2(7, 26) + tail, tag + Vector2(3, 32) + tail,
+	]), Color("884430"))
+	canvas.draw_polyline(PackedVector2Array([
+		tag + Vector2(1, 1), tag + Vector2(6, 16), tag + Vector2(4, 29) + tail,
+	]), Color("c37552"), 2.0)
+	canvas.draw_line(tag + Vector2(2, 0), tag + Vector2(13, 0), FIBER, 2.0)
+
+static func footbridge(canvas: CanvasItem, width: float) -> void:
+	for y: float in [5.0, 13.0]:
+		pole(canvas, Vector2(-12, y), Vector2(width + 12, y), 8.0)
+	var bay := width / 27.0
+	for i in 27:
+		var x := i * bay
+		var tint := Color("91754b").lerp(Color("c09a63"), float((i * 7) % 11) / 14.0)
+		canvas.draw_colored_polygon(PackedVector2Array([
+			Vector2(x + 1, 0), Vector2(x + bay - 1, 0),
+			Vector2(x + bay + 1, 9), Vector2(x + 1, 11),
+		]), tint)
+		canvas.draw_line(Vector2(x + 1, 0), Vector2(x + bay - 1, 0), Color("d2ab71"), 2.0)
+	for index in 5:
+		var x := lerpf(-7.0, width + 7.0, index / 4.0)
+		var top := Vector2(x, -43.0 if index % 4 == 0 else -37.0)
+		pole(canvas, Vector2(x, 16), top, 7.0)
+		tie(canvas, top + Vector2(0, 9), 11.0)
+		tie(canvas, Vector2(x, 5), 12.0)
+		if index < 4:
+			var next_x := lerpf(-7.0, width + 7.0, (index + 1) / 4.0)
+			var end := Vector2(next_x, -34.0 if index == 3 else -28.0)
+			var middle := (top + Vector2(0, 9) + end) * 0.5 + Vector2(0, 5)
+			canvas.draw_polyline(PackedVector2Array([top + Vector2(0, 9), middle, end]), Color("372c21"), 5.0)
+			canvas.draw_polyline(PackedVector2Array([top + Vector2(0, 8), middle - Vector2(0, 1), end - Vector2(0, 1)]), FIBER, 2.0)

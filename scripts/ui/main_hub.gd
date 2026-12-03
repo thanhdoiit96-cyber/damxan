@@ -120,7 +120,8 @@ func _button(parent: Container, caption: String, action: Callable) -> Button:
 	return button
 
 func _refresh_progress() -> void:
-	var state: Dictionary = get_node("/root/RunSession").tutorial_state
+	var session := get_node("/root/RunSession")
+	var state: Dictionary = session.tutorial_state
 	var started: bool = state.get("flow_id") == TUTORIAL_FLOW.id
 	var total: int = TUTORIAL_FLOW.lessons.size()
 	var completed := clampi(state.get("completed_ids", []).size(), 0, total)
@@ -139,6 +140,10 @@ func _refresh_progress() -> void:
 	progress_meter.visible = started
 	if started and completed == total:
 		start_button.text = "Xem kết quả"
+		if not session.stream_state.is_empty():
+			start_button.text = "Tiếp tục"
+			progress_label.text = "Theo dấu bên suối"
+			progress_meter.hide()
 	if not started:
 		UI.primary(new_game_button)
 		new_game_button.custom_minimum_size.y = 78
@@ -177,6 +182,8 @@ func _focus_keep_save() -> void:
 
 func _open_scene(reset_progress: bool) -> void:
 	var session := get_node("/root/RunSession")
+	if not reset_progress and not session.stream_state.is_empty() and session.open_stream():
+		return
 	if get_tree().change_scene_to_packed(FIRST_CHAPTER) != OK:
 		status.text = "Không mở được khu vực. Hãy thử lại."
 		status.show()

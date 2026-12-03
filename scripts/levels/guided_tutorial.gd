@@ -7,6 +7,7 @@ const WOVEN_RULE := preload("res://scripts/ui/woven_rule.gd")
 @export var tutorial_flow: TutorialFlow
 @export var trail_platforms: Array[Rect2] = []
 @export var rock_material: Texture2D
+@export var rapids_art: Texture2D
 @export var moss_edge: Texture2D
 @export var swing_tree: Texture2D
 @export var longhouse_art: Texture2D
@@ -132,9 +133,11 @@ func _build_training_terrain() -> void:
 	var scenery := preload("res://scripts/levels/tutorial_scenery.gd").new()
 	scenery.rings = traversal_layout.swing_points
 	scenery.banks.assign(trail_platforms + traversal_layout.platforms)
+	$LandscapeTrim.set_banks(scenery.banks)
 	scenery.rock_material = rock_material
 	scenery.cliff_foliage = cliff_foliage
 	scenery.swing_tree = swing_tree
+	scenery.rapids_art = rapids_art
 	scenery.longhouse_art = longhouse_art
 	scenery.destination_gate_art = destination_gate_art
 	_terrain_parent().add_child(scenery)
@@ -174,8 +177,10 @@ func _deck_support_depth(deck: Rect2) -> float:
 
 func _exposed_side(rect: Rect2, is_left: bool) -> bool:
 	for neighbor in trail_platforms + traversal_layout.platforms:
+		if neighbor.size.y < 100.0:
+			continue
 		var joint := is_equal_approx(neighbor.end.x, rect.position.x) if is_left else is_equal_approx(neighbor.position.x, rect.end.x)
-		if joint and absf(neighbor.position.y - rect.position.y) < 12.0:
+		if joint:
 			return false
 	return true
 
@@ -391,7 +396,9 @@ func _process(delta: float) -> void:
 	$HUD/Status.text = "%s %d / %d | %s" % ["REPLAY" if progress.completed_ids.has(lesson.id) else "LESSON", progress.lesson_index + 1, tutorial_flow.lessons.size(), lesson.title]
 	$HUD/CombatCue.text = "ALL LESSONS COMPLETE | N: replayoratory" if progress.completed else lesson.hint
 	lesson_hint.text = "Checkpoint: %s | Unlocked: %d / %d | Completed once: %d" % [checkpoint_title(), progress.furthest_lesson_index + 1, tutorial_flow.lessons.size(), progress.completed_ids.size()]
-	boss_bar.visible = lesson.id == &"boss" and not progress.completed
+	var boss_health_at: Vector2 = tutorial_boss.get_node("Visuals").health_bar_screen_position()
+	var boss_health_in_view := get_viewport().get_visible_rect().grow(-32.0).has_point(boss_health_at)
+	boss_bar.visible = lesson.id == &"boss" and boss_fight_started and not progress.completed and not boss_health_in_view
 	if boss_bar.visible:
 		boss_bar.max_value = tutorial_boss.health.max_health
 		boss_bar.value = tutorial_boss.health.current_health

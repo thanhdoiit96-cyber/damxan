@@ -2,6 +2,7 @@ extends Node2D
 ## Original vector puppet. Reads simulation state; never drives combat or collision.
 const TUTORIAL_FRAMES := preload("res://scripts/enemies/tutorial_pose_frames.gd")
 const ARROW := preload("res://scripts/enemies/enemy_projectile.gd")
+const HUMAN_HEIGHT := 64.0
 const GROUND_CONTACT := preload("res://scripts/vfx/ground_contact.gd")
 const DEFEAT_HOLD := 0.48
 const PARRY_READ_TIME := 0.30
@@ -100,9 +101,10 @@ func defeat_pose_settled() -> bool:
 	return tutorial_subject < 0 or (pose == &"DEAD" and pose_time >= DEFEAT_HOLD)
 
 func _draw() -> void:
+	_draw_health_bar()
 	if tutorial_subject >= 0:
 		_draw_tutorial_actor()
-		_draw_battle_wear([0.0, 80.0, 48.0, 112.0][tutorial_subject])
+		_draw_battle_wear(_tutorial_height())
 		return
 	if (actor is SandboxGuard and actor.config.role == &"beast") or (actor is SandboxBoss and actor.config.encounter_role == &"trail_beast"):
 		_draw_beast()
@@ -193,8 +195,43 @@ func _draw() -> void:
 		draw_circle(chest + Vector2(0, -6), 5, Color("f5b568"))
 	_draw_battle_wear(h)
 
+func _tutorial_height() -> float:
+	return [0.0, HUMAN_HEIGHT, 48.0, 112.0][tutorial_subject]
+
+func _health_bar_anchor() -> Vector2:
+	var height := _tutorial_height() if tutorial_subject >= 0 else (82.0 if actor is SandboxBoss else (70.0 if role == &"brute" else 60.0))
+	return Vector2(0.0, -height - 31.0)
+
+func health_bar_screen_position() -> Vector2:
+	return get_global_transform_with_canvas() * _health_bar_anchor()
+
+func _draw_health_bar() -> void:
+	var hp: HealthComponent = actor.health
+	if hp.current_health <= 0.0:
+		return
+	var boss := actor is SandboxBoss
+	var width := 82.0 if boss else (48.0 if role == &"brute" else 42.0)
+	var bar_height := 7.0 if boss else 5.0
+	# Counter-mirror the bar so the fill drains left to right in both facings.
+	draw_set_transform(_health_bar_anchor(), 0.0, Vector2(actor.facing, 1.0))
+	var frame := Rect2(-width * 0.5, 0, width, bar_height)
+	draw_rect(frame.grow(1.0), Color("1b1919"))
+	draw_rect(frame, Color("4e3834"))
+	var ratio := clampf(hp.current_health / maxf(hp.max_health, 1.0), 0.0, 1.0)
+	var fill := Color("d6795b") if ratio <= 0.5 else Color("a94338")
+	draw_rect(Rect2(frame.position, Vector2(width * ratio, bar_height)), fill)
+	draw_line(frame.position, frame.position + Vector2(width * ratio, 0), Color("edaa82"), 1.0)
+	draw_line(Vector2.ZERO, Vector2(0, bar_height), Color("211a1abc"), 1.0)
+	draw_set_transform(Vector2.ZERO)
+
+func _tutorial_actor_arrow_scale() -> float:
+	return HUMAN_HEIGHT / 80.0 if tutorial_subject == 1 else 1.0
+
+func arrow_tip() -> Vector2:
+	return Vector2(ARROW.TIP_REACH, ARROW.SHOT_HEIGHT) * _tutorial_actor_arrow_scale()
+
 func _draw_tutorial_actor() -> void:
-	var height: float = [0.0, 80.0, 48.0, 112.0][tutorial_subject]
+	var height := _tutorial_height()
 	var walking := tutorial_walking and pose in [&"PATROL", &"CHASE", &"RETURN"]
 	var frame := TUTORIAL_FRAMES.frame_index(tutorial_subject, walking, tutorial_clock)
 	var ranged: bool = actor is SandboxGuard and actor.config.projectile_speed > 0.0
@@ -263,8 +300,8 @@ func _draw_attack_warning(height: float, ranged: bool, sweep: bool, committed: b
 	var from := Vector2(near_edge, -3)
 	var to := Vector2(far_edge, -3)
 	if ranged:
-		from = Vector2(ARROW.TIP_REACH + 8.0, ARROW.SHOT_HEIGHT)
-		to = Vector2(143, ARROW.SHOT_HEIGHT)
+		from = arrow_tip() + Vector2(8, 0)
+		to = Vector2(143, from.y)
 		warning = Color("f0ddab")
 	draw_dashed_line(from, to, Color(warning, 0.58), 2.0, 9.0)
 	draw_line(from, from.lerp(to, readiness), warning, 3.0)
@@ -279,7 +316,7 @@ func _draw_attack_warning(height: float, ranged: bool, sweep: bool, committed: b
 		draw_line(cue + Vector2(0, -4), cue + Vector2(0, 2), Color("fff4d5"), 3.0)
 
 func _draw_nocked_arrow() -> void:
-	ARROW.draw_arrow(self, Vector2(ARROW.TIP_REACH, ARROW.SHOT_HEIGHT), Vector2.RIGHT, ARROW.SHAFT_LENGTH)
+	ARROW.draw_arrow(self, arrow_tip(), Vector2.RIGHT, ARROW.SHAFT_LENGTH * _tutorial_actor_arrow_scale())
 
 func _draw_active_edge(height: float, sweep: bool) -> void:
 	var attack: AttackData = actor.combat.attack

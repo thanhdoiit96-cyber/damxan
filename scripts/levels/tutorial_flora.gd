@@ -5,11 +5,13 @@ const BUTTERFLY := preload("res://scripts/levels/tutorial_butterfly.gd")
 @export var fern: Texture2D
 var banks: Array[Rect2] = []
 var tree_feet := PackedVector2Array()
+var saplings := PackedVector2Array([Vector2(867, 862), Vector2(1555, 855), Vector2(2110, 900), Vector2(3345, 900), Vector2(4320, 900), Vector2(5260, 860)])
+var butterfly_sites := PackedVector2Array([Vector2(735, 816), Vector2(1500, 783), Vector2(3410, 848), Vector2(4260, 852), Vector2(5140, 817)])
 
 func _ready() -> void:
 	# The feet of these plants are authored in world coordinates.
 	z_index = -1
-	for at in [Vector2(735, 816), Vector2(1500, 783), Vector2(3410, 848), Vector2(4260, 852), Vector2(5140, 817)]:
+	for at in butterfly_sites:
 		var butterfly := BUTTERFLY.new()
 		butterfly.position = at
 		add_child(butterfly)
@@ -19,7 +21,7 @@ func _draw() -> void:
 		if bank.size.y < 150.0:
 			continue
 		_plant_bank(bank)
-	for at in [Vector2(867, 862), Vector2(1555, 855), Vector2(2110, 900), Vector2(3345, 900), Vector2(4320, 900), Vector2(5260, 860)]:
+	for at in saplings:
 		_draw_sapling(at)
 	for foot in tree_feet:
 		_draw_roots(foot)

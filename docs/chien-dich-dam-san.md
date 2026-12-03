@@ -76,3 +76,9 @@ Những màn sau có thể dùng cùng cách dẫn truyện. Mở màn chỉ c�
 Lính khiên xuất hiện ở bài gạt đòn. Lính cung và lợn rừng xuất hiện ở sân giao đấu. Tên bay theo hướng báo trước, dừng ở địa hình và có thể bị đỡ hoặc gạt từ phía trước. Lợn rừng hạ thấp người trước khi lao và có vùng va chạm thấp hơn lính. Cuối tuyến là **Thú giữ lối**, một boss hai pha cho bản chơi thử.
 
 Các tài nguyên địch nằm ở `data/enemies` và `data/bosses`. Quái rễ, Mtao Grư, Mtao Mxây và Bóng Rễ đã có cấu hình thử cho các màn sau. Chày ở trận Mtao Mxây và chuyển bờ bằng điểm đu ở trận Bóng Rễ là phần dàn dựng riêng của các màn chiến dịch.
+
+## Bản chơi thử Theo dấu bên suối
+
+Sau khi hoàn thành Tutorial, chọn **Tiếp tục · Theo dấu bên suối** ở màn kết quả. Đây là màn đầu tiên sau phần hướng dẫn và triển khai một đoạn của tuyến **Suối và vách đá** trong bảng trên. Đăm Săn lần theo dấu vải qua cầu tre, vượt lính khiên và lính cung ở hai cao độ, rồi đu và bám mép lên sống đá nhìn về buôn Mtao Grư. Mốc ở bờ trên và gốc cây bên vách được lưu để **Tiếp tục** từ sảnh. Màn dừng ở điểm nhìn ra buôn. Thời lượng 25–30 phút vẫn là mốc thiết kế cho bản đầy đủ.
+
+[Concept đã duyệt](concepts/man-1-theo-dau-ben-suoi.png) · [Scene Godot](../scenes/levels/campaign/stream_trail.tscn)

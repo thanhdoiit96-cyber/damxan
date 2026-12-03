@@ -19,6 +19,7 @@ const ENDING := [
 ]
 
 var story: STORY
+var stream_button: Button
 
 func _ready() -> void:
 	var returning: bool = not get_node("/root/RunSession").tutorial_state.is_empty()
@@ -27,6 +28,16 @@ func _ready() -> void:
 	story.name = "StorySequence"
 	add_child(story)
 	story.finished.connect(_resume_after_story)
+	stream_button = Button.new()
+	stream_button.text = "Tiếp tục · Theo dấu bên suối"
+	stream_button.pressed.connect(_open_stream)
+	var actions := replay_button.get_parent()
+	actions.add_child(stream_button)
+	actions.move_child(stream_button, replay_button.get_index())
+	UI.primary(stream_button)
+	UI.hover_feedback(stream_button)
+	if progress.completed:
+		stream_button.grab_focus()
 	if not returning:
 		_show_story("Buôn bên sườn đồi", OPENING, VILLAGE)
 
@@ -54,4 +65,9 @@ func _resume_after_story() -> void:
 	set_paused(false)
 	if progress.completed:
 		completion_panel.show()
-		replay_button.grab_focus()
+		stream_button.grab_focus()
+
+func _open_stream() -> void:
+	store_recovery_state()
+	if not get_node("/root/RunSession").open_stream():
+		stream_button.text = "Thử mở lại đường xuống suối"

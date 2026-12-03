@@ -9,6 +9,7 @@ var damage: float
 var motion: Vector2
 var life := 0.9
 var launch_backtrack := 0.0
+var shaft_length := SHAFT_LENGTH
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -41,7 +42,7 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 
 func _draw() -> void:
-	draw_arrow(self, Vector2.ZERO, motion.normalized(), SHAFT_LENGTH)
+	draw_arrow(self, Vector2.ZERO, motion.normalized(), shaft_length)
 
 static func draw_arrow(canvas: CanvasItem, tip: Vector2, axis: Vector2, length: float) -> void:
 	var normal := axis.orthogonal()
