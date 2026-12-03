@@ -11,15 +11,31 @@ var state: State = State.PATROL
 var home: Vector2
 var facing: float = -1.0
 var timer: float = 0.0
+var shot_number := 0
+var shot: Node2D
+const PROJECTILE := preload("res://scripts/enemies/enemy_projectile.gd")
 
 func _ready() -> void:
 	home = global_position
+	if config.max_health_override > 0.0:
+		health.max_health = config.max_health_override
+		health.reset()
+	if config.role == &"beast":
+		var body_shape := RectangleShape2D.new()
+		body_shape.size = Vector2(56, 40)
+		$CollisionShape2D.position.y = -20
+		$CollisionShape2D.shape = body_shape
+		var hurt_shape := RectangleShape2D.new()
+		hurt_shape.size = Vector2(68, 46)
+		$Hurtbox.position.y = -23
+		$Hurtbox/CollisionShape2D.shape = hurt_shape
 	health.damaged.connect(_damaged)
 	health.died.connect(_died)
 	if target != null:
 		target.health.parried.connect(_parried)
 
 func reset() -> void:
+	clear_projectile()
 	_release_slot()
 	global_position = home
 	velocity = Vector2.ZERO
@@ -39,12 +55,13 @@ func _damaged(_event: DamageEvent) -> void:
 	timer = config.stagger_s
 
 func _died() -> void:
+	clear_projectile()
 	_release_slot()
 	combat.cancel()
 	state = State.DEAD
 
 func _parried(event: DamageEvent) -> void:
-	if event.source_id == combat.get_instance_id() and state != State.DEAD:
+	if event.source_id in [combat.get_instance_id(), get_instance_id()] and state != State.DEAD:
 		_release_slot()
 		combat.cancel()
 		state = State.STAGGER
@@ -78,9 +95,10 @@ func _physics_process(delta: float) -> void:
 			if visible_target:
 				state = State.CHASE
 			else:
-				if absf(position.x - home.x) > 60.0:
-					facing = signf(home.x - position.x)
-				velocity.x = facing * config.speed * 0.4
+				if config.patrol_distance > 0.0:
+					if absf(position.x - home.x) > config.patrol_distance:
+						facing = signf(home.x - position.x)
+					velocity.x = facing * config.speed * 0.4
 		State.CHASE:
 			if not visible_target:
 				state = State.RETURN
@@ -96,8 +114,13 @@ func _physics_process(delta: float) -> void:
 			if not visible_target:
 				state = State.RETURN
 			elif timer <= 0.0:
-				combat.begin(facing)
-				state = State.ATTACK
+				if config.projectile_speed > 0.0:
+					_fire()
+					state = State.RECOVER
+					timer = config.recover_s
+				else:
+					combat.begin(facing)
+					state = State.ATTACK
 		State.ATTACK:
 			if not visible_target:
 				combat.cancel()
@@ -119,12 +142,31 @@ func _physics_process(delta: float) -> void:
 				velocity.x = signf(home.x - position.x) * config.speed
 	if state != State.TELEGRAPH and state != State.ATTACK:
 		_release_slot()
+	health.guard_facing = facing
+	health.shield_guard = config.role == &"shield" and state in [State.PATROL, State.CHASE]
 	move_and_slide()
 	$Body.color = Color(0.25, 0.25, 0.25) if state == State.DEAD else (Color(1, 0.8, 0.2) if state == State.TELEGRAPH else (Color(0.5, 0.7, 1) if state == State.STAGGER else config.body_color))
-	$Label.text = "%s\n%s\nHP %d" % [config.display_name, State.keys()[state], health.current_health]
+	$Label.text = "%s\n%s\nHP %d" % [config.display_name, State.keys()[state], health.current_health] if config.role == &"melee" else config.display_name
 	$Telegraph.visible = state == State.TELEGRAPH
 	$Telegraph.value = 100.0 * (1.0 - timer / config.telegraph_s)
 	queue_redraw()
+
+func _fire() -> void:
+	clear_projectile()
+	var projectile := PROJECTILE.new()
+	projectile.position = global_position + Vector2(facing * 20, -38)
+	projectile.source_id = get_instance_id()
+	shot_number += 1
+	projectile.sequence = shot_number
+	projectile.damage = config.projectile_damage
+	projectile.motion = Vector2(facing * config.projectile_speed, 0)
+	shot = projectile
+	get_parent().add_child(projectile)
+
+func clear_projectile() -> void:
+	if is_instance_valid(shot):
+		shot.queue_free()
+	shot = null
 
 func _draw() -> void:
 	if state == State.TELEGRAPH:

@@ -3,12 +3,12 @@
 [resource]
 script = ExtResource("1")
 id = &"traversal"
-title = "Swing across the Grove and climb out"
-hint = "Jump and hold C to catch a ring. A/D swings. At the green ring, swing toward the wall to catch the lip, then press Space to pull up."
+title = "Đu qua rừng và trèo lên vách"
+hint = "Nhảy và giữ C để bám vòng. Dùng A/D để đu. Từ vòng xanh, đu về phía vách, bám mép rồi nhấn Space để trèo lên."
 required_events = Array[StringName]([&"swing_grip", &"swing_mantle_completed"])
 reach_x = -1.0
 condition_key = &"traversal_complete"
-checkpoint_title = "Grove entrance"
+checkpoint_title = "Lối vào rừng"
 checkpoint_id = &"grove_entry"
 checkpoint_position = Vector2(3350, 900)
 gate_x = 6660.0

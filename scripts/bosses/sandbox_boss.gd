@@ -117,6 +117,8 @@ func _physics_process(delta: float) -> void:
 				state = State.CHASE
 	move_and_slide()
 	position.x = clampf(position.x, config.arena_left, config.arena_right)
+	health.guard_facing = facing
+	health.shield_guard = config.guard_first_phase and phase_number == 1 and state == State.CHASE
 	_update_presentation()
 
 func _update_presentation() -> void:

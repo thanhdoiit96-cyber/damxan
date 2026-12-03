@@ -43,7 +43,7 @@ func receive(event: DamageEvent) -> bool:
 		parry_left = 0.0
 		parried.emit(event)
 		return false
-	if shield_guard and from_front and event.tags.has(&"melee"):
+	if shield_guard and from_front and (event.tags.has(&"melee") or event.tags.has(&"projectile")):
 		var chip_damage: float = event.damage * GUARD_DAMAGE_MULTIPLIER
 		current_health = maxf(0.0, current_health - chip_damage)
 		invulnerability_left = invulnerability_s

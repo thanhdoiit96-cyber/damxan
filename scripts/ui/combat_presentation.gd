@@ -1,17 +1,25 @@
 extends CanvasLayer
 
+const UI := preload("res://scripts/ui/dam_san_theme.gd")
+const COMBAT_METER := preload("res://scripts/ui/combat_meter.gd")
+
 @onready var settings: Node = get_node("/root/GameSettings")
 
 @export var player: SandboxPlayer
 @export var camera: Camera2D
 @export var profile: FeedbackProfile
 var message: Label
-var hud_background: ColorRect
+var hud: PanelContainer
 var hp_label: Label
-var hp: ProgressBar
-var dash_bar: ProgressBar
-var parry_bar: ProgressBar
+var hp: COMBAT_METER
+var dash_bar: COMBAT_METER
+var parry_bar: COMBAT_METER
 var cooldown: Label
+var ability_row: HBoxContainer
+var dash_label: Label
+var parry_label: Label
+var equipment_label: Label
+var quick_settings: Button
 var message_left: float = 0.0
 var shake_left: float = 0.0
 var markers: Array[Control] = []
@@ -21,31 +29,60 @@ var waves: Dictionary = {}
 func _ready() -> void:
 	layer = 10
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	hud_background = ColorRect.new()
-	hud_background.color = Color(0.04, 0.08, 0.11, 0.9)
-	hud_background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(hud_background)
+	hud = PanelContainer.new()
+	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(hud)
+	var plate := UI.surface(Color("191923b5"), Color("98715ca8"), 1, 8)
+	plate.border_width_left = 2
+	hud.add_theme_stylebox_override("panel", plate)
+	var hud_column := VBoxContainer.new()
+	hud_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud_column.custom_minimum_size.x = 226
+	hud_column.add_theme_constant_override("separation", 4)
+	hud.add_child(hud_column)
+	var meters := HBoxContainer.new()
+	ability_row = meters
+	meters.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	meters.add_theme_constant_override("separation", 8)
+	hud_column.add_child(meters)
 	message = Label.new()
-	message.position = Vector2(40, 280)
+	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	message.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	message.add_theme_color_override("font_color", UI.PARCHMENT)
+	message.add_theme_color_override("font_outline_color", UI.INK)
+	message.add_theme_constant_override("outline_size", 8)
 	add_child(message)
 	hp_label = Label.new()
-	add_child(hp_label)
-	hp = ProgressBar.new()
-	hp.show_percentage = false
-	hp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(hp)
-	_style_bar(hp, Color("78bb95"))
-	dash_bar = ProgressBar.new()
-	parry_bar = ProgressBar.new()
-	for bar in [dash_bar, parry_bar]:
-		bar.show_percentage = false
-		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		bar.size = Vector2(180, 22)
-		add_child(bar)
-	_style_bar(dash_bar, Color("d9b568"))
-	_style_bar(parry_bar, Color("7bc6d6"))
+	hp_label.add_theme_color_override("font_color", UI.PARCHMENT)
+	hp = COMBAT_METER.new()
+	dash_bar = COMBAT_METER.new()
+	parry_bar = COMBAT_METER.new()
+	dash_label = Label.new()
+	parry_label = Label.new()
+	dash_label.add_theme_color_override("font_color", Color("edb776"))
+	parry_label.add_theme_color_override("font_color", Color("9dd0bb"))
+	_add_meter(hud_column, hp_label, hp, Color("bf5449"), 18)
+	hud_column.move_child(hp.get_parent(), 0)
+	hp.gemstone = true
+	_add_meter(meters, dash_label, dash_bar, Color("b98348"), 11)
+	_add_meter(meters, parry_label, parry_bar, Color("5d9d87"), 11)
 	cooldown = Label.new()
-	add_child(cooldown)
+	cooldown.add_theme_color_override("font_color", UI.MUTED)
+	hud_column.add_child(cooldown)
+	equipment_label = Label.new()
+	equipment_label.add_theme_color_override("font_color", UI.COPPER)
+	hud_column.add_child(equipment_label)
+	quick_settings = Button.new()
+	quick_settings.text = "⚙"
+	quick_settings.tooltip_text = "Cài đặt (P)"
+	quick_settings.focus_mode = Control.FOCUS_NONE
+	add_child(quick_settings)
+	UI.hover_feedback(quick_settings)
+	quick_settings.pressed.connect(func() -> void:
+		var menu: Node = get_parent().get_node_or_null("SettingsMenu")
+		if menu != null:
+			menu.open_menu()
+	)
 	sound = AudioStreamPlayer.new()
 	sound.bus = "SFX"
 	sound.volume_db = -12
@@ -69,17 +106,20 @@ func _ready() -> void:
 	settings.changed.connect(_settings_changed)
 	_settings_changed()
 
-func _style_bar(bar: ProgressBar, color: Color) -> void:
-	var background := StyleBoxFlat.new()
-	background.bg_color = Color("142a35")
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = color
-	bar.add_theme_stylebox_override("background", background)
-	bar.add_theme_stylebox_override("fill", fill)
+func _add_meter(parent: Container, caption: Label, bar: COMBAT_METER, tint: Color, height: float) -> void:
+	var column := VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.add_theme_constant_override("separation", 2)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(column)
+	column.add_child(caption)
+	bar.custom_minimum_size.y = height
+	bar.tint = tint
+	column.add_child(bar)
 
 func _movement_hint(kind: StringName) -> void:
 	if kind == &"mantle_blocked":
-		message.text = "NOT ENOUGH ROOM TO CLIMB UP"
+		message.text = "Phía trên mép không đủ chỗ trèo"
 		message.visible = true
 		message_left = profile.message_seconds
 
@@ -99,7 +139,11 @@ func _block(event: DamageEvent, chip_damage: float) -> void:
 
 func _feedback(kind: String, event: DamageEvent, chip_damage: float = -1.0) -> void:
 	var amount: float = event.damage if chip_damage < 0.0 else chip_damage
-	message.text = kind + (" -%.1f" % amount if kind == "BLOCK" else (" -%d" % amount if kind != "PARRY" else " SUCCESS"))
+	match kind:
+		"HIT": message.text = "Đánh trúng −%d" % amount
+		"HURT": message.text = "Mất máu −%d" % amount
+		"BLOCK": message.text = "Đỡ khiên −%.1f" % amount
+		"PARRY": message.text = "Gạt đòn thành công"
 	message.visible = true
 	message_left = profile.message_seconds
 	if not settings.values.reduced_shake:
@@ -121,9 +165,13 @@ func _feedback(kind: String, event: DamageEvent, chip_damage: float = -1.0) -> v
 
 func _settings_changed() -> void:
 	var size: int = roundi(20 * settings.values.text_scale)
-	for label in [message, hp_label, cooldown]:
+	hud.theme = UI.build(settings.values.text_scale)
+	quick_settings.theme = hud.theme
+	for label in [message, hp_label, dash_label, parry_label, cooldown, equipment_label]:
 		if label != null:
 			label.add_theme_font_size_override("font_size", size)
+	for label in [dash_label, parry_label, cooldown, equipment_label]:
+		label.add_theme_font_size_override("font_size", roundi(size * 0.84))
 	if settings.values.reduced_shake:
 		shake_left = 0.0
 		_reset_shake()
@@ -146,23 +194,32 @@ func clear_effects() -> void:
 		if is_instance_valid(marker):
 			marker.queue_free()
 	markers.clear()
+	_update_meters(0.0, false)
+
+func _update_meters(delta: float, animate: bool) -> void:
+	hp.show_level(player.health.current_health / maxf(1.0, player.health.max_health), delta, animate)
+	dash_bar.show_level(1.0 - player.cooldown_left / maxf(player.movement.dash_cooldown, 0.001), delta, false)
+	parry_bar.show_level(1.0 - player.parry_cooldown_left / maxf(player.movement.parry_cooldown, 0.001), delta, false)
 
 func _process(delta: float) -> void:
-	var height: float = get_viewport().get_visible_rect().size.y
-	hud_background.position = Vector2(0, height - 172)
-	hud_background.size = Vector2(get_viewport().get_visible_rect().size.x, 172)
-	hp_label.position = Vector2(40, height - 140)
-	hp_label.text = "HP %d / %d" % [player.health.current_health, player.health.max_health]
-	hp.position = Vector2(40, height - 92)
-	hp.size = Vector2(260, 22)
-	hp.max_value = player.health.max_health
-	hp.value = player.health.current_health
-	dash_bar.position = Vector2(340, height - 92)
-	parry_bar.position = Vector2(550, height - 92)
-	dash_bar.value = 100 * (1 - clampf(player.cooldown_left / maxf(player.movement.dash_cooldown, 0.001), 0, 1))
-	parry_bar.value = 100 * (1 - clampf(player.parry_cooldown_left / maxf(player.movement.parry_cooldown, 0.001), 0, 1))
-	cooldown.position = Vector2(340, height - 140)
-	cooldown.text = "DASH %s | PARRY %s | P: settings | AIR %d" % ["READY" if player.cooldown_left <= 0 else "%.1fs" % player.cooldown_left, "READY" if player.parry_cooldown_left <= 0 else "%.1fs" % player.parry_cooldown_left, player.air_jumps_left]
+	var viewport: Vector2 = get_viewport().get_visible_rect().size
+	hp_label.text = "Sinh lực %d / %d" % [player.health.current_health, player.health.max_health]
+	_update_meters(0.0 if get_tree().paused else delta, not settings.values.reduced_flash)
+	ability_row.visible = not settings.values.compact_hud or dash_bar.level < 1.0 or parry_bar.level < 1.0
+	dash_label.text = "Lướt" if player.cooldown_left <= 0 else "Lướt · %.1fs" % player.cooldown_left
+	parry_label.text = "Gạt" if player.parry_cooldown_left <= 0 else "Gạt · %.1fs" % player.parry_cooldown_left
+	cooldown.visible = player.movement.extra_jumps > 0 and player.air_jumps_left == 0
+	cooldown.text = "Đã dùng nhảy đôi"
+	var equipment := player.equipment as EquipmentTransition
+	equipment_label.visible = equipment != null and equipment.use_gameplay_loadout and equipment.state != EquipmentTransition.State.READY
+	if equipment_label.visible:
+		equipment_label.text = ["", "Đang cất dao và khiên", "Dao và khiên đã cất", "Đang rút dao và khiên"][equipment.state]
+	hud.reset_size()
+	hud.position = Vector2(24, 24)
+	quick_settings.reset_size()
+	quick_settings.position = viewport - quick_settings.size - Vector2(24, 24)
+	message.size.x = minf(viewport.x - 48, 770)
+	message.position = Vector2((viewport.x - message.size.x) * 0.5, viewport.y * 0.26)
 	for index in range(markers.size() - 1, -1, -1):
 		if not is_instance_valid(markers[index]):
 			markers.remove_at(index)

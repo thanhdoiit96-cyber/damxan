@@ -26,9 +26,11 @@ func _draw() -> void:
 	var trim := Color("d9c698")
 	for i in range(signs.size()):
 		var at: Vector2 = signs[i]
+		var title := sign_titles[i] if i < sign_titles.size() else "ROUTE"
+		var edge := maxf(88, ThemeDB.fallback_font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 2)
 		draw_line(at, at + Vector2(0, -88), wood, 8)
-		draw_colored_polygon(PackedVector2Array([at + Vector2(-20, -86), at + Vector2(88, -86), at + Vector2(104, -70), at + Vector2(88, -54), at + Vector2(-20, -54)]), wood)
-		draw_string(ThemeDB.fallback_font, at + Vector2(-12, -65), sign_titles[i] if i < sign_titles.size() else "ROUTE", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, trim)
+		draw_colored_polygon(PackedVector2Array([at + Vector2(-20, -86), at + Vector2(edge, -86), at + Vector2(edge + 16, -70), at + Vector2(edge, -54), at + Vector2(-20, -54)]), wood)
+		draw_string(ThemeDB.fallback_font, at + Vector2(-12, -65), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, trim)
 	for i in range(rest_points.size()):
 		var at: Vector2 = rest_points[i] + Vector2(-42, 0)
 		var active: bool = i == active_rest

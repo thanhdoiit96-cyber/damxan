@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EnemyConfig" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/resources/enemy_config.gd" id="1"]
+[resource]
+script = ExtResource("1")
+display_name = "Lợn rừng"
+role = &"beast"
+speed = 95.0
+attack_range = 85.0
+telegraph_s = 0.67
+recover_s = 1.05
+lunge_speed = 190.0
+max_health_override = 75.0

@@ -3,12 +3,12 @@
 [resource]
 script = ExtResource("1")
 id = &"move"
-title = "Move to the first marker"
-hint = "A/D: move right to the first marker. P opens settings."
+title = "Đến cột mốc đầu tiên"
+hint = "A/D: di chuyển về phía cột mốc bên phải."
 required_events = Array[StringName]([])
 reach_x = 260.0
 condition_key = &""
-checkpoint_title = "Trailhead"
+checkpoint_title = "Đầu đường mòn"
 checkpoint_id = &"entry"
 checkpoint_position = Vector2(180, 900)
 gate_x = 300.0

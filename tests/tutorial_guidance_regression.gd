@@ -23,25 +23,34 @@ func run() -> void:
 	level.visit_unlocked_section(&"lesson/traversal")
 	await ticks()
 	check(card.objective_rows().size() == 3 and not card.objective_rows()[0].done, "Grove shows catch, wall transfer and exit as separate objectives")
+	check(card.objective_rows()[0].active and not card.objective_rows()[1].active and not card.objective_rows()[2].active, "only the current traversal step is emphasized")
+	check(card.objective_labels[0].visible and not card.objective_labels[1].visible and not card.checkpoint.visible, "compact checklist hides inactive steps and checkpoint details")
+	var compact_area: float = card.size.x * card.size.y
+	card.details.button_pressed = true
+	await ticks(4)
+	check(card.objective_labels[1].visible and card.checkpoint.visible and card.size.x * card.size.y > compact_area, "detail toggle expands the checklist and restores hints")
+	card.details.button_pressed = false
 	level.progress.record_event(&"swing_grip")
 	check(card.objective_rows()[0].done and not card.objective_rows()[1].done and not card.objective_rows()[2].done, "swing proof does not falsely complete wall transfer or exit")
+	check(not card.objective_rows()[0].active and card.objective_rows()[1].active and not card.objective_rows()[2].active, "emphasis advances when the current step completes")
 	level.player.traversal.mode = TraversalMotor.Mode.SWING
-	check(card.contextual_hint().contains("leap") and card.contextual_hint().contains("drop"), "swing guidance explains both exits")
+	check(card.contextual_hint().contains("bật nhảy") and card.contextual_hint().contains("thả C"), "swing guidance explains both exits")
 	level.player.traversal.cancel(false)
 	level._activate_checkpoint(&"grove_rest", level.traversal_layout.checkpoints[&"grove_rest"])
 	await ticks()
-	check(card.toast.visible and card.toast.text.contains("Grove rest"), "checkpoint change shows arrival notice")
+	check(card.toast.visible and card.toast.text.contains("Điểm nghỉ trong rừng"), "checkpoint change shows arrival notice")
 	var timer_before: float = card.toast_left
 	level.set_paused(true)
 	await ticks(10)
 	check(is_equal_approx(card.toast_left, timer_before), "pause preserves checkpoint notice duration")
 	level.set_paused(false)
 	level.visit_unlocked_section(&"lesson/encounter")
+	check(card.objective_rows()[0].active and card.objective_rows()[1].active, "both available encounter objectives are emphasized")
 	level.partner.health.current_health = 0
 	var rows: Array = card.objective_rows()
 	check(rows[0].done and not rows[1].done, "encounter tracks Guard and Brute independently")
 	level.visit_unlocked_section(&"lesson/boss")
-	check(card.contextual_hint().contains("begin when ready"), "boss guidance waits for deliberate start")
+	check(card.contextual_hint().contains("bắt đầu khi sẵn sàng"), "boss guidance waits for deliberate start")
 	var bindings: Node = root.get_node("InputBindings")
 	bindings.rebind(&"interact", 0, KEY_H, false)
 	await ticks()
@@ -49,6 +58,8 @@ func run() -> void:
 	root.get_node("GameSettings").set_option("text_scale", 1.5, false)
 	await ticks(4)
 	check(card.position.x >= 0 and card.get_end().x <= root.get_visible_rect().size.x and card.get_end().y < root.get_visible_rect().size.y - 100, "guidance fits viewport at 150 percent text")
+	var vitals: PanelContainer = level.get_node("Presentation").hud
+	check(vitals.position == Vector2(24, 24) and card.position.y == 24 and is_equal_approx(card.get_end().x, root.get_visible_rect().size.x - 24) and vitals.get_end().x < card.position.x, "health and checklist occupy opposite top corners")
 	check(level.boss_bar.position.y > card.get_end().y, "boss health stays below objective panel")
 	level.player.fail()
 	await ticks(2)

@@ -1,6 +1,6 @@
 extends Node
 signal changed
-const ACTIONS: Dictionary = {&"move_left": "Move left", &"move_right": "Move right", &"jump": "Jump / double jump", &"dash": "Dash", &"attack": "Attack / combo", &"parry": "Parry", &"interact": "Interact", &"grab": "Grip", &"climb_up": "Climb up", &"climb_down": "Climb down", &"restart": "Retry checkpoint", &"tutorial": "New tutorial", &"laboratory": "Laboratory", &"traversal_demo": "Grove", &"encounter": "Encounter", &"boss_sandbox": "Boss sandbox"}
+const ACTIONS: Dictionary = {&"move_left": "Đi sang trái", &"move_right": "Đi sang phải", &"jump": "Nhảy / nhảy đôi", &"dash": "Lướt", &"attack": "Đánh / combo", &"parry": "Gạt / đỡ đòn", &"interact": "Tương tác", &"grab": "Bám", &"climb_up": "Leo lên", &"climb_down": "Leo xuống", &"restart": "Về điểm lưu", &"tutorial": "Chơi lại tutorial", &"laboratory": "Luyện tập tự do", &"traversal_demo": "Vào khu rừng", &"encounter": "Thử giao đấu", &"boss_sandbox": "Thử đánh trùm"}
 const RESERVED: Array[int] = [KEY_ESCAPE, KEY_P, KEY_TAB, KEY_ENTER, KEY_KP_ENTER, KEY_BACKSPACE]
 var defaults: Dictionary = {}
 var bindings: Dictionary = {}
@@ -28,12 +28,12 @@ func label(action: StringName, slot: int = 0) -> String:
 func rebind(action: StringName, slot: int, code: int, persist: bool = true) -> bool:
 	message = ""
 	if not ACTIONS.has(action) or slot < 0 or slot > 1 or code < 0 or (slot == 0 and code == 0) or code in RESERVED or (code != 0 and OS.get_keycode_string(code).is_empty()):
-		message = "Key unavailable. P, Esc, Tab, Enter and Backspace are reserved."
+		message = "Phím này không dùng được. P, Esc, Tab, Enter và Backspace đã được dành riêng."
 		return false
 	for other in bindings:
 		for index in range(2):
 			if code != 0 and bindings[other][index] == code and (other != action or index != slot):
-				message = "Key already assigned to %s. Choose another key." % ACTIONS[other]
+				message = "Phím đã được gán cho thao tác %s. Hãy chọn phím khác." % ACTIONS[other]
 				return false
 	bindings[action][slot] = code
 	_apply()

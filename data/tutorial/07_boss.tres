@@ -3,12 +3,12 @@
 [resource]
 script = ExtResource("1")
 id = &"boss"
-title = "Defeat the tutorial boss"
-hint = "E starts the final lesson when ready: watch wind-up, K to parry, J during recovery. Below half HP the boss alternates sweep and lunge."
+title = "Hạ trùm màn hướng dẫn"
+hint = "Nhấn E khi sẵn sàng. Quan sát thế lấy đà, dùng K để gạt và J để phản công. Dưới nửa sinh lực, trùm luân phiên quét và lao tới."
 required_events = Array[StringName]([&"boss_started"])
 reach_x = -1.0
 condition_key = &"boss_defeated"
-checkpoint_title = "Boss rest"
+checkpoint_title = "Điểm nghỉ trước trận trùm"
 checkpoint_id = &"boss_rest"
 checkpoint_position = Vector2(6000, 860)
 gate_x = -1.0

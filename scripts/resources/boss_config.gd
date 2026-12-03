@@ -11,5 +11,6 @@ extends Resource
 @export var parry_stagger_s: float = 1.0
 @export var arena_left: float = 100.0
 @export var arena_right: float = 1800.0
+@export var guard_first_phase: bool = false
 @export var phase_one: Array[BossPattern] = []
 @export var phase_two: Array[BossPattern] = []

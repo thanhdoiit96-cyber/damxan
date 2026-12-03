@@ -105,7 +105,9 @@ func _run() -> void:
 	course.visit_unlocked_section(&"lesson/traversal")
 	check(course.player.spawn_position == Vector2(3350, 900) and course.progress.proofs.is_empty(), "unknown checkpoint falls back to authored entry and clears stale proof")
 	course.visit_unlocked_section(&"lesson/parry")
-	course._open_lab()
+	check(course.recovery_options().size() == course.tutorial_flow.lessons.size(), "tutorial recovery only lists lessons")
+	course.store_recovery_state()
+	change_scene_to_file("res://scenes/levels/sandbox/movement_sandbox.tscn")
 	await ticks(5)
 	check(current_scene.scene_file_path.ends_with("movement_sandbox.tscn") and session.is_allowed(&"lesson/parry"), "scene changes retain tutorial unlocks")
 	var lab: Node2D = current_scene
@@ -117,7 +119,8 @@ func _run() -> void:
 	course = current_scene
 	check(course.scene_file_path.ends_with("guided_tutorial.tscn") and course.progress.lesson_index == 3, "failure chooser can return from lab to unlocked tutorial area")
 	check(course.progress.completed_ids.size() == 3 and course.player.position.x == 2710, "cross-scene resume preserves course history and safe location")
-	course._open_lab()
+	course.store_recovery_state()
+	change_scene_to_file("res://scenes/levels/sandbox/movement_sandbox.tscn")
 	await ticks(5)
 	lab = current_scene
 	check(not session.is_allowed(&"lab/grove"), "unvisited lab area remains locked in recovery selector")

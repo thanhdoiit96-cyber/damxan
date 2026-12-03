@@ -4,8 +4,12 @@ extends Node2D
 @onready var boss: SandboxBoss = $SandboxBoss
 @onready var tone: AudioStreamPlayer = $Cue
 var fight_started: bool = false
+var pause_menu: CanvasLayer
 
 func _ready() -> void:
+	pause_menu = preload("res://scripts/ui/pause_menu.gd").new()
+	pause_menu.name = "PauseMenu"
+	add_child(pause_menu)
 	get_node("/root/InputBindings").track_label($HUD/Controls)
 	get_node("/root/RunSession").unlock_scene(&"boss")
 	if get_node("/root/RunSession").pending_destination == &"scene/boss":
@@ -53,7 +57,7 @@ func set_paused(value: bool) -> void:
 		boss.interrupt_for_pause()
 		tone.stop()
 	get_tree().paused = value
-	$HUD/Pause.visible = value
+	$HUD/Pause.hide()
 
 func _process(_delta: float) -> void:
 	$HUD/Health.value = boss.health.current_health
@@ -82,7 +86,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.echo:
 		return
 	if event.is_action_pressed("pause"):
-		set_paused(not get_tree().paused)
+		pause_menu.open_menu()
 	elif not get_tree().paused:
 		if event.is_action_pressed("boss_sandbox"):
 			get_tree().change_scene_to_file("res://scenes/levels/sandbox/movement_sandbox.tscn")

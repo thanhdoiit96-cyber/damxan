@@ -17,12 +17,19 @@ func _process(delta: float) -> void:
 func refresh() -> void:
 	pose = StringName(SandboxBoss.State.keys()[actor.state] if actor is SandboxBoss else SandboxGuard.State.keys()[actor.state])
 	scale = Vector2(actor.facing, 1)
+	if actor is SandboxBoss and actor.config.encounter_role == &"trail_beast":
+		scale *= Vector2(1.4, 1.65)
 	queue_redraw()
 
 func _draw() -> void:
+	if (actor is SandboxGuard and actor.config.role == &"beast") or (actor is SandboxBoss and actor.config.encounter_role == &"trail_beast"):
+		_draw_beast()
+		return
 	var heavy: bool = role != &"guard"
 	var boss: bool = role == &"boss"
 	var armor: Color = Color("637f78") if not heavy else (Color("96694b") if not boss else Color("775c94"))
+	if actor is SandboxGuard and actor.config.role == &"forest":
+		armor = Color("66684c")
 	var trim := Color("e6c58c")
 	var ink := Color("202c34")
 	var h: float = 82 if boss else (70 if heavy else 60)
@@ -55,6 +62,8 @@ func _draw() -> void:
 	if boss:
 		for side in [-1.0, 1.0]:
 			draw_polyline(PackedVector2Array([head + Vector2(side * 9, -5), head + Vector2(side * 20, -18), head + Vector2(side * 17, -2)]), trim, 4)
+	elif actor is SandboxGuard and actor.config.role == &"forest":
+		draw_polyline(PackedVector2Array([head + Vector2(-13, -19), head + Vector2(-6, -7), head + Vector2(7, -22)]), Color("a6a066"), 4)
 	var hand := chest + Vector2(w + 9, 9)
 	var tip := hand + Vector2(9, -42)
 	if pose == &"TELEGRAPH":
@@ -68,7 +77,13 @@ func _draw() -> void:
 	draw_line(chest + Vector2(5, -8), hand, ink, 11)
 	draw_circle(hand, 5, trim)
 	draw_line(hand, tip, trim.darkened(0.3), 5)
-	if heavy:
+	if actor is SandboxGuard and actor.config.role == &"ranged":
+		draw_arc(hand, 22, -1.18, 1.18, 14, trim, 4)
+		draw_line(hand + Vector2(8, -20), hand + Vector2(8, 20), Color("e1d5ac"), 1)
+	elif actor is SandboxGuard and actor.config.role == &"shield":
+		draw_style_box(_plate(armor.darkened(0.32)), Rect2(chest + Vector2(7, -7), Vector2(27, 33)))
+		draw_line(chest + Vector2(20, -3), chest + Vector2(20, 22), trim, 3)
+	elif heavy:
 		draw_style_box(_plate(armor.lightened(0.3)), Rect2(tip - Vector2(12, 9), Vector2(24, 18)))
 	else:
 		draw_line(hand.lerp(tip, 0.3), tip, Color("c7ddd8"), 7)
@@ -80,6 +95,24 @@ func _draw() -> void:
 		draw_arc(chest, 40, PI, TAU, 24, Color("addded"), 3)
 	if boss and actor.phase_number == 2:
 		draw_circle(chest + Vector2(0, -6), 5, Color("f5b568"))
+
+func _draw_beast() -> void:
+	var fur := Color("6d493b")
+	var ink := Color("29242a")
+	draw_ellipse_shadow(37)
+	if pose == &"DEAD":
+		draw_style_box(_plate(ink), Rect2(-31, -15, 62, 13))
+		return
+	var lowered := 7.0 if pose == &"TELEGRAPH" else 0.0
+	var back := Vector2(-5, -30 + lowered)
+	var head := Vector2(29, -20 + lowered)
+	var stride := sin(clock * 16.0) * 8.0 if absf(actor.velocity.x) > 5.0 else 0.0
+	for x in [-25, -12, 8, 19]:
+		draw_line(Vector2(x, back.y), Vector2(x + stride * signf(x), -2), ink, 6)
+	draw_style_box(_plate(fur), Rect2(back - Vector2(30, 11), Vector2(58, 24)))
+	draw_style_box(_plate(fur.darkened(0.22)), Rect2(head - Vector2(12, 9), Vector2(27, 17)))
+	draw_line(head + Vector2(10, 7), head + Vector2(18, 2), Color("e4c09a"), 3)
+	draw_circle(head + Vector2(1, -4), 2, Color("ecc383"))
 
 func _plate(color: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()

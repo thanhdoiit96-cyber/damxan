@@ -7,6 +7,7 @@ var traversal_completed: bool = false
 var traversal_checkpoint: StringName = &"grove_entry"
 var checkpoint_markers: Dictionary = {}
 var swing_tether: Line2D
+var pause_menu: CanvasLayer
 @export var traversal_layout: TraversalLayout
 var encounter_active: bool = false
 var encounter_cleared: bool = false
@@ -17,19 +18,15 @@ var brute: SandboxGuard
 @onready var pause_label: Label = $HUD/PauseLabel
 
 func _ready() -> void:
+	pause_menu = preload("res://scripts/ui/pause_menu.gd").new()
+	pause_menu.name = "PauseMenu"
+	add_child(pause_menu)
 	start_position = player.spawn_position
 	$CameraRig.limit_right = traversal_layout.right_limit
 	$CameraRig.limit_bottom = traversal_layout.bottom_limit
-	# Independent test stations; no chapter content.
-	_add_platform(Rect2(0, 900, 1050, 80))
-	_add_platform(Rect2(1150, 900, 1050, 80))
-	_add_platform(Rect2(2300, 900, 900, 80))
-	_add_platform(Rect2(400, 820, 120, 24))
-	_add_platform(Rect2(650, 740, 64, 24))
-	_add_platform(Rect2(1250, 790, 260, 24), false)
-	_add_platform(Rect2(2050, 836, 40, 64))
-	_add_platform(Rect2(-40, -1000, 40, 2600), false)
-	_add_platform(Rect2(6800, -1000, 40, 2600), false)
+	_build_training_terrain()
+	_add_boundary(-40)
+	_add_boundary(traversal_layout.right_limit)
 	var dummy: Node2D = preload("res://scenes/enemies/training_dummy.tscn").instantiate()
 	dummy.name = "TrainingDummy"
 	dummy.position = Vector2(320, 900)
@@ -49,11 +46,9 @@ func _ready() -> void:
 		route_props.signs[3].y = traversal_layout.checkpoints[&"canopy_rest"].y
 		route_props.rest_points[2] = traversal_layout.checkpoints[&"grove_rest"]
 		route_props.rest_points[3] = traversal_layout.checkpoints[&"canopy_rest"]
+	_configure_route_props(route_props)
 	add_child(route_props)
-	var backdrop: Node2D = preload("res://scripts/levels/forest_backdrop.gd").new()
-	add_child(backdrop)
-	_add_slope()
-	_add_moving_platform()
+	_build_backdrop()
 	_label(Vector2(90, 700), "01 RUN / JUMP / JUMP CUT")
 	_label(Vector2(420, 620), "02 NARROW LEDGE")
 	_label(Vector2(900, 650), "03 COYOTE / BUFFER: 100px GAP")
@@ -63,6 +58,31 @@ func _ready() -> void:
 	get_node("/root/RunSession").unlock_scene(recovery_scene_id())
 	if recovery_scene_id() == &"laboratory":
 		call_deferred("_apply_pending_lab_recovery")
+
+func _build_training_terrain() -> void:
+	_add_platform(Rect2(0, 900, 1050, 80))
+	_add_platform(Rect2(1150, 900, 1050, 80))
+	_add_platform(Rect2(2300, 900, 900, 80))
+	_add_platform(Rect2(400, 820, 120, 24))
+	_add_platform(Rect2(650, 740, 64, 24))
+	_add_platform(Rect2(1250, 790, 260, 24), false)
+	_add_platform(Rect2(2050, 836, 40, 64))
+	_add_slope()
+	_add_moving_platform()
+
+func _configure_route_props(_route_props: Node2D) -> void:
+	pass
+
+func _build_backdrop() -> void:
+	var backdrop: Node2D = preload("res://scripts/levels/forest_backdrop.gd").new()
+	add_child(backdrop)
+
+func _terrain_parent() -> Node2D:
+	return self
+
+func _add_boundary(x: float) -> void:
+	var boundary := _add_platform(Rect2(x, -1000, 40, 2600), false)
+	boundary.hide()
 
 func start_encounter() -> void:
 	get_node("/root/RunSession").unlock_lab(&"encounter")
@@ -192,7 +212,7 @@ func set_paused(value: bool) -> void:
 		return
 	player.clear_input_buffer()
 	get_tree().paused = value
-	pause_label.visible = value
+	pause_label.hide()
 
 func _label(at: Vector2, text: String) -> void:
 	var label := Label.new()
@@ -303,7 +323,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
 		if event is InputEventKey and event.echo:
 			return
-		set_paused(not get_tree().paused)
+		pause_menu.open_menu()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("restart") and not get_tree().paused:
 		retry_from_failure()
@@ -321,13 +341,16 @@ func _add_platform(rect: Rect2, climbable: bool = true) -> StaticBody2D:
 	collider.position = rect.size / 2.0
 	collider.shape = shape
 	body.add_child(collider)
+	body.add_child(_terrain_visual(rect, climbable))
+	_terrain_parent().add_child(body)
+	return body
+
+func _terrain_visual(rect: Rect2, climbable: bool) -> Node2D:
 	var visual: Node2D = preload("res://scripts/levels/terrain_piece.gd").new()
 	visual.size = rect.size
 	visual.climbable = climbable
 	visual.seed_value = rect.position.x + rect.position.y
-	body.add_child(visual)
-	add_child(body)
-	return body
+	return visual
 
 func recovery_scene_id() -> StringName:
 	return &"laboratory"

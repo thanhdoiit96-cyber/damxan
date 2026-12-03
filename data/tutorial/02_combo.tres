@@ -3,12 +3,12 @@
 [resource]
 script = ExtResource("1")
 id = &"combo"
-title = "Land a three-hit combo"
-hint = "Face the training dummy. Tap and release J, then tap again at each chain prompt to link all three strikes."
+title = "Thực hiện combo ba đòn"
+hint = "Quay mặt về hình nộm. Nhấn rồi thả J, sau đó nhấn lại theo gợi ý để nối đủ ba đòn."
 required_events = Array[StringName]([&"combo_finisher"])
 reach_x = -1.0
 condition_key = &""
-checkpoint_title = "Practice clearing"
+checkpoint_title = "Bãi tập"
 checkpoint_id = &"combo_entry"
 checkpoint_position = Vector2(260, 900)
 gate_x = 370.0

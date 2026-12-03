@@ -4,7 +4,7 @@
 
 ## Đứng cầm dao và khiên v04
 
-[Atlas idle](../assets/sprites/player/dam-san-idle-v04.png) có bốn ô **64 × 80 px** mỗi hướng. V03 nâng sáng dải màu da. Chu kỳ thở nhẹ lặp sau **1,2 giây**. Hai hướng dùng hai hàng riêng để dao luôn ở tay trái và khiên ở tay phải. Nhấn **F5** rồi để nhân vật đứng tại chỗ để xem chu kỳ.
+[Atlas idle](../assets/sprites/player/dam-san-idle-v04.png) có bốn ô **64 × 80 px** mỗi hướng. V03 nâng sáng dải màu da. Chu kỳ thở nhẹ lặp sau **1,2 giây**. Hai hướng dùng hai hàng riêng để dao luôn ở tay trái và khiên ở tay phải. Nhấn **F5**, vào tutorial rồi để nhân vật đứng tại chỗ để xem chu kỳ.
 
 ImageGen tích hợp dùng atlas đi làm mẫu trang bị và idle v01 làm mẫu tư thế. Prompt yêu cầu hai hướng riêng, dao thấp ở tay trái, khiên gỗ ở tay phải, hai chân đặt trên cùng đường chuẩn và bốn nhịp thở nhẹ.
 
@@ -84,3 +84,13 @@ ImageGen tích hợp dùng atlas đi v01 làm mẫu. Prompt yêu cầu giữ ngu
 1. Xem cả hai hướng trên nền sáng và tối, ở cỡ camera gameplay. Kiểm tra chi tiết bất đối xứng trên trang phục và trang bị khi lật sprite.
 2. Xem từng khung và tốc độ thật. Kiểm tra chân trụ, tay bám mép, khung đầu/cuối của chu kỳ, độ nét khi camera cuộn và đồng bộ dáng ra đòn với cửa sổ sát thương.
 3. Chạy tutorial và phòng thử để kiểm tra chuyển clip khi đổi hướng, tiếp đất, bám/leo, giao chiến và hồi sinh trước khi thay hình prototype.
+## Giao diện trong Godot
+
+- **Sảnh** mở khi nhấn F5. Bên trái là tên game và các nút điều hướng. Khi có lượt chơi đã lưu, sảnh hiện điểm tiếp tục và số bài đã hoàn thành.
+- Nền sảnh nhìn từ trong nhà dài qua ô cửa gỗ ra núi và mặt trời. Tấm khiên và dao của Đăm Săn treo cạnh cửa. Thấp hơn là ghế gỗ dài, ché, gùi và tấm vải. Góc tối bên trái dành cho menu. [Ảnh nền sảnh](../assets/ui/dam-san-longhouse-interior.png) · [Tư liệu ghế gỗ Ê Đê](https://daklakmuseum.vn/tin-tuc-su-kien/bai-viet/suu-tap-ghe-cua-nguoi-ede)
+- **HUD** đặt sinh lực và hồi chiêu ở góc trên trái, mục tiêu đang làm và phím gợi ý ở góc trên phải. Nút **Chi tiết** mở hướng dẫn đầy đủ, điểm lưu và các bước khác. Phản hồi đòn đánh xuất hiện gần giữa màn hình.
+- Thanh sinh lực đỏ hiển thị lượng máu thật ngay khi trúng đòn, kèm vệt đồng chỉ phần máu vừa mất. Hai thanh Lướt và Gạt nạp theo hồi chiêu thực, với dấu hình thoi khi sẵn sàng.
+- Chế độ **HUD gọn** mặc định ẩn hàng Lướt và Gạt khi cả hai kỹ năng sẵn sàng. Tắt chế độ trong Cài đặt nếu muốn luôn thấy hai thanh hồi chiêu.
+- **Cài đặt** có bốn tab gồm Âm thanh, Cài đặt phím, Trợ năng và Hình ảnh. Âm thanh có ba mức riêng cho tổng, nhạc nền và hiệu ứng. Trợ năng có cỡ chữ 100%, 125% và 150%. Hình ảnh có chọn chế độ cửa sổ hay toàn màn hình và độ phân giải 16:9 cho chế độ cửa sổ. Phím Tab đổi tiêu điểm, Esc quay lại và P mở cài đặt.
+- Bảng màu dùng chàm đen `#161923`, nền bảng `#24222E`, ngà `#F0E3C9`, đỏ đất `#A94E43` và xanh ngọc `#8BC2AC`. Dải hình thoi do dự án vẽ dựa trên cách bố trí dải màu của thổ cẩm Ê Đê. [Bảo tàng Đắk Lắk](https://daklakmuseum.vn/giao-duc/bai-viet/det-tho-cam--nghe-thu-cong-truyen-thong-cua-nguoi-ede?lng=vi)
+- Mô tả tạo ảnh gồm gian trong nhà dài, khung cửa ấm màu bình minh, nhiều lớp núi Tây Nguyên, vách tre đan và hai món vũ khí gợi từ sprite Đăm Săn. Ảnh ngang 16:9 theo phong cách Pixel-art HD. [Tư liệu nhà dài Ê Đê](https://cdt.gov.vn/data/nha-dai-e-de)

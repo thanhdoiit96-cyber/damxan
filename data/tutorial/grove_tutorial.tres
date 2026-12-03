@@ -10,4 +10,4 @@
 [resource]
 script = ExtResource("1")
 lessons = Array[Resource]([ExtResource("l0"), ExtResource("l1"), ExtResource("l2"), ExtResource("l3"), ExtResource("l4"), ExtResource("l5"), ExtResource("l6")])
-extra_checkpoint_titles = {&"grove_rest": "Grove rest", &"canopy_rest": "Canopy rest"}
+extra_checkpoint_titles = {&"grove_rest": "Điểm nghỉ trong rừng", &"canopy_rest": "Điểm nghỉ trên tán cây"}

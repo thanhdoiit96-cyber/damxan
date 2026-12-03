@@ -1,6 +1,13 @@
 extends "res://scripts/levels/movement_sandbox.gd"
 
+const UI := preload("res://scripts/ui/dam_san_theme.gd")
+const MENU_CORNERS := preload("res://scripts/ui/menu_corners.gd")
+const WOVEN_RULE := preload("res://scripts/ui/woven_rule.gd")
+
 @export var tutorial_flow: TutorialFlow
+@export var trail_platforms: Array[Rect2] = []
+@export var course_boss_config: BossConfig
+@export var course_second_enemy_config: EnemyConfig
 var section_saves: Dictionary = {}
 var boss_fight_started: bool = false
 var progress: TutorialProgress
@@ -19,7 +26,7 @@ var lesson_hint: Label
 func _ready() -> void:
 	super._ready()
 	$HUD/Instructions.text = "GUIDED TUTORIAL | NON-CANON PROTOTYPE"
-	$HUD/Controls.text = "A/D: move | Space: jump | C: swing grip | J: combo | K: parry/guard | P: settings | R: checkpoint | L: lab | N: restart"
+	$HUD/Controls.text = "A/D: move | Space: jump | C: swing grip | J: combo | K: parry/guard | P: settings | R: checkpoint | N: restart"
 	$HUD/CombatCue.add_theme_font_size_override("font_size", 23)
 	$HUD/CombatCue.offset_right = 1880
 	$HUD/CombatCue.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -29,6 +36,8 @@ func _ready() -> void:
 	coordinator.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(coordinator)
 	brute = preload("res://scenes/enemies/sandbox_brute.tscn").instantiate()
+	if course_second_enemy_config != null:
+		brute.config = course_second_enemy_config
 	brute.name = "SandboxBrute"
 	brute.position = Vector2(3090, 900)
 	brute.target = player
@@ -39,7 +48,7 @@ func _ready() -> void:
 	tutorial_boss.name = "TutorialBoss"
 	tutorial_boss.position = Vector2(6550, 860)
 	tutorial_boss.target = player
-	tutorial_boss.config = tutorial_boss.config.duplicate()
+	tutorial_boss.config = (course_boss_config if course_boss_config != null else tutorial_boss.config).duplicate()
 	tutorial_boss.config.arena_left = 5920
 	tutorial_boss.config.arena_right = 6740
 	add_child(tutorial_boss)
@@ -99,6 +108,32 @@ func _ready() -> void:
 	for item in [$HUD/Instructions, $HUD/Controls, $HUD/Status, $HUD/CombatCue, lesson_hint]:
 		item.hide()
 
+func _build_training_terrain() -> void:
+	# Keep the lesson entrances and checkpoint elevations stable for saved runs.
+	for platform in trail_platforms:
+		_add_platform(platform, false)
+	var scenery := preload("res://scripts/levels/tutorial_scenery.gd").new()
+	scenery.rings = traversal_layout.swing_points
+	_terrain_parent().add_child(scenery)
+
+func _build_backdrop() -> void:
+	# The three decorative layers are authored in GuidedTutorial.
+	pass
+
+func _terrain_parent() -> Node2D:
+	return $GameplayTerrain
+
+func _terrain_visual(rect: Rect2, _climbable: bool) -> Node2D:
+	var visual := preload("res://scripts/levels/tutorial_terrain.gd").new()
+	visual.course_rect = rect
+	visual.z_index = -2
+	return visual
+
+func _configure_route_props(route_props: Node2D) -> void:
+	route_props.signs = [Vector2(533, 900), Vector2(2370, 900), Vector2(3440, 900), Vector2(5140, 860), Vector2(6070, 860)] as Array[Vector2]
+	route_props.sign_titles = ["BỆ NHẢY", "SÂN TẬP", "LỐI VÀO RỪNG", "VÁCH ĐÁ", "SÂN TRÙM"] as Array[String]
+	route_props.arena_posts.clear()
+
 func _label(_at: Vector2, _text: String) -> void:
 	# Debug station labels belong to the laboratory. Course instructions use the HUD.
 	pass
@@ -143,19 +178,13 @@ func _build_course_hud() -> void:
 	boss_bar.size = Vector2(1450, 22)
 	boss_bar.show_percentage = false
 	boss_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var boss_background := StyleBoxFlat.new()
-	boss_background.bg_color = Color("142a35")
-	var boss_fill := StyleBoxFlat.new()
-	boss_fill.bg_color = Color("b54379")
-	boss_bar.add_theme_stylebox_override("background", boss_background)
-	boss_bar.add_theme_stylebox_override("fill", boss_fill)
+	UI.meter(boss_bar, UI.TERRACOTTA)
 	$HUD.add_child(boss_bar)
 	completion_panel = PanelContainer.new()
-	completion_panel.position = Vector2(510, 365)
-	completion_panel.size = Vector2(900, 320)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("102731")
-	completion_panel.add_theme_stylebox_override("panel", style)
+	$HUD.add_child(completion_panel)
+	completion_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	completion_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	completion_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 32)
@@ -164,23 +193,35 @@ func _build_course_hud() -> void:
 	column.add_theme_constant_override("separation", 22)
 	margin.add_child(column)
 	var heading := Label.new()
-	heading.text = "TUTORIAL COMPLETE"
-	heading.add_theme_font_size_override("font_size", 32)
+	heading.text = "Đã hoàn thành màn hướng dẫn"
+	UI.display_title(heading)
+	heading.add_theme_font_size_override("font_size", 44)
 	column.add_child(heading)
+	column.add_child(WOVEN_RULE.new())
 	var description := Label.new()
-	description.text = "Movement, traversal, combat and tutorial boss completed."
-	description.add_theme_font_size_override("font_size", 22)
+	description.text = "Bạn đã vượt qua các bài di chuyển, thử thách chiến đấu và trận đấu trùm."
+	description.custom_minimum_size.x = 660
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(description)
 	replay_button = Button.new()
-	replay_button.text = "Replay tutorial (N)"
+	replay_button.text = "Chơi lại tutorial (N)"
 	replay_button.pressed.connect(_restart_course)
 	column.add_child(replay_button)
-	var lab_button := Button.new()
-	lab_button.text = "Open laboratory (L)"
-	lab_button.pressed.connect(_open_lab)
-	column.add_child(lab_button)
-	$HUD.add_child(completion_panel)
+	UI.hover_feedback(replay_button)
+	UI.primary(replay_button)
+	completion_panel.add_theme_stylebox_override("panel", UI.menu_panel())
+	var hub_button := Button.new()
+	hub_button.text = "Về sảnh"
+	hub_button.pressed.connect(pause_menu.return_to_hub)
+	column.add_child(hub_button)
+	UI.hover_feedback(hub_button)
+	completion_panel.add_child(MENU_CORNERS.new())
+	get_node("/root/GameSettings").changed.connect(_style_completion)
+	_style_completion()
 	completion_panel.hide()
+
+func _style_completion() -> void:
+	completion_panel.theme = UI.build(get_node("/root/GameSettings").values.text_scale)
 
 func _movement_proof(kind: StringName) -> void:
 	if player.health.current_health > 0:
@@ -195,6 +236,8 @@ func _parry_proof(event: DamageEvent) -> void:
 		progress.record_event(&"partner_parry")
 
 func _set_actor_active(actor: Node2D, active: bool) -> void:
+	if not active and actor is SandboxGuard:
+		actor.clear_projectile()
 	actor.process_mode = Node.PROCESS_MODE_PAUSABLE if active else Node.PROCESS_MODE_DISABLED
 	actor.visible = active
 	actor.get_node("Hurtbox").set_deferred("collision_layer", 64 if active else 0)
@@ -256,7 +299,7 @@ func _completed() -> void:
 	player.process_mode = Node.PROCESS_MODE_DISABLED
 	boss_cue.stop()
 	completion_panel.show()
-	$HUD/Controls.text = "N: replay course | L: laboratory | P: settings"
+	$HUD/Controls.text = "N: chơi lại | P: cài đặt"
 	replay_button.grab_focus()
 
 func _activate_checkpoint(id: StringName, at: Vector2) -> void:
@@ -311,7 +354,7 @@ func _process(delta: float) -> void:
 	if lesson.id == &"parry":
 		partner.get_node("Label").text = "PARRY PARTNER\nSHIELDED\n" + ("WIND-UP" if partner.state == SandboxGuard.State.TELEGRAPH else "WATCH THE STRIKE")
 	$HUD/Status.text = "%s %d / %d | %s" % ["REPLAY" if progress.completed_ids.has(lesson.id) else "LESSON", progress.lesson_index + 1, tutorial_flow.lessons.size(), lesson.title]
-	$HUD/CombatCue.text = "ALL LESSONS COMPLETE | N: replay | L: laboratory" if progress.completed else lesson.hint
+	$HUD/CombatCue.text = "ALL LESSONS COMPLETE | N: replayoratory" if progress.completed else lesson.hint
 	lesson_hint.text = "Checkpoint: %s | Unlocked: %d / %d | Completed once: %d" % [checkpoint_title(), progress.furthest_lesson_index + 1, tutorial_flow.lessons.size(), progress.completed_ids.size()]
 	boss_bar.visible = lesson.id == &"boss" and not progress.completed
 	if boss_bar.visible:
@@ -322,11 +365,11 @@ func _process(delta: float) -> void:
 		$HUD/CombatCue.text = "REST CHECKPOINT | E: begin tutorial boss when ready | R: return to entry"
 	if progress.completed:
 		$HUD/Status.text = "COURSE COMPLETE | %d / %d lessons" % [progress.completed_ids.size(), tutorial_flow.lessons.size()]
-		lesson_hint.text = "All objectives complete. Replay the course or return to the laboratory."
+		lesson_hint.text = "All objectives complete. Replay the course or return to the hub."
 	if player.health.current_health <= 0:
 		$HUD/CombatCue.text = "DEFEATED | R: retry checkpoint; completed lessons are kept"
 	$HUD/CombatCue.text = get_node("/root/InputBindings").hint($HUD/CombatCue.text)
-	$HUD/Controls.text = get_node("/root/InputBindings").hint("A/D: move | Space: jump | C: swing grip | J: combo | K: parry/guard | P: settings | R: checkpoint | L: lab | N: restart")
+	$HUD/Controls.text = get_node("/root/InputBindings").hint("A/D: move | Space: jump | C: swing grip | J: combo | K: parry/guard | P: settings | R: checkpoint | N: restart")
 
 func set_paused(value: bool) -> void:
 	super.set_paused(value)
@@ -339,20 +382,13 @@ func _restart_course() -> void:
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 
-func _open_lab() -> void:
-	store_recovery_state()
-	get_tree().paused = false
-	get_tree().change_scene_to_file("res://scenes/levels/sandbox/movement_sandbox.tscn")
-
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.echo:
 		return
 	if event.is_action_pressed("pause") and not progress.completed:
-		set_paused(not get_tree().paused)
+		pause_menu.open_menu()
 	elif not get_tree().paused:
-		if event.is_action_pressed("laboratory"):
-			_open_lab()
-		elif event.is_action_pressed("tutorial"):
+		if event.is_action_pressed("tutorial"):
 			_restart_course()
 		elif event.is_action_pressed("interact"):
 			start_boss()
@@ -423,7 +459,7 @@ func visit_unlocked_section(destination: StringName, remember: bool = true) -> b
 	player.spawn_position = positions[checkpoint]
 	player.process_mode = Node.PROCESS_MODE_PAUSABLE
 	completion_panel.hide()
-	$HUD/Controls.text = "A/D: move | Space: jump | C: swing grip | J: combo | K: parry/guard | P: settings | R: checkpoint | L: lab | N: restart"
+	$HUD/Controls.text = "A/D: move | Space: jump | C: swing grip | J: combo | K: parry/guard | P: settings | R: checkpoint | N: restart"
 	traversal_completed = false
 	progress.visit(index)
 	progress.proofs.clear()
@@ -442,10 +478,9 @@ func retry_from_failure() -> void:
 
 func recovery_options() -> Array[Dictionary]:
 	store_recovery_state()
-	return get_node("/root/RunSession").options()
+	var choices: Array[Dictionary] = get_node("/root/RunSession").options()
+	return choices.filter(func(entry: Dictionary) -> bool: return str(entry.id).begins_with("lesson/"))
 
 func recover_to(destination: StringName) -> bool:
 	store_recovery_state()
-	if str(destination).begins_with("lesson/"):
-		return visit_unlocked_section(destination)
-	return get_node("/root/RunSession").open_destination(destination)
+	return visit_unlocked_section(destination)

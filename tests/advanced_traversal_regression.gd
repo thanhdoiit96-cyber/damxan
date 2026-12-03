@@ -104,7 +104,7 @@ func _run() -> void:
 	await ticks(2)
 	Input.action_press("climb_up")
 	await ticks(4)
-	check(player.traversal.mode == TraversalMotor.Mode.HANG and sandbox.get_node("Presentation").message.text == "NOT ENOUGH ROOM TO CLIMB UP", "blocked headroom rejects mantle and explains why")
+	check(player.traversal.mode == TraversalMotor.Mode.HANG and sandbox.get_node("Presentation").message.text == "Phía trên mép không đủ chỗ trèo", "blocked headroom rejects mantle and explains why")
 	ceiling.queue_free()
 	await ticks(2)
 	await ticks(32)

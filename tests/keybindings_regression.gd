@@ -60,14 +60,17 @@ func run() -> void:
 	check(paused and menu.keys_open, "keyboard settings pause world")
 	menu._capture(&"jump", 0)
 	await key(KEY_J)
-	check(menu.capture_action == &"jump" and menu.key_status.text.contains("already assigned"), "capture explains conflict without changing key")
+	check(menu.capture_action == &"jump" and menu.key_status.text.contains("đã được gán"), "capture explains conflict without changing key")
 	await key(KEY_ESCAPE)
 	check(menu.capture_action == &"" and menu.keys_open and paused, "escape cancels capture without leaving menu")
 	menu._capture(&"jump", 0)
 	await key(KEY_H)
 	check(menu.capture_action == &"" and bindings.label(&"jump") == "H" and paused, "real key input remaps while paused")
+	var entry_lesson: int = level.progress.lesson_index
+	level.progress.lesson_index = 2
 	await ticks()
-	check(level.get_node("HUD/Controls").text.contains("H: double jump"), "tutorial HUD shows remapped jump")
+	check(level.get_node("HUD/Guidance").context.text == "H → thả → H", "compact tutorial hint shows remapped jump")
+	level.progress.lesson_index = entry_lesson
 	root.get_node("GameSettings").set_option("text_scale", 1.5, false)
 	await ticks(3)
 	check(menu.panel.position.x >= 0 and menu.panel.position.y >= 0 and menu.panel.get_end().y <= root.get_visible_rect().size.y, "keyboard panel fits at 150 percent text")

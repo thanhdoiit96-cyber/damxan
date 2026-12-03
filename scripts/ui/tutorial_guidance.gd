@@ -1,8 +1,10 @@
 extends PanelContainer
-## DRAFT presentation only. Simulation owns proofs, gates and checkpoints.
+const UI := preload("res://scripts/ui/dam_san_theme.gd")
 var level: Node
 var heading: Label
-var objectives: Label
+var details: Button
+var checklist: VBoxContainer
+var objective_labels: Array[Label] = []
 var context: Label
 var checkpoint: Label
 var toast: Label
@@ -16,31 +18,39 @@ func _ready() -> void:
 	goal_marker.name = "TrailGoalMarker"
 	level.add_child(goal_marker)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.035, 0.075, 0.11, 0.9)
-	style.border_color = Color("729b94")
-	style.border_width_left = 4
-	style.content_margin_left = 20
-	style.content_margin_right = 20
-	style.content_margin_top = 14
-	style.content_margin_bottom = 14
+	var style := UI.surface(Color("191923b5"), Color("8c6556a8"), 1, 8)
+	style.border_width_right = 2
 	add_theme_stylebox_override("panel", style)
 	var column := VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_theme_constant_override("separation", 8)
+	column.add_theme_constant_override("separation", 3)
 	add_child(column)
-	var draft := Label.new()
-	draft.text = "GUIDED TRAIL / DRAFT - UNAPPROVED"
-	draft.modulate = Color("a2bbb8")
-	column.add_child(draft)
-	heading = _label(column)
-	objectives = _label(column)
+	var header := HBoxContainer.new()
+	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(header)
+	heading = _label(header)
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading.modulate = UI.MUTED
+	details = Button.new()
+	details.toggle_mode = true
+	details.text = "Chi tiết"
+	details.tooltip_text = "Hiện các bước và hướng dẫn thao tác"
+	details.toggled.connect(func(expanded: bool) -> void:
+		details.text = "Thu gọn" if expanded else "Chi tiết"
+		details.release_focus()
+	)
+	header.add_child(details)
+	UI.hover_feedback(details)
+	checklist = VBoxContainer.new()
+	checklist.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	checklist.add_theme_constant_override("separation", 2)
+	column.add_child(checklist)
 	context = _label(column)
-	context.modulate = Color("e6d5a4")
+	context.modulate = UI.COPPER
 	checkpoint = _label(column)
-	checkpoint.modulate = Color("a2bbb8")
+	checkpoint.modulate = UI.MUTED
 	toast = _label(column)
-	toast.modulate = Color("b5ecd7")
+	toast.modulate = UI.JADE
 	get_node("/root/GameSettings").changed.connect(_scale_text)
 	_scale_text()
 
@@ -53,30 +63,52 @@ func _label(parent: Node) -> Label:
 
 func _scale_text() -> void:
 	var factor: float = get_node("/root/GameSettings").values.text_scale
-	var font := Theme.new()
-	font.default_font_size = roundi(19 * factor)
-	theme = font
-	heading.add_theme_font_size_override("font_size", roundi(24 * factor))
+	theme = UI.build(factor)
+	heading.add_theme_font_size_override("font_size", roundi(17 * factor))
+	details.add_theme_font_size_override("font_size", roundi(16 * factor))
+	for state in ["normal", "hover", "pressed"]:
+		details.add_theme_stylebox_override(state, UI.surface(Color("312a36"), Color("806057"), 1, 4))
+	context.add_theme_font_size_override("font_size", roundi(17 * factor))
 	checkpoint.add_theme_font_size_override("font_size", roundi(16 * factor))
 
 func objective_rows() -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	var progress: TutorialProgress = level.progress
 	var lesson: TutorialLesson = progress.lesson()
-	var names: Dictionary = {&"combo_finisher": "Land the third combo hit", &"air_jump": "Perform a double jump", &"partner_parry": "Parry the training partner", &"swing_grip": "Catch a swing point", &"swing_mantle_completed": "Pull up from the wall swing", &"boss_started": "Start the boss when ready"}
+	var names: Dictionary = {&"combo_finisher": "Đánh trúng đòn thứ ba trong combo", &"air_jump": "Thực hiện nhảy đôi", &"partner_parry": "Gạt đòn của bạn tập", &"swing_grip": "Bám vào một điểm đu", &"swing_mantle_completed": "Bám mép vách và trèo lên", &"boss_started": "Bắt đầu trận đấu trùm"}
 	for event in lesson.required_events:
 		rows.append({"text": names.get(event, str(event)), "done": progress.proofs.has(event)})
 	if lesson.reach_x >= 0:
-		rows.append({"text": "Reach the trail marker", "done": level.player.position.x >= lesson.reach_x and level.player.is_on_floor()})
+		rows.append({"text": "Đến cột mốc trên đường", "done": level.player.position.x >= lesson.reach_x and level.player.is_on_floor()})
 	match lesson.condition_key:
 		&"enemies_defeated":
-			rows.append({"text": "Defeat Guard", "done": level.partner.health.current_health <= 0})
-			rows.append({"text": "Defeat Brute", "done": level.brute.health.current_health <= 0})
+			rows.append({"text": "Hạ %s" % level.partner.config.display_name, "done": level.partner.health.current_health <= 0})
+			rows.append({"text": "Hạ %s" % level.brute.config.display_name, "done": level.brute.health.current_health <= 0})
 		&"traversal_complete":
-			rows.append({"text": "Reach the Grove exit", "done": level.traversal_completed})
+			rows.append({"text": "Đến lối ra khỏi rừng", "done": level.traversal_completed})
 		&"boss_defeated":
-			rows.append({"text": "Defeat the tutorial boss", "done": level.tutorial_boss.health.current_health <= 0})
+			rows.append({"text": "Hạ %s" % level.tutorial_boss.config.display_name, "done": level.tutorial_boss.health.current_health <= 0})
+	var waiting_for_current := false
+	for row in rows:
+		row.active = not row.done and not waiting_for_current
+		if row.active and lesson.condition_key != &"enemies_defeated":
+			waiting_for_current = true
 	return rows
+
+func _update_checklist() -> void:
+	var rows := objective_rows()
+	while objective_labels.size() < rows.size():
+		objective_labels.append(_label(checklist))
+	for i in objective_labels.size():
+		var label := objective_labels[i]
+		label.visible = i < rows.size() and (details.button_pressed or rows[i].active)
+		if not label.visible:
+			continue
+		var row := rows[i]
+		var symbol := "✓" if row.done else ("◆" if row.active else "□")
+		label.text = "%s  %s" % [symbol, row.text]
+		var color := UI.PARCHMENT if row.active else (Color("91a39a") if row.done else Color("a79ca9"))
+		label.add_theme_color_override("font_color", color)
 
 func contextual_hint() -> String:
 	if level.progress.completed or level.player.health.current_health <= 0:
@@ -84,24 +116,24 @@ func contextual_hint() -> String:
 	var actor: SandboxPlayer = level.player
 	var lesson: TutorialLesson = level.progress.lesson()
 	if lesson.id == &"boss" and not level.boss_fight_started:
-		return "E: begin when ready. R: return to the rest checkpoint."
+		return "E: bắt đầu khi sẵn sàng. R: trở về điểm nghỉ."
 	if actor.traversal.mode == TraversalMotor.Mode.SWING:
 		if actor.traversal.swing_has_exit():
-			return "Hold C and swing toward the green lip with D. Grab is automatic when the lip is in reach."
-		return "Hold C and use A/D to swing. Press Space to leap, or release C to drop."
+			return "Giữ C và dùng D để đu về phía mép xanh. Nhân vật tự bám khi tới tầm."
+		return "Giữ C và dùng A/D để đu. Nhấn Space để bật nhảy, hoặc thả C để rơi."
 	if actor.traversal.mode == TraversalMotor.Mode.HANG:
-		return "Lip caught. Space: pull up. S: drop."
+		return "Đã bám mép. Space: trèo lên. S: thả tay."
 	if actor.combat.queued:
-		return "Next strike queued."
+		return "Đã nhận lệnh ra đòn tiếp theo."
 	if actor.combat.can_queue_combo():
-		return "J: chain the next hit now."
+		return "J: nối đòn tiếp theo."
 	if lesson.id == &"parry" and actor.position.x < 2500:
-		return "Continue right to the training court."
+		return "Đi tiếp về bên phải để đến sân tập."
 	if lesson.id == &"traversal":
 		if actor.position.x >= 5740:
-			return "Follow the path right to the exit. Check any unfinished objective above."
+			return "Theo đường bên phải đến lối ra và kiểm tra các mục tiêu còn lại."
 		if actor.equipment.state == EquipmentTransition.State.STOWING:
-			return "Stowing gear. Jump and hold C to catch the ring."
+			return "Đang cất vũ khí. Nhảy và giữ C để bám vòng."
 		return lesson.hint
 	return lesson.hint
 
@@ -110,29 +142,48 @@ func _process(delta: float) -> void:
 		return
 	var progress: TutorialProgress = level.progress
 	var bindings: Node = get_node("/root/InputBindings")
-	position = Vector2(24, 24)
-	custom_minimum_size.x = minf(860, get_viewport_rect().size.x - 48)
-	size.x = custom_minimum_size.x
-	heading.text = "%d / %d  %s" % [progress.lesson_index + 1, level.tutorial_flow.lessons.size(), progress.lesson().title]
-	var lines: PackedStringArray = []
-	for row in objective_rows():
-		lines.append(("[done] " if row.done else "[ ] ") + row.text)
-	objectives.text = "\n".join(lines)
-	context.text = bindings.hint(contextual_hint())
+	var viewport_width := get_viewport_rect().size.x
+	var expanded := details.button_pressed
+	custom_minimum_size.x = minf(540.0 if expanded else 352.0, viewport_width * 0.40)
+	heading.text = "%d / %d  %s" % [progress.lesson_index + 1, level.tutorial_flow.lessons.size(), progress.lesson().title] if expanded else "Bài %d / %d" % [progress.lesson_index + 1, level.tutorial_flow.lessons.size()]
+	_update_checklist()
+	context.text = bindings.hint(contextual_hint() if expanded else _compact_hint())
 	context.visible = not context.text.is_empty()
-	checkpoint.text = "Checkpoint: %s  |  P: settings / keys" % level.checkpoint_title()
+	checkpoint.text = "Điểm lưu · %s" % level.checkpoint_title()
+	checkpoint.visible = expanded
 	if progress.lesson().id == &"boss" and level.boss_fight_started:
-		checkpoint.text += "\nBoss phase %d | HP %d / %d" % [level.tutorial_boss.phase_number, level.tutorial_boss.health.current_health, level.tutorial_boss.health.max_health]
+		checkpoint.text += "\n%s · Giai đoạn %d · Sinh lực %d / %d" % [level.tutorial_boss.config.display_name, level.tutorial_boss.phase_number, level.tutorial_boss.health.current_health, level.tutorial_boss.health.max_health]
 	if progress.checkpoint_id != checkpoint_seen:
 		if checkpoint_seen != &"":
 			toast_left = 3.0
 		checkpoint_seen = progress.checkpoint_id
 	if not get_tree().paused:
 		toast_left = maxf(0, toast_left - delta)
-	toast.text = "CHECKPOINT REACHED - " + level.checkpoint_title()
+	toast.text = "Đã tới điểm lưu · " + level.checkpoint_title()
 	toast.visible = toast_left > 0 and level.player.health.current_health > 0 and not progress.completed
 	visible = level.player.health.current_health > 0 and not progress.completed
 	goal_marker.visible = visible and progress.lesson().reach_x >= 0
 	goal_marker.position = Vector2(progress.lesson().reach_x, progress.lesson().floor_y)
-	level.boss_bar.position = Vector2(24, position.y + size.y + 12)
+	reset_size()
+	position = Vector2(viewport_width - size.x - 24, 24)
+	level.boss_bar.position = Vector2(position.x, position.y + size.y + 12)
 	level.boss_bar.size.x = size.x
+
+func _compact_hint() -> String:
+	var actor: SandboxPlayer = level.player
+	var lesson_id: StringName = level.progress.lesson().id
+	var mode: TraversalMotor.Mode = actor.traversal.mode
+	if mode == TraversalMotor.Mode.HANG:
+		return "Space: trèo · S: thả"
+	if mode == TraversalMotor.Mode.SWING:
+		return "Giữ C + D: tới mép vách" if actor.traversal.swing_has_exit() else "A/D: đu · Space: bật nhảy"
+	if actor.combat.can_queue_combo() and not actor.combat.queued:
+		return "J: nối đòn"
+	match lesson_id:
+		&"move": return "A/D: di chuyển"
+		&"combo": return "J: đánh"
+		&"double_jump": return "Space → thả → Space"
+		&"parry": return "K: gạt sát nhịp đòn"
+		&"traversal": return "Đi tiếp tới lối ra" if actor.position.x >= 5740 else "Nhảy và giữ C để bám"
+		&"boss": return "E: bắt đầu" if not level.boss_fight_started else ""
+	return ""

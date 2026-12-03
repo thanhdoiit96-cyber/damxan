@@ -1,13 +1,28 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 [ext_resource type="PackedScene" path="res://scenes/levels/sandbox/movement_sandbox.tscn" id="1"]
 [ext_resource type="Script" path="res://scripts/levels/guided_tutorial.gd" id="2"]
 [ext_resource type="Resource" path="res://data/tutorial/grove_tutorial.tres" id="3"]
 [ext_resource type="Script" path="res://scripts/player/equipment_transition.gd" id="equipment"]
 [ext_resource type="Resource" path="res://data/levels/tutorial_swing_grove.tres" id="swing_layout"]
+[ext_resource type="Script" path="res://scripts/levels/tutorial_parallax.gd" id="parallax"]
 [node name="GuidedTutorial" instance=ExtResource("1")]
 script = ExtResource("2")
 tutorial_flow = ExtResource("3")
+trail_platforms = Array[Rect2]([Rect2(0, 900, 574, 270), Rect2(628, 900, 422, 290), Rect2(398, 817, 124, 26), Rect2(654, 755, 140, 30), Rect2(1140, 900, 1080, 320), Rect2(1260, 805, 230, 28), Rect2(1700, 787, 183, 30), Rect2(2300, 900, 900, 300)])
 traversal_layout = ExtResource("swing_layout")
+
+[node name="DistantScenery" type="Node2D" parent="."]
+script = ExtResource("parallax")
+
+[node name="MidgroundScenery" type="Node2D" parent="."]
+script = ExtResource("parallax")
+depth = 1
+
+[node name="GameplayTerrain" type="Node2D" parent="."]
+
+[node name="ForegroundScenery" type="Node2D" parent="."]
+script = ExtResource("parallax")
+depth = 2
 
 [node name="Equipment" type="Node" parent="Player"]
 script = ExtResource("equipment")

@@ -3,12 +3,12 @@
 [resource]
 script = ExtResource("1")
 id = &"parry"
-title = "Parry the training partner once"
-hint = "Face the partner. Tap K just before the strike to parry. Holding K after that window guards and reduces damage. A guard does not complete this lesson."
+title = "Gạt đòn của bạn tập"
+hint = "Quay mặt về bạn tập và nhấn K ngay trước khi đòn tới để gạt. Giữ K để đỡ và giảm sát thương. Bài này yêu cầu gạt đúng nhịp."
 required_events = Array[StringName]([&"partner_parry"])
 reach_x = -1.0
 condition_key = &""
-checkpoint_title = "Training court"
+checkpoint_title = "Sân tập"
 checkpoint_id = &"court_entry"
 checkpoint_position = Vector2(2710, 900)
 gate_x = 3060.0
