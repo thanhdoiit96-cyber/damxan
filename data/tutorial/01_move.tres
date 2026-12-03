@@ -1,15 +1,14 @@
-[gd_resource type="Resource" script_class="TutorialLesson" load_steps=2 format=3]
-[ext_resource type="Script" path="res://scripts/resources/tutorial_lesson.gd" id="1"]
+[gd_resource type="Resource" script_class="TutorialLesson" format=3 uid="uid://b46kc6gor0wfk"]
+
+[ext_resource type="Script" uid="uid://r6spr4mtlfh2" path="res://scripts/resources/tutorial_lesson.gd" id="1"]
+
 [resource]
 script = ExtResource("1")
 id = &"move"
 title = "Đến cột mốc đầu tiên"
 hint = "A/D: di chuyển về phía cột mốc bên phải."
-required_events = Array[StringName]([])
 reach_x = 260.0
-condition_key = &""
 checkpoint_title = "Đầu đường mòn"
 checkpoint_id = &"entry"
 checkpoint_position = Vector2(205, 900)
 gate_x = 300.0
-floor_y = 900.0

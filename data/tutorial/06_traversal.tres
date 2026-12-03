@@ -1,12 +1,13 @@
-[gd_resource type="Resource" script_class="TutorialLesson" load_steps=2 format=3]
-[ext_resource type="Script" path="res://scripts/resources/tutorial_lesson.gd" id="1"]
+[gd_resource type="Resource" script_class="TutorialLesson" format=3 uid="uid://bscym7ajkg7uh"]
+
+[ext_resource type="Script" uid="uid://r6spr4mtlfh2" path="res://scripts/resources/tutorial_lesson.gd" id="1"]
+
 [resource]
 script = ExtResource("1")
 id = &"traversal"
 title = "Đu qua rừng và trèo lên vách"
 hint = "Nhảy và giữ C để bám dây leo. Dùng A/D để đu. Từ dây sát vách, đu về mỏm đá phủ rêu rồi nhấn Space để trèo lên."
 required_events = Array[StringName]([&"swing_grip", &"swing_mantle_completed"])
-reach_x = -1.0
 condition_key = &"traversal_complete"
 checkpoint_title = "Lối vào rừng"
 checkpoint_id = &"grove_entry"

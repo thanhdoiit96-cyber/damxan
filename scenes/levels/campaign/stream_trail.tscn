@@ -1,61 +1,62 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene format=3 uid="uid://djc0tobgsiv1x"]
 
 [ext_resource type="PackedScene" path="res://scenes/levels/sandbox/movement_sandbox.tscn" id="base"]
-[ext_resource type="Script" path="res://scripts/levels/stream_trail.gd" id="flow"]
+[ext_resource type="Texture2D" uid="uid://cgpib2f2nhvik" path="res://assets/levels/tutorial/foreground-ferns.png" id="ferns"]
+[ext_resource type="Texture2D" uid="uid://coudmi6nukn43" path="res://assets/levels/stream_trail/riparian-fig.png" id="fig"]
+[ext_resource type="Script" uid="uid://hd62x0bbuwan" path="res://scripts/levels/stream_trail.gd" id="flow"]
+[ext_resource type="Texture2D" uid="uid://d1qwgwls5ceji" path="res://assets/levels/tutorial/midground-canopy.png" id="forest"]
+[ext_resource type="Texture2D" uid="uid://0qrnebgvfvxn" path="res://assets/levels/tutorial/trail-gate.png" id="gate"]
+[ext_resource type="Script" uid="uid://ck4vakphhsf4a" path="res://scripts/player/equipment_transition.gd" id="gear"]
+[ext_resource type="Texture2D" uid="uid://dfwyme7piu8uu" path="res://assets/levels/tutorial/trail-longhouse.png" id="house"]
 [ext_resource type="Resource" path="res://data/levels/stream_trail.tres" id="layout"]
-[ext_resource type="Script" path="res://scripts/player/equipment_transition.gd" id="gear"]
-[ext_resource type="Script" path="res://scripts/levels/tutorial_parallax.gd" id="parallax"]
-[ext_resource type="Script" path="res://scripts/levels/stream_trail_scenery.gd" id="scenery"]
-[ext_resource type="Texture2D" path="res://assets/levels/tutorial/distant-ridges.png" id="ridge"]
-[ext_resource type="Texture2D" path="res://assets/levels/tutorial/midground-canopy.png" id="forest"]
-[ext_resource type="Texture2D" path="res://assets/levels/tutorial/swing-tree-v2.png" id="tree"]
-[ext_resource type="Texture2D" path="res://assets/levels/tutorial/trail-gate.png" id="gate"]
-[ext_resource type="Texture2D" path="res://assets/levels/tutorial/trail-longhouse.png" id="house"]
-[ext_resource type="Texture2D" path="res://assets/levels/shared/basalt-columns.png" id="rock"]
-[ext_resource type="Texture2D" path="res://assets/levels/tutorial/moss-edge.png" id="moss"]
-[ext_resource type="Texture2D" path="res://assets/levels/tutorial/foreground-ferns.png" id="ferns"]
-[ext_resource type="Texture2D" path="res://assets/levels/stream_trail/riparian-fig.png" id="fig"]
-[ext_resource type="Texture2D" path="res://assets/levels/stream_trail/rapids.png" id="rapids"]
-[ext_resource type="Script" path="res://scripts/levels/landscape_trim.gd" id="trim"]
+[ext_resource type="Texture2D" uid="uid://ch1fw08k607gd" path="res://assets/levels/tutorial/moss-edge.png" id="moss"]
+[ext_resource type="Script" uid="uid://dqf2su1ns52tg" path="res://scripts/levels/tutorial_parallax.gd" id="parallax"]
+[ext_resource type="Texture2D" uid="uid://dtrs1oy24cjvl" path="res://assets/levels/stream_trail/rapids.png" id="rapids"]
+[ext_resource type="Texture2D" uid="uid://xgij550s40ui" path="res://assets/levels/tutorial/distant-ridges.png" id="ridge"]
+[ext_resource type="Texture2D" uid="uid://c5iy2v20rrgw8" path="res://assets/levels/shared/basalt-columns.png" id="rock"]
+[ext_resource type="Script" uid="uid://uhxlppusl2yt" path="res://scripts/levels/stream_trail_scenery.gd" id="scenery"]
+[ext_resource type="Script" uid="uid://bjbbn0clwbypo" path="res://scripts/levels/landscape_trim.gd" id="trim"]
 
-[node name="StreamTrail" instance=ExtResource("base")]
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_5qx6q"]
+load_path = "res://.godot/imported/swing-tree-v2.png-1195827ac46f665bc77f8058b7bd602f.ctex"
+
+[node name="StreamTrail" unique_id=1629512247 instance=ExtResource("base")]
 script = ExtResource("flow")
-traversal_layout = ExtResource("layout")
-show_world_checkpoints = false
-natural_traversal_art = true
 rock_art = ExtResource("rock")
 moss_art = ExtResource("moss")
 fern_art = ExtResource("ferns")
+traversal_layout = ExtResource("layout")
+show_world_checkpoints = false
+natural_traversal_art = true
 
-[node name="DistantScenery" type="Node2D" parent="."]
+[node name="Equipment" type="Node" parent="Player" index="6" unique_id=1636588532]
+script = ExtResource("gear")
+use_gameplay_loadout = true
+
+[node name="DistantScenery" type="Node2D" parent="." index="6" unique_id=2025015723]
 script = ExtResource("parallax")
 distant_ridges = ExtResource("ridge")
 
-[node name="ForestScenery" type="Node2D" parent="."]
+[node name="ForestScenery" type="Node2D" parent="." index="7" unique_id=249412588]
 script = ExtResource("parallax")
 depth = 1
 forest_canopy = ExtResource("forest")
 
-[node name="StreamScenery" type="Node2D" parent="."]
+[node name="StreamScenery" type="Node2D" parent="." index="8" unique_id=1224360679]
 script = ExtResource("scenery")
-tree_art = ExtResource("tree")
+tree_art = SubResource("CompressedTexture2D_5qx6q")
 fig_art = ExtResource("fig")
-rapids_art = ExtResource("rapids")
 gate_art = ExtResource("gate")
 house_art = ExtResource("house")
-rock_material = ExtResource("rock")
+rapids_art = ExtResource("rapids")
 
-[node name="Terrain" type="Node2D" parent="."]
+[node name="Terrain" type="Node2D" parent="." index="9" unique_id=1963982348]
 
-[node name="LandscapeTrim" type="Node2D" parent="."]
+[node name="LandscapeTrim" type="Node2D" parent="." index="10" unique_id=279205234]
 z_index = -2
 script = ExtResource("trim")
 rock = ExtResource("rock")
 hardwood_sites = PackedVector2Array(9, 620, 675, 499, 1240, 255, 1940, 475, 2690, 518, 3550, 422, 4195, 556, 4920, 473, 5520, 415, 6530, 590)
 bamboo_sites = PackedVector2Array(32, 255, 565, 222, 738, 191, 1156, 237, 1580, 142, 2080, 176, 2430, 227, 3180, 181, 3890, 174, 4370, 190, 5280, 207, 5815, 171, 6555, 233)
-
-[node name="Equipment" type="Node" parent="Player"]
-script = ExtResource("gear")
-use_gameplay_loadout = true
 
 [editable path="Player"]
