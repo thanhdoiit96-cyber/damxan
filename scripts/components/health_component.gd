@@ -13,6 +13,7 @@ var shield_guard: bool = false
 @export var invulnerability_s: float = 0.0
 var current_health: float
 var invulnerability_left: float = 0.0
+var minimum_combat_health: float = 0.0
 # High-water mark per source: bounded by source count, no growing attack history.
 var last_attack_by_source: Dictionary = {}
 
@@ -43,15 +44,16 @@ func receive(event: DamageEvent) -> bool:
 		parry_left = 0.0
 		parried.emit(event)
 		return false
+	var damage_floor := clampf(minimum_combat_health, 0.0, current_health)
 	if shield_guard and from_front and (event.tags.has(&"melee") or event.tags.has(&"projectile")):
 		var chip_damage: float = event.damage * GUARD_DAMAGE_MULTIPLIER
-		current_health = maxf(0.0, current_health - chip_damage)
+		current_health = maxf(damage_floor, current_health - chip_damage)
 		invulnerability_left = invulnerability_s
 		blocked.emit(event, chip_damage)
 		if current_health == 0.0:
 			_emit_defeat()
 		return false
-	current_health = maxf(0.0, current_health - event.damage)
+	current_health = maxf(damage_floor, current_health - event.damage)
 	invulnerability_left = invulnerability_s
 	damaged.emit(event)
 	if current_health == 0.0:

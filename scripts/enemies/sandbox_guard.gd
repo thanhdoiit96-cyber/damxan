@@ -43,6 +43,7 @@ func reset() -> void:
 	combat.cancel()
 	state = State.PATROL
 	timer = 0.0
+	$Visuals.reset_ground_effects()
 
 func _release_slot() -> void:
 	if coordinator != null:
@@ -168,7 +169,8 @@ func _physics_process(delta: float) -> void:
 func _fire() -> void:
 	clear_projectile()
 	var projectile := PROJECTILE.new()
-	projectile.position = global_position + Vector2(facing * 20, -38)
+	projectile.position = get_parent().to_local(global_position + Vector2(facing * PROJECTILE.TIP_REACH, PROJECTILE.SHOT_HEIGHT))
+	projectile.launch_backtrack = PROJECTILE.TIP_REACH - 20.0
 	projectile.source_id = get_instance_id()
 	shot_number += 1
 	projectile.sequence = shot_number

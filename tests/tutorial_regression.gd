@@ -84,6 +84,11 @@ func _run() -> void:
 	check(arena.player.spawn_position == Vector2(260, 900), "checkpoint activates after player reaches it")
 	var fake := DamageEvent.new()
 	fake.target_id = arena.get_node("TrainingDummy/Health").get_instance_id()
+	var practice_health: HealthComponent = arena.get_node("TrainingDummy/Health")
+	fake.damage = practice_health.max_health
+	fake.source_id = arena.player.combat.get_instance_id()
+	fake.attack_instance_id = 1
+	check(practice_health.receive(fake) and practice_health.current_health == 1.0, "incomplete combo cannot destroy the tutorial target")
 	fake.tags = [&"melee", &"combo_1"]
 	arena._combat_proof(fake)
 	check(not progress.proofs.has(&"combo_finisher"), "light hit alone does not satisfy combo objective")
@@ -92,7 +97,7 @@ func _run() -> void:
 	check(not progress.proofs.has(&"combo_finisher"), "third strike alone does not satisfy combo objective")
 	arena.player.combat.combo_hit_count = 3
 	arena._combat_proof(fake)
-	await ticks(1)
+	await ticks(32)
 	check(progress.lesson().id == &"double_jump", "three confirmed strikes satisfy combo objective")
 	fixture_lesson(3)
 	await ticks(1)

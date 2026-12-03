@@ -1,6 +1,8 @@
 extends Node2D
 ## Original vector puppet. Reads simulation state; never drives combat or collision.
 const TUTORIAL_FRAMES := preload("res://scripts/enemies/tutorial_pose_frames.gd")
+const ARROW := preload("res://scripts/enemies/enemy_projectile.gd")
+const GROUND_CONTACT := preload("res://scripts/vfx/ground_contact.gd")
 const DEFEAT_HOLD := 0.48
 const PARRY_READ_TIME := 0.30
 @onready var actor: CharacterBody2D = get_parent()
@@ -14,20 +16,34 @@ var pose_time := 0.0
 var parry_recoil := false
 var enraged := false
 var rage_cue_left := 0.0
+var ground_contact: GROUND_CONTACT
+var last_step_frame := -1
+var was_charging := false
 @onready var default_attack_shape: bool = actor.get_node("Combat").show_attack_shape
 
 func use_tutorial_art(subject: int) -> void:
 	tutorial_subject = subject
 	tutorial_clock = 0.0
 	tutorial_walking = false
+	ground_contact.use_animation_steps = subject == 3
+	last_step_frame = -1
+	was_charging = false
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if subject >= 0 else CanvasItem.TEXTURE_FILTER_PARENT_NODE
 	actor.combat.show_attack_shape = default_attack_shape and subject < 0
 	refresh()
 
 func _ready() -> void:
 	role = &"boss" if actor is SandboxBoss else (&"brute" if actor.get_node("Health").max_health > 100 else &"guard")
+	ground_contact = GROUND_CONTACT.new()
+	ground_contact.name = "GroundContact"
+	ground_contact.actor = actor
+	ground_contact.weight = 2.65 if role == &"boss" else (1.40 if role == &"brute" else 0.92)
+	add_child(ground_contact)
 	actor.get_node("Body").hide()
 	refresh()
+
+func reset_ground_effects() -> void:
+	ground_contact.reset_contact()
 
 func _process(delta: float) -> void:
 	clock += delta
@@ -46,6 +62,19 @@ func _process(delta: float) -> void:
 			tutorial_walking = moving
 		tutorial_clock += delta * (1.2 if moving and enraged else 1.0)
 	refresh()
+	if tutorial_subject == 3:
+		_queue_guardian_contact()
+
+func _queue_guardian_contact() -> void:
+	var stepping := tutorial_walking and pose in [&"PATROL", &"CHASE", &"RETURN"]
+	var frame := TUTORIAL_FRAMES.frame_index(3, true, tutorial_clock) if stepping else -1
+	if frame != last_step_frame and frame in [3, 5]:
+		ground_contact.queue_step(actor.facing * (26.0 if frame == 3 else 13.0))
+	last_step_frame = frame
+	var charging: bool = pose == &"ATTACK" and actor.combat.phase == MeleeCombat.Phase.ACTIVE and absf(actor.velocity.x) > 20.0
+	if charging and not was_charging:
+		ground_contact.queue_step(-actor.facing * 24.0, &"ground_push")
+	was_charging = charging
 
 func refresh() -> void:
 	var next_pose := StringName(SandboxBoss.State.keys()[actor.state] if actor is SandboxBoss else SandboxGuard.State.keys()[actor.state])
@@ -128,12 +157,25 @@ func _draw() -> void:
 		tip = hand + Vector2(38, 6)
 	elif pose == &"RECOVER" or pose == &"STAGGER":
 		tip = hand + Vector2(17, 29)
+	var bow_drawn: bool = actor is SandboxGuard and actor.config.role == &"ranged" and pose == &"TELEGRAPH"
+	if bow_drawn:
+		hand = Vector2(23, ARROW.SHOT_HEIGHT)
 	draw_line(chest + Vector2(5, -8), hand, ink, 11)
 	draw_circle(hand, 5, trim)
-	draw_line(hand, tip, trim.darkened(0.3), 5)
+	if not bow_drawn:
+		draw_line(hand, tip, trim.darkened(0.3), 5)
 	if actor is SandboxGuard and actor.config.role == &"ranged":
-		draw_arc(hand, 22, -1.18, 1.18, 14, trim, 4)
-		draw_line(hand + Vector2(8, -20), hand + Vector2(8, 20), Color("e1d5ac"), 1)
+		if bow_drawn:
+			var arc_center := hand - Vector2(20, 0)
+			var nock := Vector2(ARROW.TIP_REACH - ARROW.SHAFT_LENGTH, ARROW.SHOT_HEIGHT)
+			draw_arc(arc_center, 20, -1.18, 1.18, 14, trim, 4)
+			draw_polyline(PackedVector2Array([
+				arc_center + Vector2.from_angle(-1.18) * 20.0, nock, arc_center + Vector2.from_angle(1.18) * 20.0,
+			]), Color("e1d5ac"), 1)
+			_draw_nocked_arrow()
+		else:
+			draw_arc(hand, 22, -1.18, 1.18, 14, trim, 4)
+			draw_line(hand + Vector2(8, -20), hand + Vector2(8, 20), Color("e1d5ac"), 1)
 	elif actor is SandboxGuard and actor.config.role == &"shield":
 		draw_style_box(_plate(armor.darkened(0.32)), Rect2(chest + Vector2(7, -7), Vector2(27, 33)))
 		draw_line(chest + Vector2(20, -3), chest + Vector2(20, 22), trim, 3)
@@ -161,6 +203,8 @@ func _draw_tutorial_actor() -> void:
 	match pose:
 		&"TELEGRAPH":
 			TUTORIAL_FRAMES.draw_attack(self, attack_row, 0, height)
+			if ranged:
+				_draw_nocked_arrow()
 			_draw_attack_warning(height, ranged, sweep)
 			return
 		&"ATTACK":
@@ -219,8 +263,8 @@ func _draw_attack_warning(height: float, ranged: bool, sweep: bool, committed: b
 	var from := Vector2(near_edge, -3)
 	var to := Vector2(far_edge, -3)
 	if ranged:
-		from = Vector2(32, -38)
-		to = Vector2(132, -38)
+		from = Vector2(ARROW.TIP_REACH + 8.0, ARROW.SHOT_HEIGHT)
+		to = Vector2(143, ARROW.SHOT_HEIGHT)
 		warning = Color("f0ddab")
 	draw_dashed_line(from, to, Color(warning, 0.58), 2.0, 9.0)
 	draw_line(from, from.lerp(to, readiness), warning, 3.0)
@@ -234,8 +278,19 @@ func _draw_attack_warning(height: float, ranged: bool, sweep: bool, committed: b
 	if readiness >= 0.78:
 		draw_line(cue + Vector2(0, -4), cue + Vector2(0, 2), Color("fff4d5"), 3.0)
 
+func _draw_nocked_arrow() -> void:
+	ARROW.draw_arrow(self, Vector2(ARROW.TIP_REACH, ARROW.SHOT_HEIGHT), Vector2.RIGHT, ARROW.SHAFT_LENGTH)
+
 func _draw_active_edge(height: float, sweep: bool) -> void:
 	var attack: AttackData = actor.combat.attack
+	if tutorial_subject == 3:
+		if sweep:
+			var t := clampf((actor.combat.elapsed - attack.startup_s) / maxf(attack.active_s, 0.001), 0.0, 1.0)
+			var tusk_path := PackedVector2Array([
+				Vector2(38, -31), Vector2(52, -39), Vector2(59, -51), Vector2(58, -64),
+			])
+			draw_polyline(tusk_path, Color("bca98d", (1.0 - t) * 0.43), 2.0)
+		return
 	var edge := attack.hitbox_offset.x + attack.hitbox_size.x * 0.5
 	var color := Color("f8dfb7aa")
 	if sweep or tutorial_subject == 1:
@@ -248,21 +303,48 @@ func _draw_battle_wear(height: float) -> void:
 	if ratio >= 1.0:
 		return
 	var human: bool = tutorial_subject == 1 or (tutorial_subject < 0 and actor is SandboxGuard and actor.config.role != &"beast")
-	var center := Vector2(-height * 0.12, -height * (0.63 if human else 0.53))
+	var center := Vector2(-height * (0.07 if human else 0.21), -height * (0.66 if human else 0.53))
 	if pose == &"DEAD":
-		center = Vector2(-height * 0.10, -height * 0.16)
+		center = Vector2(-height * 0.11, -height * (0.40 if human else 0.24))
+	elif pose == &"STAGGER" and parry_recoil:
+		center.x -= lerpf(7.0, 0.0, clampf(pose_time / 0.18, 0.0, 1.0))
 	var count := 3 if ratio <= 0.25 else (2 if ratio <= 0.5 else 1)
+	var offsets := [Vector2.ZERO, Vector2(0.16, 0.11), Vector2(-0.11, 0.13)]
+	var directions := [Vector2(0.91, 0.42), Vector2(0.58, 0.81), Vector2(0.80, -0.60)]
 	for i in count:
-		var at := center + Vector2((i % 2) * height * 0.10, i * height * 0.075)
-		var end := at + Vector2(height * 0.07, height * 0.042)
-		draw_line(at + Vector2(0, -1), end + Vector2(0, -1), Color("422a2a"), 3.0)
-		draw_line(at, end, Color("a15649"), 2.0)
-		if ratio <= 0.5:
-			draw_line(end, end + Vector2(-1, height * 0.038), Color("79372e"), 2.0)
+		var at: Vector2 = center + offsets[i] * height
+		var length := height * (0.22 if i == 0 else 0.124)
+		_draw_blood_stain(at, directions[i], length, height, ratio <= 0.5)
 	if rage_cue_left > 0.0 and pose not in [&"TELEGRAPH", &"ATTACK", &"STAGGER"]:
 		for offset in [-6, 6]:
 			var tip := Vector2(offset, -height - 8.0)
 			draw_polyline(PackedVector2Array([tip + Vector2(-4, 4), tip, tip + Vector2(4, 4)]), Color("ef9d67"), 2.0)
+
+func _draw_blood_stain(at: Vector2, axis: Vector2, length: float, height: float, fresh: bool) -> void:
+	var cross := axis.orthogonal()
+	var width := maxf(2.2, height * 0.051)
+	var p1 := at + axis * length * 0.23
+	var p2 := at + axis * length * 0.52
+	var p3 := at + axis * length * 0.78
+	var end := at + axis * length
+	# Broken edges and two translucent layers leave some coat texture visible.
+	draw_colored_polygon(PackedVector2Array([
+		at - axis * 2.0, p1 - cross * width * 0.72, p2 - cross * width * 0.91,
+		p3 - cross * width * 0.41, end, p3 + cross * width * 0.82,
+		p2 + cross * width * 0.61, p1 + cross * width, at + cross * width * 0.25,
+	]), Color("572a29c9"))
+	draw_colored_polygon(PackedVector2Array([
+		at, p1 - cross * width * 0.21, p2 - cross * width * 0.54, p3 - cross * width * 0.18,
+		end, p3 + cross * width * 0.23, p2 + cross * width * 0.32, p1 + cross * width * 0.47,
+	]), Color("792f2ddb"))
+	draw_polyline(PackedVector2Array([p1, p2 + cross * width * 0.12, p3]), Color("3e2526"), 2.0)
+	draw_line(p2 + cross * width * 0.42, p3 + cross * width * 0.38, Color("b06553"), 1.3)
+	if fresh:
+		var seep := p2 + Vector2(-width * 0.18, width * 1.75)
+		draw_colored_polygon(PackedVector2Array([
+			p2, p2 + Vector2(width * 0.72, width * 0.6), seep + Vector2(width * 0.12, 0),
+			seep - Vector2(width * 0.37, 0.8), p2 - Vector2(width * 0.27, 0),
+		]), Color("8f3b33bf"))
 
 func _draw_beast() -> void:
 	var fur := Color("6d493b")

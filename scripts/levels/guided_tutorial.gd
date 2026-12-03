@@ -39,6 +39,7 @@ func _ready() -> void:
 	$HUD/CombatCue.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	$TrainingDummy/Label.position = Vector2(-48, -150)
 	$TrainingDummy.use_tutorial_art()
+	$TrainingDummy.health.minimum_combat_health = 1.0
 	partner = $SandboxGuard
 	partner.get_node("Visuals").use_tutorial_art(1)
 	partner.get_node("Label").hide()
@@ -255,9 +256,10 @@ func _movement_proof(kind: StringName) -> void:
 		progress.record_event(kind)
 
 func _combat_proof(event: DamageEvent) -> void:
-	if event.target_id == $TrainingDummy/Health.get_instance_id() and event.tags.has(&"combo_3") and player.combat.combo_hit_count == 3:
+	if progress.lesson().id == &"combo" and event.target_id == $TrainingDummy/Health.get_instance_id() and event.tags.has(&"combo_3") and player.combat.combo_hit_count == 3:
 		progress.record_event(&"combo_finisher")
-		$TrainingDummy/Health.defeat()
+		if progress.proofs.has(&"combo_finisher"):
+			$TrainingDummy.health.defeat()
 
 func _parry_proof(event: DamageEvent) -> void:
 	if event.source_id == partner.combat.get_instance_id():
@@ -348,8 +350,11 @@ func _physics_process(delta: float) -> void:
 		return
 	super._physics_process(delta)
 	var lesson: TutorialLesson = progress.lesson()
-	if lesson.id == &"combo" and $TrainingDummy.health.current_health <= 0.0 and not $TrainingDummy.defeat_pose_settled():
-		return
+	if lesson.id == &"combo" and $TrainingDummy.health.current_health <= 0.0:
+		if not progress.proofs.has(&"combo_finisher"):
+			$TrainingDummy.reset()
+		elif not $TrainingDummy.defeat_pose_settled():
+			return
 	if lesson.id == &"parry" and partner.get_node("Visuals").showing_parry_recoil():
 		return
 	if player.is_on_floor() and absf(player.position.x - lesson.checkpoint_position.x) < 80 and absf(player.position.y - lesson.checkpoint_position.y) < 4:

@@ -4,6 +4,7 @@ const AIR_ROLL_SECONDS: float = 0.32
 const CLIMB_VISUAL_SCALE: float = 1.18
 const STORED_VISUAL_SCALE: float = 1.08
 const WALL_CONTACT_ATLAS_X: float = 18.5
+const GROUND_CONTACT := preload("res://scripts/vfx/ground_contact.gd")
 # Registration corrections for the drawn poses, in startup/active/recovery order.
 const COMBO_FRAME_SCALE: Array[Vector3] = [
 	Vector3.ONE,
@@ -39,8 +40,22 @@ var parry_pose_left: float = 0.0
 var effects: Array[Node2D] = []
 var player_palette: ShaderMaterial
 var head_adjustment: Vector3 = Vector3.ZERO
+var weapon_swing: Node2D
+var ground_contact: GROUND_CONTACT
 
 func _ready() -> void:
+	weapon_swing = preload("res://scripts/vfx/weapon_swing.gd").new()
+	weapon_swing.name = "WeaponSwing"
+	weapon_swing.z_index = 1
+	weapon_swing.combat = actor.get_node("Combat")
+	weapon_swing.hide()
+	add_child(weapon_swing)
+	ground_contact = GROUND_CONTACT.new()
+	ground_contact.name = "GroundContact"
+	ground_contact.actor = actor
+	ground_contact.use_animation_steps = true
+	add_child(ground_contact)
+	sprite.frame_changed.connect(_on_stride_frame)
 	actor.movement_event.connect(_movement)
 	actor.landed.connect(_landed)
 	actor.respawned.connect(_reset)
@@ -52,12 +67,19 @@ func _ready() -> void:
 		sprite.material = player_palette
 		player_palette.set_shader_parameter("head_adjustment", head_adjustment)
 
+func _on_stride_frame() -> void:
+	var clip := String(sprite.animation)
+	if (clip.begins_with("run_") or clip.begins_with("walk_")) and sprite.frame in [0, 2]:
+		var foot := 19.0 if clip.begins_with("run_") else 15.0
+		ground_contact.queue_step(-foot if clip.ends_with("_left") else foot)
+
 func _refresh_effects() -> void:
 	for effect in effects:
 		if is_instance_valid(effect):
 			effect.reduced = settings.values.reduced_flash
 
 func _reset() -> void:
+	ground_contact.reset_contact()
 	forced_left = 0
 	parry_pose_left = 0.0
 	forced_clip = &""
@@ -74,7 +96,6 @@ func _landed() -> void:
 	var equipment := actor.equipment as EquipmentTransition
 	var landing_stored: bool = equipment != null and equipment.use_gameplay_loadout and equipment.hands_free()
 	forced_left = EquipmentTransition.STORED_LANDING_SECONDS if landing_stored else 0.18
-	_burst(&"land")
 
 func _movement(kind: StringName) -> void:
 	if kind == &"jump" and forced_clip == &"land":
@@ -84,7 +105,8 @@ func _movement(kind: StringName) -> void:
 		forced_left = AIR_ROLL_SECONDS if kind == &"air_jump" else 0.24
 		if kind == &"air_jump":
 			air_jump_facing_left = actor.facing < 0
-	_burst(kind)
+	if kind != &"jump":
+		_burst(kind)
 
 func _burst(kind: StringName) -> void:
 	for index in range(effects.size() - 1, -1, -1):
@@ -198,6 +220,10 @@ func _process(delta: float) -> void:
 		_burst(&"climb" if clip == &"wall_climb" else &"dash")
 		dust_left = 0.16
 	var reduced: bool = settings.values.reduced_flash
+	weapon_swing.visible = clip == &"attack"
+	weapon_swing.reduced = reduced
+	if weapon_swing.visible:
+		weapon_swing.queue_redraw()
 	match clip:
 		&"parry": sprite.modulate = Color(0.88, 0.98, 1.0)
 		&"hurt": sprite.modulate = Color(0.93, 0.85, 0.80) if reduced else Color(1.0, 0.76, 0.73)

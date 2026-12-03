@@ -37,6 +37,7 @@ func reset() -> void:
 	pattern = config.phase_one[0]
 	timer = 0.0
 	state = State.DORMANT
+	$Visuals.reset_ground_effects()
 	_update_presentation()
 
 func start() -> void:

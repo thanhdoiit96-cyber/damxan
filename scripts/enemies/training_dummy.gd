@@ -20,6 +20,7 @@ func use_tutorial_art() -> void:
 
 func _ready() -> void:
 	health.damaged.connect(_on_damaged)
+	health.died.connect(_refresh)
 	_refresh()
 
 func _on_damaged(_event: DamageEvent) -> void:
@@ -70,3 +71,5 @@ func _refresh() -> void:
 	label.text = ("Bù nhìn %d / %d" if tutorial_art else "DUMMY %d / %d") % [health.current_health, health.max_health]
 	if health.current_health <= 0.0:
 		label.text = "Bù nhìn đã đổ" if tutorial_art else label.text + " | DEFEATED - R to reset"
+	elif tutorial_art and health.current_health <= health.minimum_combat_health:
+		label.text = "Nối đủ combo 3 đòn"
