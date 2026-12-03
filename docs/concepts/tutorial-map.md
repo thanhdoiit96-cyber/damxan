@@ -47,3 +47,35 @@ Giá trị đu đang dùng gồm bán kính bắt vòng **126 px** tính từ ta
 - Đường nền, vùng bay và khoảng trống trên mép bám luôn rõ, kể cả khi cả bốn lớp hiển thị. Camera hé đủ bờ nhận mà không làm nhân vật quá nhỏ.
 - Người chơi thử lại được từng bước. Nếu rơi xuống bệ thấp, đường quay lại phải trong tầm nhảy hoặc dẫn về điểm lưu. Bệ thấp không cho bỏ qua thao tác đu hay bám mà bài yêu cầu.
 - Giữ mốc lưu và thứ tự bài hiện tại trong blockout đầu. Nếu cần chuyển mốc khi dựng, kiểm tra tiếp tục từ dữ liệu lưu cũ trước khi chốt map.
+
+## Bản dựng Godot
+
+Scene `GuidedTutorial` có bốn nhóm `DistantScenery`, `MidgroundScenery`, `GameplayTerrain` và `ForegroundScenery`. Camera theo một tuyến xuyên suốt. Dòng suối hiện qua các khe, thác nằm ở trung cảnh và hệ cọc gỗ dẫn đường lặp lại từ đường rẫy tới chân thềm đá. Vật liệu nền ngả dần từ đất đỏ sang đá. Bệ thấp cạnh khe đầu cho phép nhảy ngược về bờ xuất phát. Ba vòng đu, mép bám và các mốc lưu dùng tọa độ đã kiểm chứng.
+
+## Mỹ thuật đoạn khe thác
+
+Nền Pixel-art HD vẽ theo concept, giữ thác lệch khỏi vùng đu và hòa vào lớp núi qua chuyển độ trong suốt ở rìa. Bề mặt bazan và đất đỏ chạy theo tọa độ thế giới để hoa văn nối qua các mảng đất. Một dải rêu bám theo cao độ mép bệ, cây cổ thụ đặt sau vòng đu và dương xỉ ở thấp trong tiền cảnh. [Thư mục mỹ thuật Tutorial](../../assets/levels/tutorial/)
+
+## Bản chỉnh năm lớp
+
+`NearBankScenery` bổ sung bờ gần giữa trung cảnh và địa hình chơi. Nền xa và lớp thác dùng cùng độ hạt và dải màu. Rìa đá có mảng gãy, rêu và rễ bên dưới vùng va chạm. Cây treo vòng có tán và gốc trọn hình. Nhà dài và cổng cuối tuyến dùng chung vật liệu gỗ, mái tranh và dải họa tiết với cờ dệt. Bản đồ chỉ vẽ cờ chỉ đường. Thông tin điểm lưu xem trong mục **Chi tiết**.
+
+[Nhà dài trong Godot](tutorial-v2-home.png) · [Khe thác trong Godot](tutorial-v2-waterfall.png) · [Cổng đích trong Godot](tutorial-v2-gate.png)
+
+Tín hiệu vượt địa hình dùng dây leo có lá và mỏm đá phủ rêu. Ảnh bám và lớp va chạm lấy cùng mốc để tay, mép trèo và sàn tiếp đất khớp nhau. Viền cỏ cao hơn một chút. Rễ cây, chân cột và bậc thang giao với lớp cỏ và có bóng tiếp xúc.
+
+Viễn cảnh vẽ các đường núi độc lập. Trung cảnh dùng các sprite tán rừng và cụm thác riêng, nhỏ hơn kích thước ảnh nguồn, với chân tán tan vào sương. Tiền cảnh bám theo đáy vùng nhìn của camera để chân bụi cỏ vẫn nằm ngoài khung khi camera hạ xuống hố. [Trên bờ](tutorial-depth-bank.png) · [Khi camera hạ xuống hố](tutorial-depth-drop.png)
+
+Các bệ đầu tuyến có dầm và trụ gỗ đặt trên nền bên dưới. Bụi cây nhỏ bám vào khe đá và đá nhô. Núi xa dùng tông lam xám với đường sương nhẹ, rừng trung cảnh giữ sắc xanh và chi tiết tán. Dưới vực là sương nước. Khi Đăm Săn xuống dưới cao độ 1020, camera dừng bám và cỏ tiền cảnh đã mờ hết. Bệ thấp đầu khe nằm phía trên ngưỡng này để người chơi vẫn nhìn rõ đường quay lại.
+
+Dải núi xa nay dùng sprite riêng có sống núi đan nhau và thung lũng phủ sương. Shader đổi sắc vùng lá vàng sang xanh rừng, giữ độ ấm của vỏ cây. Vách bazan có khe dọc, mặt đá chìm và đá nhô lớn hơn về phía dưới. Phần đá nhô nằm dưới vùng mà người chơi dùng để bám hoặc tiếp đất.
+
+Tiền cảnh hiện dùng cỏ, bụi thấp và hoa đặt theo cao độ các bờ thật. Cụm cây không dịch chuyển theo camera khi nhân vật nhảy. Rễ cây phủ lên mặt cỏ và giao xuống mặt đất, có bóng tiếp xúc ngay dưới gốc. Một vài bướm bay gần các cụm hoa. Sương nước vẫn tạo chiều sâu ở đáy vực.
+
+## Núi xa và bộ đạo cụ tre
+
+Núi xa dùng tông xanh rừng sẫm, ngả lam qua lớp sương. Bệ nhảy, cọc ven đường, cọc mục tiêu và dấu chặn bài dùng chung màu tre, đốt tre và dây buộc. Map khác có thể gọi `deck(canvas, size, support_depth)` và `stake(canvas, foot, height, marked, direction)` trong `scripts/levels/bamboo_art.gd` để đổi kích thước và hướng theo địa hình. Scene của map quản lý va chạm và logic nhiệm vụ.
+
+### Nhịp cao độ của đường chơi
+
+Sau bài combo, các bờ đá đầu tuyến cao dần qua hai khe, rồi hạ qua hai bậc về mép suối. Bờ đáp kế tiếp cao hơn mép lấy đà và có một đoạn đệm trước khi xuống sân tập. Hai bờ đáp trong rừng đu dây cao hơn phần đường theo sau, tạo nhịp đáp rồi hạ thấp trước lần lấy đà kế tiếp. Các sân chiến đấu giữ mặt sàn liền để người chơi tập trung vào đòn đánh và phản đòn. Bộ tre dùng tông xanh ô liu sẫm, xen sắc nâu ở các nan và giữ viền sáng hẹp để đọc được mép bệ.

@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1")
-platforms = Array[Rect2]([Rect2(3200, 900, 620, 240), Rect2(4000, 900, 680, 240), Rect2(4880, 860, 650, 400), Rect2(5740, 755, 175, 505), Rect2(5915, 860, 885, 400), Rect2(3808, 968, 86, 54)])
+platforms = Array[Rect2]([Rect2(3200, 900, 620, 240), Rect2(4000, 862, 190, 278), Rect2(4190, 900, 490, 240), Rect2(4880, 820, 165, 440), Rect2(5045, 860, 485, 400), Rect2(5740, 755, 175, 505), Rect2(5915, 860, 885, 400), Rect2(3808, 968, 86, 54)])
 swing_points = PackedVector2Array(3900, 752, 4775, 715, 5663, 675)
-swing_exit_platforms = Dictionary[int, int]({2: 3})
+swing_exit_platforms = Dictionary[int, int]({2: 5})
 checkpoints = {&"grove_rest": Vector2(4320, 900), &"canopy_rest": Vector2(5100, 860)}

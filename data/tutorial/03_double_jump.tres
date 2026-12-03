@@ -12,4 +12,4 @@ checkpoint_title = "Đường qua các bệ"
 checkpoint_id = &"platform_entry"
 checkpoint_position = Vector2(350, 900)
 gate_x = 1020.0
-floor_y = 900.0
+floor_y = 862.0

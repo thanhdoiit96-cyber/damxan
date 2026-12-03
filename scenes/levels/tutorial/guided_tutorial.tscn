@@ -1,28 +1,66 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=19 format=3]
 [ext_resource type="PackedScene" path="res://scenes/levels/sandbox/movement_sandbox.tscn" id="1"]
 [ext_resource type="Script" path="res://scripts/levels/guided_tutorial.gd" id="2"]
 [ext_resource type="Resource" path="res://data/tutorial/grove_tutorial.tres" id="3"]
 [ext_resource type="Script" path="res://scripts/player/equipment_transition.gd" id="equipment"]
 [ext_resource type="Resource" path="res://data/levels/tutorial_swing_grove.tres" id="swing_layout"]
 [ext_resource type="Script" path="res://scripts/levels/tutorial_parallax.gd" id="parallax"]
+[ext_resource type="Script" path="res://scripts/levels/tutorial_flora.gd" id="flora"]
+[ext_resource type="Texture2D" path="res://assets/levels/tutorial/distant-ridges.png" id="ridges"]
+[ext_resource type="Texture2D" path="res://assets/levels/tutorial/basalt-laterite.png" id="rock"]
+[ext_resource type="Texture2D" path="res://assets/levels/tutorial/moss-edge.png" id="moss"]
+[ext_resource type="Texture2D" path="res://assets/levels/tutorial/midground-canopy.png" id="canopy"]
+[ext_resource type="Texture2D" path="res://assets/levels/tutorial/midground-waterfall.png" id="waterfall"]
+[ext_resource type="Texture2D" path="res://assets/levels/tutorial/foreground-ferns.png" id="ferns"]
+[ext_resource type="Texture2D" path="res://assets/levels/tutorial/swing-tree-v2.png" id="tree"]
+[ext_resource type="Texture2D" path="res://assets/levels/tutorial/trail-longhouse.png" id="longhouse"]
+[ext_resource type="Texture2D" path="res://assets/levels/tutorial/trail-gate.png" id="gate"]
+[ext_resource type="Shader" path="res://scripts/levels/tutorial_ravine_mist.gdshader" id="mist"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ravine"]
+shader = ExtResource("mist")
+
 [node name="GuidedTutorial" instance=ExtResource("1")]
 script = ExtResource("2")
 tutorial_flow = ExtResource("3")
-trail_platforms = Array[Rect2]([Rect2(0, 900, 574, 270), Rect2(628, 900, 422, 290), Rect2(398, 817, 124, 26), Rect2(654, 755, 140, 30), Rect2(1140, 900, 1080, 320), Rect2(1260, 805, 230, 28), Rect2(1700, 787, 183, 30), Rect2(2300, 900, 900, 300)])
+trail_platforms = Array[Rect2]([Rect2(0, 900, 574, 270), Rect2(628, 862, 422, 328), Rect2(398, 817, 124, 26), Rect2(654, 755, 140, 30), Rect2(1140, 825, 380, 395), Rect2(1520, 855, 420, 365), Rect2(1940, 900, 280, 320), Rect2(1260, 704, 230, 28), Rect2(1700, 734, 183, 30), Rect2(2300, 848, 200, 352), Rect2(2500, 900, 700, 300)])
 traversal_layout = ExtResource("swing_layout")
+show_world_checkpoints = false
+natural_traversal_art = true
+rock_material = ExtResource("rock")
+moss_edge = ExtResource("moss")
+swing_tree = ExtResource("tree")
+longhouse_art = ExtResource("longhouse")
+destination_gate_art = ExtResource("gate")
+cliff_foliage = ExtResource("ferns")
 
 [node name="DistantScenery" type="Node2D" parent="."]
 script = ExtResource("parallax")
+distant_ridges = ExtResource("ridges")
 
 [node name="MidgroundScenery" type="Node2D" parent="."]
 script = ExtResource("parallax")
 depth = 1
+forest_canopy = ExtResource("canopy")
+waterfall = ExtResource("waterfall")
 
 [node name="GameplayTerrain" type="Node2D" parent="."]
 
-[node name="ForegroundScenery" type="Node2D" parent="."]
+[node name="NearBankScenery" type="Node2D" parent="."]
 script = ExtResource("parallax")
 depth = 2
+
+[node name="RavineMist" type="ColorRect" parent="."]
+z_index = -1
+material = SubResource("ShaderMaterial_ravine")
+offset_top = 1015.0
+offset_right = 6800.0
+offset_bottom = 1495.0
+mouse_filter = 2
+
+[node name="ForegroundScenery" type="Node2D" parent="."]
+script = ExtResource("flora")
+fern = ExtResource("ferns")
 
 [node name="Equipment" type="Node" parent="Player"]
 script = ExtResource("equipment")

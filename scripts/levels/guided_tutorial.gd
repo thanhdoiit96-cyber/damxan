@@ -6,6 +6,12 @@ const WOVEN_RULE := preload("res://scripts/ui/woven_rule.gd")
 
 @export var tutorial_flow: TutorialFlow
 @export var trail_platforms: Array[Rect2] = []
+@export var rock_material: Texture2D
+@export var moss_edge: Texture2D
+@export var swing_tree: Texture2D
+@export var longhouse_art: Texture2D
+@export var destination_gate_art: Texture2D
+@export var cliff_foliage: Texture2D
 @export var course_boss_config: BossConfig
 @export var course_second_enemy_config: EnemyConfig
 var section_saves: Dictionary = {}
@@ -15,7 +21,6 @@ var gates: Array[StaticBody2D] = []
 var partner: SandboxGuard
 var tutorial_boss: SandboxBoss
 var lesson_checkpoints: Dictionary = {}
-var checkpoint_labels: Dictionary = {}
 var boss_cue: AudioStreamPlayer
 var boss_bar: ProgressBar
 var completion_panel: PanelContainer
@@ -24,6 +29,7 @@ var course_background: ColorRect
 var lesson_hint: Label
 
 func _ready() -> void:
+	$CameraRig.fall_stop_y = 1020.0
 	super._ready()
 	$HUD/Instructions.text = "GUIDED TUTORIAL | NON-CANON PROTOTYPE"
 	$HUD/Controls.text = "A/D: move | Space: jump | C: swing grip | J: combo | K: parry/guard | P: settings | R: checkpoint | N: restart"
@@ -86,11 +92,9 @@ func _ready() -> void:
 		gates.append(gate)
 		if lesson.gate_x < 0:
 			gate.set_open(true)
-		_add_lesson_checkpoint(lesson)
 	_build_course_hud()
 	progress.capture_checkpoint(&"entry")
 	lesson_checkpoints[&"entry"] = true
-	checkpoint_labels[&"entry"].text = "CHECKPOINT ACTIVE"
 	player.spawn_position = tutorial_flow.lessons[0].checkpoint_position
 	_apply_lesson()
 	var session: Node = get_node("/root/RunSession")
@@ -114,7 +118,16 @@ func _build_training_terrain() -> void:
 		_add_platform(platform, false)
 	var scenery := preload("res://scripts/levels/tutorial_scenery.gd").new()
 	scenery.rings = traversal_layout.swing_points
+	scenery.banks.assign(trail_platforms + traversal_layout.platforms)
+	scenery.rock_material = rock_material
+	scenery.cliff_foliage = cliff_foliage
+	scenery.swing_tree = swing_tree
+	scenery.longhouse_art = longhouse_art
+	scenery.destination_gate_art = destination_gate_art
 	_terrain_parent().add_child(scenery)
+	$ForegroundScenery.banks.assign(scenery.banks)
+	$ForegroundScenery.tree_feet = scenery.tree_footprints()
+	$ForegroundScenery.queue_redraw()
 
 func _build_backdrop() -> void:
 	# The three decorative layers are authored in GuidedTutorial.
@@ -126,41 +139,43 @@ func _terrain_parent() -> Node2D:
 func _terrain_visual(rect: Rect2, _climbable: bool) -> Node2D:
 	var visual := preload("res://scripts/levels/tutorial_terrain.gd").new()
 	visual.course_rect = rect
+	visual.rock_material = rock_material
+	visual.moss_edge = moss_edge
+	visual.cliff_foliage = cliff_foliage
+	if rect.size.y <= 32.0:
+		visual.support_depth = _deck_support_depth(rect)
+	visual.left_exposed = _exposed_side(rect, true)
+	visual.right_exposed = _exposed_side(rect, false)
+	for index in traversal_layout.swing_exit_platforms.values():
+		if traversal_layout.platforms[index] == rect:
+			visual.mantle_edge = true
 	visual.z_index = -2
 	return visual
 
+func _deck_support_depth(deck: Rect2) -> float:
+	var foot := INF
+	for bank in trail_platforms:
+		if bank.size.y >= 70.0 and bank.position.x <= deck.position.x and bank.end.x >= deck.end.x and bank.position.y > deck.position.y:
+			foot = minf(foot, bank.position.y - deck.position.y)
+	return foot if is_finite(foot) else 0.0
+
+func _exposed_side(rect: Rect2, is_left: bool) -> bool:
+	for neighbor in trail_platforms + traversal_layout.platforms:
+		var joint := is_equal_approx(neighbor.end.x, rect.position.x) if is_left else is_equal_approx(neighbor.position.x, rect.end.x)
+		if joint and absf(neighbor.position.y - rect.position.y) < 12.0:
+			return false
+	return true
+
 func _configure_route_props(route_props: Node2D) -> void:
-	route_props.signs = [Vector2(533, 900), Vector2(2370, 900), Vector2(3440, 900), Vector2(5140, 860), Vector2(6070, 860)] as Array[Vector2]
+	route_props.bamboo_wayfinding = true
+	route_props.show_rest_markers = false
+	route_props.signs = [Vector2(533, 900), Vector2(2370, 848), Vector2(3440, 900), Vector2(5140, 860), Vector2(6070, 860)] as Array[Vector2]
 	route_props.sign_titles = ["BỆ NHẢY", "SÂN TẬP", "LỐI VÀO RỪNG", "VÁCH ĐÁ", "SÂN TRÙM"] as Array[String]
 	route_props.arena_posts.clear()
 
 func _label(_at: Vector2, _text: String) -> void:
 	# Debug station labels belong to the laboratory. Course instructions use the HUD.
 	pass
-
-func _add_lesson_checkpoint(lesson: TutorialLesson) -> void:
-	for existing in checkpoint_labels.values():
-		if existing.get_parent().position == lesson.checkpoint_position:
-			checkpoint_labels[lesson.checkpoint_id] = existing
-			return
-	var marker := Node2D.new()
-	marker.position = lesson.checkpoint_position
-	var pole := Line2D.new()
-	pole.points = PackedVector2Array([Vector2.ZERO, Vector2(0, -64)])
-	pole.default_color = Color("b9d9b2")
-	pole.width = 3
-	marker.add_child(pole)
-	var flag := Polygon2D.new()
-	flag.polygon = PackedVector2Array([Vector2(0, -64), Vector2(28, -54), Vector2(0, -44)])
-	flag.color = Color("79aa9a")
-	marker.add_child(flag)
-	var label := Label.new()
-	label.position = Vector2(-64, -98)
-	label.add_theme_font_size_override("font_size", 16)
-	label.text = "CHECKPOINT"
-	marker.add_child(label)
-	add_child(marker)
-	checkpoint_labels[lesson.checkpoint_id] = label
 
 func _build_course_hud() -> void:
 	course_background = ColorRect.new()
@@ -311,8 +326,6 @@ func _activate_checkpoint(id: StringName, at: Vector2) -> void:
 	if not lesson_checkpoints.has(id):
 		lesson_checkpoints[id] = true
 		player.health.reset()
-	if checkpoint_labels.has(id):
-		checkpoint_labels[id].text = "CHECKPOINT ACTIVE"
 
 func _physics_process(delta: float) -> void:
 	if progress == null or get_tree().paused or progress.completed or player.health.current_health <= 0:
@@ -346,11 +359,6 @@ func _process(delta: float) -> void:
 		return
 	course_background.size.x = get_viewport().get_visible_rect().size.x
 	var lesson: TutorialLesson = progress.lesson()
-	for marker_label in checkpoint_labels.values():
-		marker_label.get_parent().visible = false
-	checkpoint_labels[lesson.checkpoint_id].get_parent().visible = true
-	if lesson.id == &"traversal" and player.position.x > 5700:
-		checkpoint_labels[&"boss_rest"].get_parent().visible = true
 	if lesson.id == &"parry":
 		partner.get_node("Label").text = "PARRY PARTNER\nSHIELDED\n" + ("WIND-UP" if partner.state == SandboxGuard.State.TELEGRAPH else "WATCH THE STRIKE")
 	$HUD/Status.text = "%s %d / %d | %s" % ["REPLAY" if progress.completed_ids.has(lesson.id) else "LESSON", progress.lesson_index + 1, tutorial_flow.lessons.size(), lesson.title]

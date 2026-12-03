@@ -38,7 +38,11 @@ func run() -> void:
 	level.player.traversal.cancel(false)
 	level._activate_checkpoint(&"grove_rest", level.traversal_layout.checkpoints[&"grove_rest"])
 	await ticks()
-	check(card.toast.visible and card.toast.text.contains("Điểm nghỉ trong rừng"), "checkpoint change shows arrival notice")
+	check(not card.toast.visible and card.toast_left > 0, "compact HUD keeps a checkpoint update unobtrusive")
+	card.details.button_pressed = true
+	await ticks()
+	check(card.toast.visible and card.toast.text.contains("Điểm nghỉ trong rừng"), "expanded HUD shows checkpoint arrival")
+	card.details.button_pressed = false
 	var timer_before: float = card.toast_left
 	level.set_paused(true)
 	await ticks(10)

@@ -9,6 +9,8 @@ var checkpoint_markers: Dictionary = {}
 var swing_tether: Line2D
 var pause_menu: CanvasLayer
 @export var traversal_layout: TraversalLayout
+@export var show_world_checkpoints := true
+@export var natural_traversal_art := false
 var encounter_active: bool = false
 var encounter_cleared: bool = false
 var start_position: Vector2
@@ -132,19 +134,20 @@ func _add_traversal_grove() -> void:
 		if point != null:
 			body.add_to_group("climbable")
 			player.traversal.swing_exits[point] = body
-			var lip := Line2D.new()
-			lip.points = PackedVector2Array([Vector2(0, 12), Vector2.ZERO, Vector2(34, 0)])
-			lip.width = 4.0
-			lip.default_color = SWING_EXIT_COLOR
-			body.add_child(lip)
+			if not natural_traversal_art:
+				var lip := Line2D.new()
+				lip.points = PackedVector2Array([Vector2(0, 12), Vector2.ZERO, Vector2(34, 0)])
+				lip.width = 4.0
+				lip.default_color = SWING_EXIT_COLOR
+				body.add_child(lip)
 	_label(Vector2(3320, 650), "TRAVERSAL GROVE | T: entry checkpoint")
 	if swing_course:
 		player.traversal.swing_points = traversal_layout.swing_points
 		swing_tether = Line2D.new()
-		swing_tether.width = 3
-		swing_tether.default_color = Color("b79b6d")
+		swing_tether.width = 5 if natural_traversal_art else 3
+		swing_tether.default_color = Color("736644") if natural_traversal_art else Color("b79b6d")
 		add_child(swing_tether)
-		for index in traversal_layout.swing_points.size():
+		for index in range(0 if natural_traversal_art else traversal_layout.swing_points.size()):
 			var ring := Line2D.new()
 			ring.position = traversal_layout.swing_points[index]
 			ring.points = PackedVector2Array([Vector2(-12, -8), Vector2(0, -14), Vector2(12, -8), Vector2(12, 4), Vector2(0, 12), Vector2(-12, 4), Vector2(-12, -8)])
@@ -160,6 +163,8 @@ func _add_traversal_grove() -> void:
 		_label(Vector2(4690, 120), "LEDGE: hold C, then W / SPACE to mantle")
 		_label(Vector2(5960, 580), "CANOPY EXIT | upper route + lower recovery path")
 	for id in traversal_layout.checkpoints:
+		if not show_world_checkpoints:
+			break
 		var marker := Node2D.new()
 		marker.position = traversal_layout.checkpoints[id]
 		var pole := Line2D.new()
@@ -202,7 +207,8 @@ func _physics_process(_delta: float) -> void:
 		if absf(player.position.x - at.x) < 120 and absf(player.position.y - at.y) < 4:
 			traversal_checkpoint = id
 			player.spawn_position = at
-			checkpoint_markers[id].modulate = Color(1.3, 1.2, 0.7)
+			if checkpoint_markers.has(id):
+				checkpoint_markers[id].modulate = Color(1.3, 1.2, 0.7)
 	if traversal_layout.finish_region.has_point(player.position):
 		traversal_completed = true
 

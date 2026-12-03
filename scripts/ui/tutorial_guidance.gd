@@ -119,7 +119,7 @@ func contextual_hint() -> String:
 		return "E: bắt đầu khi sẵn sàng. R: trở về điểm nghỉ."
 	if actor.traversal.mode == TraversalMotor.Mode.SWING:
 		if actor.traversal.swing_has_exit():
-			return "Giữ C và dùng D để đu về phía mép xanh. Nhân vật tự bám khi tới tầm."
+			return "Giữ C và dùng D để đu về mỏm đá phủ rêu. Nhân vật tự bám khi tới tầm."
 		return "Giữ C và dùng A/D để đu. Nhấn Space để bật nhảy, hoặc thả C để rơi."
 	if actor.traversal.mode == TraversalMotor.Mode.HANG:
 		return "Đã bám mép. Space: trèo lên. S: thả tay."
@@ -133,7 +133,7 @@ func contextual_hint() -> String:
 		if actor.position.x >= 5740:
 			return "Theo đường bên phải đến lối ra và kiểm tra các mục tiêu còn lại."
 		if actor.equipment.state == EquipmentTransition.State.STOWING:
-			return "Đang cất vũ khí. Nhảy và giữ C để bám vòng."
+			return "Đang cất vũ khí. Nhảy và giữ C để bám dây leo."
 		return lesson.hint
 	return lesson.hint
 
@@ -160,7 +160,7 @@ func _process(delta: float) -> void:
 	if not get_tree().paused:
 		toast_left = maxf(0, toast_left - delta)
 	toast.text = "Đã tới điểm lưu · " + level.checkpoint_title()
-	toast.visible = toast_left > 0 and level.player.health.current_health > 0 and not progress.completed
+	toast.visible = expanded and toast_left > 0 and level.player.health.current_health > 0 and not progress.completed
 	visible = level.player.health.current_health > 0 and not progress.completed
 	goal_marker.visible = visible and progress.lesson().reach_x >= 0
 	goal_marker.position = Vector2(progress.lesson().reach_x, progress.lesson().floor_y)
@@ -184,6 +184,6 @@ func _compact_hint() -> String:
 		&"combo": return "J: đánh"
 		&"double_jump": return "Space → thả → Space"
 		&"parry": return "K: gạt sát nhịp đòn"
-		&"traversal": return "Đi tiếp tới lối ra" if actor.position.x >= 5740 else "Nhảy và giữ C để bám"
+		&"traversal": return "Đi tiếp tới lối ra" if actor.position.x >= 5740 else "Nhảy và giữ C để bám dây leo"
 		&"boss": return "E: bắt đầu" if not level.boss_fight_started else ""
 	return ""

@@ -1,5 +1,7 @@
 extends StaticBody2D
 
+const BAMBOO_ART := preload("res://scripts/levels/bamboo_art.gd")
+
 var floor_y: float = 900.0
 var opened: bool = false
 var collider: CollisionShape2D
@@ -13,11 +15,6 @@ func _ready() -> void:
 	collider.shape = shape
 	collider.position = Vector2(8, floor_y - 250)
 	add_child(collider)
-	var label := Label.new()
-	label.position = Vector2(-64, floor_y - 220)
-	label.text = "LESSON GATE"
-	label.add_theme_font_size_override("font_size", 18)
-	add_child(label)
 
 func set_open(value: bool) -> void:
 	opened = value
@@ -29,8 +26,8 @@ func set_open(value: bool) -> void:
 func _draw() -> void:
 	if opened:
 		return
-	draw_rect(Rect2(0, floor_y - 500, 16, 500), Color(0.8, 0.6, 0.2, 0.7))
-	draw_line(Vector2(0, floor_y - 500), Vector2(0, floor_y), Color("f0d98b"), 3)
-	draw_line(Vector2(16, floor_y - 500), Vector2(16, floor_y), Color("f0d98b"), 3)
-	for y in range(int(floor_y - 492), int(floor_y), 32):
-		draw_line(Vector2(0, y), Vector2(16, y + 12), Color("f0d98b"), 2)
+	for y in range(int(floor_y - 484), int(floor_y - 102), 34):
+		draw_rect(Rect2(7, y, 2, 9), Color("c6bc8580"))
+	BAMBOO_ART.stake(self, Vector2(8, floor_y), 105.0)
+	BAMBOO_ART.pole(self, Vector2(-16, floor_y - 85), Vector2(32, floor_y - 85), 8.0)
+	BAMBOO_ART.tie(self, Vector2(8, floor_y - 85), 14.0, PI * 0.25)

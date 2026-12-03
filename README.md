@@ -9,14 +9,14 @@ Mở `project.godot` bằng Godot 4.7 và nhấn **F5** để mở [sảnh Đăm
 - [Cảnh và tài nguyên nhân vật](scenes/player/player.tscn)
 - [Bộ SpriteFrames hiện dùng trong prototype](data/player/player_frames.tres)
 - Nhấn **A/D** hoặc **←/→** để đi. Giữ cùng một hướng khoảng **1,75 giây** trên mặt đất để chuyển sang chạy.
-- Tới gần vòng đu để tự cất dao và khiên. Nhảy rồi giữ **C** để bám, dùng **A/D** lấy đà và nhấn **Space** để phóng sang bờ. Trang bị tự rút khi tiếp đất.
-- Ở vòng xanh sát vách, giữ **C** và đu về phía mép xanh để tự bám mép. Có thể thả **C**, nhấn **Space** để trèo hoặc **S** để buông.
+- Tới gần dây leo để tự cất dao và khiên. Nhảy rồi giữ **C** để bám, dùng **A/D** lấy đà và nhấn **Space** để phóng sang bờ. Trang bị tự rút khi tiếp đất.
+- Ở dây leo sát vách, giữ **C** và đu về phía mỏm đá phủ rêu để tự bám mép. Có thể thả **C**, nhấn **Space** để trèo hoặc **S** để buông.
 - **J** đánh, bấm lại khi hiện gợi ý để nối tối đa 3 đòn. Bộ đếm combo tăng khi đòn trúng. Bấm **K** đúng nhịp để parry hoặc giữ **K** để đỡ đòn trước mặt.
 - [Quy trình kiểm thử](docs/testing-agent-workflow.md)
 
 ### Địa hình tutorial
 
-Tuyến đi từ chòi đầu đường qua các bệ gỗ và khe nhảy, sân tập có cờ đỏ, rừng có điểm đu và vách bám, rồi đến sân trùm dưới cổng đá. Trong Inspector của `GuidedTutorial`, chỉnh **Trail Platforms** để đổi nền và bệ trước khu rừng. Tài nguyên [Tutorial Swing Grove](data/levels/tutorial_swing_grove.tres) chứa nền đá, vòng đu và mép bám. Các điểm lưu theo từng bài nằm trong [Tutorial Flow](data/tutorial/grove_tutorial.tres).
+Tuyến đi từ chòi đầu đường qua các bệ tre và khe nhảy, sân tập có cọc tre chỉ đường, rừng có điểm đu và vách bám, rồi đến sân trùm dưới cổng đá. Trong Inspector của `GuidedTutorial`, chỉnh **Trail Platforms** để đổi nền và bệ trước khu rừng. Tài nguyên [Tutorial Swing Grove](data/levels/tutorial_swing_grove.tres) chứa nền đá, vòng đu và mép bám. Các điểm lưu theo từng bài nằm trong [Tutorial Flow](data/tutorial/grove_tutorial.tres).
 
 ### Phòng thử đối thủ
 

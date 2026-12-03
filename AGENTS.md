@@ -22,6 +22,8 @@ Với yêu cầu về gameplay, điều khiển, hoạt ảnh, chiến đấu, t
 
 ## Kiểm chứng và bàn giao
 
+Khi thiết kế hoặc rà soát ánh sáng, chiều sâu và mỹ thuật môi trường, áp dụng [skill mỹ thuật bối cảnh Đăm Săn](skills/dam-san-environment-art/SKILL.md).
+
 - Kiểm tra từ luồng người chơi thực sự sử dụng, như **F5 → sảnh → tutorial**, thử lại qua điểm lưu hoặc quay về sảnh. Chọn bài kiểm thử phù hợp theo [quy trình của dự án](docs/testing-agent-workflow.md).
 - Với thay đổi về cảm giác điều khiển, độ rõ của hoạt ảnh hoặc mức che cảnh, ưu tiên chơi thử trong Godot khi có thể. Kiểm thử headless xác nhận logic, luồng và kích thước đo được. Ghi rõ phần nào còn cần xem trực tiếp.
 - Khi báo kết quả, nêu vấn đề đã xử lý, thay đổi người chơi sẽ thấy, cách thử và phần còn chưa kiểm chứng nếu có. Giữ tài liệu thiết kế đồng bộ khi thay đổi một quyết định lâu dài.

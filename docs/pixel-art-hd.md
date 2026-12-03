@@ -94,3 +94,12 @@ ImageGen tích hợp dùng atlas đi v01 làm mẫu. Prompt yêu cầu giữ ngu
 - **Cài đặt** có bốn tab gồm Âm thanh, Cài đặt phím, Trợ năng và Hình ảnh. Âm thanh có ba mức riêng cho tổng, nhạc nền và hiệu ứng. Trợ năng có cỡ chữ 100%, 125% và 150%. Hình ảnh có chọn chế độ cửa sổ hay toàn màn hình và độ phân giải 16:9 cho chế độ cửa sổ. Phím Tab đổi tiêu điểm, Esc quay lại và P mở cài đặt.
 - Bảng màu dùng chàm đen `#161923`, nền bảng `#24222E`, ngà `#F0E3C9`, đỏ đất `#A94E43` và xanh ngọc `#8BC2AC`. Dải hình thoi do dự án vẽ dựa trên cách bố trí dải màu của thổ cẩm Ê Đê. [Bảo tàng Đắk Lắk](https://daklakmuseum.vn/giao-duc/bai-viet/det-tho-cam--nghe-thu-cong-truyen-thong-cua-nguoi-ede?lng=vi)
 - Mô tả tạo ảnh gồm gian trong nhà dài, khung cửa ấm màu bình minh, nhiều lớp núi Tây Nguyên, vách tre đan và hai món vũ khí gợi từ sprite Đăm Săn. Ảnh ngang 16:9 theo phong cách Pixel-art HD. [Tư liệu nhà dài Ê Đê](https://cdt.gov.vn/data/nha-dai-e-de)
+## Ánh sáng và chiều sâu của bối cảnh
+
+Tham khảo *Ori and the Blind Forest* ở cách ánh sáng dẫn mắt và sương tách các lớp cảnh. Áp dụng bằng tạo hình pixel-art HD của Đăm Săn, với đất ba-zan, núi rừng Tây Nguyên và những vật liệu như tre, gỗ, đá.
+
+- **Viễn cảnh và trung cảnh.** Dùng núi xanh sẫm ngả lam với chi tiết vừa phải. Tách các dãy núi và tán rừng bằng sắc độ, sương và hình dáng riêng. Duy trì sự tiếp nối của đường chân trời khi camera di chuyển.
+- **Lớp địa hình chơi.** Tập trung tương phản ở nhân vật, mép đáp và điểm đu. Cho rêu và cỏ bắt sáng nhẹ ở mặt trên. Giữ mặt vách tối hơn, xen dương xỉ ở các gờ và hốc đá.
+- **Tiền cảnh và chân vực.** Dùng bóng cây thưa để tạo khung. Neo sương thấp theo địa hình và cho sương dày dần xuống đáy vực. Kiểm tra trong Godot khi đứng trên bờ, khi nhảy và khi camera dừng theo cú rơi.
+
+Quy trình triển khai và kiểm tra dành cho agent nằm trong [skill mỹ thuật bối cảnh Đăm Săn](../skills/dam-san-environment-art/SKILL.md).
