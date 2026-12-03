@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bqfiti86vypxg"
-path="res://.godot/imported/tutorial-flora-bank.png-323842413b375785bd706f8598977d52.ctex"
+uid="uid://bo4yhmwpn5ij"
+path="res://.godot/imported/tutorial-boar-gait.png-fad6ae470379f3de37e1090cd9d64713.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://docs/concepts/tutorial-flora-bank.png"
-dest_files=["res://.godot/imported/tutorial-flora-bank.png-323842413b375785bd706f8598977d52.ctex"]
+source_file="res://docs/concepts/tutorial-boar-gait.png"
+dest_files=["res://.godot/imported/tutorial-boar-gait.png-fad6ae470379f3de37e1090cd9d64713.ctex"]
 
 [params]
 

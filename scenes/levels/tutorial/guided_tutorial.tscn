@@ -23,7 +23,7 @@ shader = ExtResource("mist")
 [node name="GuidedTutorial" instance=ExtResource("1")]
 script = ExtResource("2")
 tutorial_flow = ExtResource("3")
-trail_platforms = Array[Rect2]([Rect2(0, 900, 574, 270), Rect2(628, 862, 422, 328), Rect2(398, 817, 124, 26), Rect2(654, 755, 140, 30), Rect2(1140, 825, 380, 395), Rect2(1520, 855, 420, 365), Rect2(1940, 900, 280, 320), Rect2(1260, 704, 230, 28), Rect2(1700, 734, 183, 30), Rect2(2300, 848, 200, 352), Rect2(2500, 900, 700, 300)])
+trail_platforms = Array[Rect2]([Rect2(-420, 900, 994, 270), Rect2(628, 862, 422, 328), Rect2(398, 817, 124, 26), Rect2(654, 755, 140, 30), Rect2(1140, 825, 380, 395), Rect2(1520, 855, 420, 365), Rect2(1940, 900, 280, 320), Rect2(1260, 704, 230, 28), Rect2(1700, 734, 183, 30), Rect2(2300, 848, 200, 352), Rect2(2500, 900, 700, 300)])
 traversal_layout = ExtResource("swing_layout")
 show_world_checkpoints = false
 natural_traversal_art = true

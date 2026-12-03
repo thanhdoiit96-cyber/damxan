@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b75dku2bid7ot"
-path="res://.godot/imported/tutorial-v2-home.png-aa62b523a6ee0671147977ce60194d03.ctex"
+uid="uid://ft0yg7oxyi8h"
+path="res://.godot/imported/tutorial-enemies-defeat-board.png-7177257f8d9baf299dcb758abb24501a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://docs/concepts/tutorial-v2-home.png"
-dest_files=["res://.godot/imported/tutorial-v2-home.png-aa62b523a6ee0671147977ce60194d03.ctex"]
+source_file="res://docs/concepts/tutorial-enemies-defeat-board.png"
+dest_files=["res://.godot/imported/tutorial-enemies-defeat-board.png-7177257f8d9baf299dcb758abb24501a.ctex"]
 
 [params]
 

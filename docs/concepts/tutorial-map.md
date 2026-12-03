@@ -2,7 +2,7 @@
 
 **Bản duyệt.** Tuyến đi từ buôn xuống khe thác rồi lên bờ đá, đưa người chơi từ thao tác riêng lẻ tới một đoạn ghép kỹ năng. Cuối tuyến có sân đủ thoáng để đọc đòn của Thú giữ lối. Phòng thử đối thủ là một scene riêng.
 
-[Xem ảnh concept đoạn khe thác](tutorial-khe-thac.png). Ảnh Pixel-art HD ngang 16:9 minh họa địa hình bazan, hai bờ, vòng đu dưới cành cây và thác ở trung cảnh. Tỉ lệ và vị trí vòng trong ảnh dùng để duyệt bố cục. Kích thước va chạm theo số liệu dưới đây.
+Mở [scene Tutorial trong Godot](../../scenes/levels/tutorial/guided_tutorial.tscn) để xem bố cục hiện tại. Kích thước và vị trí điểm bám đọc từ scene và tài nguyên địa hình.
 
 ## Quy ước bốn lớp
 
@@ -60,11 +60,9 @@ Nền Pixel-art HD vẽ theo concept, giữ thác lệch khỏi vùng đu và h�
 
 `NearBankScenery` bổ sung bờ gần giữa trung cảnh và địa hình chơi. Nền xa và lớp thác dùng cùng độ hạt và dải màu. Rìa đá có mảng gãy, rêu và rễ bên dưới vùng va chạm. Cây treo vòng có tán và gốc trọn hình. Nhà dài và cổng cuối tuyến dùng chung vật liệu gỗ, mái tranh và dải họa tiết với cờ dệt. Bản đồ chỉ vẽ cờ chỉ đường. Thông tin điểm lưu xem trong mục **Chi tiết**.
 
-[Nhà dài trong Godot](tutorial-v2-home.png) · [Khe thác trong Godot](tutorial-v2-waterfall.png) · [Cổng đích trong Godot](tutorial-v2-gate.png)
-
 Tín hiệu vượt địa hình dùng dây leo có lá và mỏm đá phủ rêu. Ảnh bám và lớp va chạm lấy cùng mốc để tay, mép trèo và sàn tiếp đất khớp nhau. Viền cỏ cao hơn một chút. Rễ cây, chân cột và bậc thang giao với lớp cỏ và có bóng tiếp xúc.
 
-Viễn cảnh vẽ các đường núi độc lập. Trung cảnh dùng các sprite tán rừng và cụm thác riêng, nhỏ hơn kích thước ảnh nguồn, với chân tán tan vào sương. Tiền cảnh bám theo đáy vùng nhìn của camera để chân bụi cỏ vẫn nằm ngoài khung khi camera hạ xuống hố. [Trên bờ](tutorial-depth-bank.png) · [Khi camera hạ xuống hố](tutorial-depth-drop.png)
+Viễn cảnh vẽ các đường núi độc lập. Trung cảnh dùng sprite tán rừng và cụm thác riêng, với chân tán tan vào sương. Tiền cảnh bám mặt đất theo tọa độ map và sương thấp che chân vực khi camera dừng theo cú rơi.
 
 Các bệ đầu tuyến có dầm và trụ gỗ đặt trên nền bên dưới. Bụi cây nhỏ bám vào khe đá và đá nhô. Núi xa dùng tông lam xám với đường sương nhẹ, rừng trung cảnh giữ sắc xanh và chi tiết tán. Dưới vực là sương nước. Khi Đăm Săn xuống dưới cao độ 1020, camera dừng bám và cỏ tiền cảnh đã mờ hết. Bệ thấp đầu khe nằm phía trên ngưỡng này để người chơi vẫn nhìn rõ đường quay lại.
 

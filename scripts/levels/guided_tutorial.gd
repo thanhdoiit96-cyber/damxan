@@ -30,6 +30,7 @@ var lesson_hint: Label
 
 func _ready() -> void:
 	$CameraRig.fall_stop_y = 1020.0
+	$CameraRig.limit_left = -420
 	super._ready()
 	$HUD/Instructions.text = "GUIDED TUTORIAL | NON-CANON PROTOTYPE"
 	$HUD/Controls.text = "A/D: move | Space: jump | C: swing grip | J: combo | K: parry/guard | P: settings | R: checkpoint | N: restart"
@@ -37,7 +38,10 @@ func _ready() -> void:
 	$HUD/CombatCue.offset_right = 1880
 	$HUD/CombatCue.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	$TrainingDummy/Label.position = Vector2(-48, -150)
+	$TrainingDummy.use_tutorial_art()
 	partner = $SandboxGuard
+	partner.get_node("Visuals").use_tutorial_art(1)
+	partner.get_node("Label").hide()
 	coordinator = AttackCoordinator.new()
 	coordinator.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(coordinator)
@@ -49,6 +53,9 @@ func _ready() -> void:
 	brute.target = player
 	brute.coordinator = coordinator
 	add_child(brute)
+	if brute.config.role == &"beast":
+		brute.get_node("Visuals").use_tutorial_art(2)
+		brute.get_node("Label").hide()
 	player.respawned.connect(brute.reset)
 	tutorial_boss = preload("res://scenes/bosses/sandbox_boss.tscn").instantiate()
 	tutorial_boss.name = "TutorialBoss"
@@ -58,6 +65,9 @@ func _ready() -> void:
 	tutorial_boss.config.arena_left = 5920
 	tutorial_boss.config.arena_right = 6740
 	add_child(tutorial_boss)
+	if tutorial_boss.config.encounter_role == &"trail_beast":
+		tutorial_boss.get_node("Visuals").use_tutorial_art(3)
+		tutorial_boss.get_node("Label").hide()
 	player.respawned.connect(tutorial_boss.reset)
 	boss_cue = AudioStreamPlayer.new()
 	boss_cue.bus = "SFX"
@@ -96,6 +106,8 @@ func _ready() -> void:
 	progress.capture_checkpoint(&"entry")
 	lesson_checkpoints[&"entry"] = true
 	player.spawn_position = tutorial_flow.lessons[0].checkpoint_position
+	player.position = player.spawn_position
+	$CameraRig._snap_to_target()
 	_apply_lesson()
 	var session: Node = get_node("/root/RunSession")
 	if not session.tutorial_state.is_empty():
@@ -245,6 +257,7 @@ func _movement_proof(kind: StringName) -> void:
 func _combat_proof(event: DamageEvent) -> void:
 	if event.target_id == $TrainingDummy/Health.get_instance_id() and event.tags.has(&"combo_3") and player.combat.combo_hit_count == 3:
 		progress.record_event(&"combo_finisher")
+		$TrainingDummy/Health.defeat()
 
 func _parry_proof(event: DamageEvent) -> void:
 	if event.source_id == partner.combat.get_instance_id():
@@ -327,11 +340,18 @@ func _activate_checkpoint(id: StringName, at: Vector2) -> void:
 		lesson_checkpoints[id] = true
 		player.health.reset()
 
+func _defeat_shown(actor: CharacterBody2D) -> bool:
+	return actor.health.current_health <= 0.0 and actor.get_node("Visuals").defeat_pose_settled()
+
 func _physics_process(delta: float) -> void:
 	if progress == null or get_tree().paused or progress.completed or player.health.current_health <= 0:
 		return
 	super._physics_process(delta)
 	var lesson: TutorialLesson = progress.lesson()
+	if lesson.id == &"combo" and $TrainingDummy.health.current_health <= 0.0 and not $TrainingDummy.defeat_pose_settled():
+		return
+	if lesson.id == &"parry" and partner.get_node("Visuals").showing_parry_recoil():
+		return
 	if player.is_on_floor() and absf(player.position.x - lesson.checkpoint_position.x) < 80 and absf(player.position.y - lesson.checkpoint_position.y) < 4:
 		_activate_checkpoint(lesson.checkpoint_id, lesson.checkpoint_position)
 	if lesson.id == &"traversal":
@@ -345,7 +365,11 @@ func _physics_process(delta: float) -> void:
 		var boss_checkpoint: TutorialLesson = tutorial_flow.lessons[-1]
 		if progress.proofs.has(&"swing_mantle_completed") and player.is_on_floor() and absf(player.position.x - boss_checkpoint.checkpoint_position.x) < 80 and absf(player.position.y - boss_checkpoint.checkpoint_position.y) < 4:
 			_activate_checkpoint(boss_checkpoint.checkpoint_id, boss_checkpoint.checkpoint_position)
-	progress.evaluate({"alive": true, "player_x": player.position.x, "grounded": player.is_on_floor(), "enemies_defeated": partner.health.current_health <= 0 and brute.health.current_health <= 0, "traversal_complete": traversal_completed, "boss_defeated": tutorial_boss.health.current_health <= 0})
+	progress.evaluate({
+		"alive": true, "player_x": player.position.x, "grounded": player.is_on_floor(),
+		"enemies_defeated": _defeat_shown(partner) and _defeat_shown(brute),
+		"traversal_complete": traversal_completed, "boss_defeated": _defeat_shown(tutorial_boss),
+	})
 
 func checkpoint_title() -> String:
 	for lesson in tutorial_flow.lessons:
@@ -359,8 +383,6 @@ func _process(delta: float) -> void:
 		return
 	course_background.size.x = get_viewport().get_visible_rect().size.x
 	var lesson: TutorialLesson = progress.lesson()
-	if lesson.id == &"parry":
-		partner.get_node("Label").text = "PARRY PARTNER\nSHIELDED\n" + ("WIND-UP" if partner.state == SandboxGuard.State.TELEGRAPH else "WATCH THE STRIKE")
 	$HUD/Status.text = "%s %d / %d | %s" % ["REPLAY" if progress.completed_ids.has(lesson.id) else "LESSON", progress.lesson_index + 1, tutorial_flow.lessons.size(), lesson.title]
 	$HUD/CombatCue.text = "ALL LESSONS COMPLETE | N: replayoratory" if progress.completed else lesson.hint
 	lesson_hint.text = "Checkpoint: %s | Unlocked: %d / %d | Completed once: %d" % [checkpoint_title(), progress.furthest_lesson_index + 1, tutorial_flow.lessons.size(), progress.completed_ids.size()]

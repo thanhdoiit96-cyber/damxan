@@ -27,6 +27,7 @@ var selector: OptionButton
 var readout: Label
 var panel: PanelContainer
 var meters: ProgressBar
+var pose_preview: VBoxContainer
 
 func _ready() -> void:
 	if not OS.has_feature("editor"):
@@ -84,6 +85,14 @@ func _build_panel() -> void:
 	var retry_button := _add_button(actions, "Thử lại (R)", retry)
 	get_node("/root/InputBindings").track_label(retry_button)
 	_add_button(actions, "Về sảnh", pause_menu.return_to_hub)
+	var preview_toggle := CheckButton.new()
+	preview_toggle.text = "Demo idle / di chuyển Tutorial"
+	column.add_child(preview_toggle)
+	pose_preview = preload("res://scripts/dev/opponent_pose_preview.gd").new()
+	pose_preview.name = "TutorialPosePreview"
+	column.add_child(pose_preview)
+	pose_preview.set_preview_open(false)
+	preview_toggle.toggled.connect(pose_preview.set_preview_open)
 	get_node("/root/GameSettings").changed.connect(_apply_theme)
 	_apply_theme()
 
@@ -117,12 +126,15 @@ func _select_opponent(index: int) -> void:
 	boss.get_node("Hurtbox").set_deferred("collision_layer", 64 if fight_boss else 0)
 	if fight_boss:
 		boss.config = BOSSES[index - ENEMIES.size()].duplicate()
+		boss.get_node("Visuals").use_tutorial_art(3 if boss.config.encounter_role == &"trail_beast" else -1)
 	else:
 		active_enemy = (BRUTE if index in [1, 4] else GUARD).instantiate()
 		active_enemy.config = ENEMIES[index]
 		active_enemy.target = player
 		active_enemy.position = ARENA_SPAWN
 		add_child(active_enemy)
+		if active_enemy.config == ENEMIES[4]:
+			active_enemy.get_node("Visuals").use_tutorial_art(2)
 	retry()
 
 func _reset_opponent() -> void:

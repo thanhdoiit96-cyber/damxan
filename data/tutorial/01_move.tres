@@ -10,6 +10,6 @@ reach_x = 260.0
 condition_key = &""
 checkpoint_title = "Đầu đường mòn"
 checkpoint_id = &"entry"
-checkpoint_position = Vector2(180, 900)
+checkpoint_position = Vector2(205, 900)
 gate_x = 300.0
 floor_y = 900.0

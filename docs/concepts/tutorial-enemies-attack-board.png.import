@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cqav3h7iymyph"
-path="res://.godot/imported/tutorial-flora-jump.png-a82edefce87c4a8f9777aae22a0280af.ctex"
+uid="uid://bbx60qdhtlet"
+path="res://.godot/imported/tutorial-enemies-attack-board.png-e77fe2c68cb554fc56965bd4ecf57e3b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://docs/concepts/tutorial-flora-jump.png"
-dest_files=["res://.godot/imported/tutorial-flora-jump.png-a82edefce87c4a8f9777aae22a0280af.ctex"]
+source_file="res://docs/concepts/tutorial-enemies-attack-board.png"
+dest_files=["res://.godot/imported/tutorial-enemies-attack-board.png-e77fe2c68cb554fc56965bd4ecf57e3b.ctex"]
 
 [params]
 

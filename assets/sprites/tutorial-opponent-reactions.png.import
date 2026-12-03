@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dbtnqj2mjcmnk"
-path="res://.godot/imported/tutorial-depth-home.png-6078388559bf50ae7e84105f6aa1a88f.ctex"
+uid="uid://b3cdaj02ac6xk"
+path="res://.godot/imported/tutorial-opponent-reactions.png-9792253127268dbcc3abc9c57d46b8da.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://docs/concepts/tutorial-depth-home.png"
-dest_files=["res://.godot/imported/tutorial-depth-home.png-6078388559bf50ae7e84105f6aa1a88f.ctex"]
+source_file="res://assets/sprites/tutorial-opponent-reactions.png"
+dest_files=["res://.godot/imported/tutorial-opponent-reactions.png-9792253127268dbcc3abc9c57d46b8da.ctex"]
 
 [params]
 

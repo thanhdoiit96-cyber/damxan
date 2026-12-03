@@ -68,12 +68,25 @@ func _parried(event: DamageEvent) -> void:
 		combat.cancel()
 		state = State.STAGGER
 		timer = config.parry_stagger_s
+		$Visuals.mark_parried()
 
 func interrupt_for_pause() -> void:
 	if state == State.ATTACK or state == State.TELEGRAPH:
 		combat.cancel()
 		state = State.RECOVER
-		timer = pattern.recover_s
+		timer = recovery_duration()
+
+func is_enraged() -> bool:
+	return health.current_health > 0.0 and health.current_health <= health.max_health * 0.5
+
+func telegraph_duration() -> float:
+	return maxf(pattern.telegraph_s * 0.9, minf(pattern.telegraph_s, 0.42)) if is_enraged() else pattern.telegraph_s
+
+func recovery_duration() -> float:
+	return pattern.recover_s * 0.82 if is_enraged() else pattern.recover_s
+
+func strike_speed() -> float:
+	return pattern.lunge_speed * (1.15 if is_enraged() else 1.0)
 
 func _begin_telegraph() -> void:
 	var patterns: Array[BossPattern] = config.phase_one if phase_number == 1 else config.phase_two
@@ -81,7 +94,7 @@ func _begin_telegraph() -> void:
 	pattern_index += 1
 	combat.attack = pattern.attack
 	state = State.TELEGRAPH
-	timer = pattern.telegraph_s
+	timer = telegraph_duration()
 	telegraph_started.emit(pattern.label)
 
 func _physics_process(delta: float) -> void:
@@ -99,7 +112,7 @@ func _physics_process(delta: float) -> void:
 			if absf(target.position.x - position.x) <= config.attack_range and absf(target.position.y - position.y) < 80:
 				_begin_telegraph()
 			else:
-				velocity.x = facing * config.chase_speed
+				velocity.x = facing * config.chase_speed * (1.20 if is_enraged() else 1.0)
 		State.TELEGRAPH:
 			if timer <= 0.0:
 				combat.begin(facing)
@@ -108,10 +121,10 @@ func _physics_process(delta: float) -> void:
 			combat.advance(delta)
 			if state == State.ATTACK:
 				if combat.phase == MeleeCombat.Phase.ACTIVE:
-					velocity.x = facing * pattern.lunge_speed
+					velocity.x = facing * strike_speed()
 				elif combat.phase == MeleeCombat.Phase.IDLE:
 					state = State.RECOVER
-					timer = pattern.recover_s
+					timer = recovery_duration()
 		State.RECOVER, State.STAGGER, State.TRANSITION:
 			if timer <= 0.0:
 				state = State.CHASE
@@ -124,12 +137,12 @@ func _physics_process(delta: float) -> void:
 func _update_presentation() -> void:
 	$Body.color = Color(0.3, 0.3, 0.3) if state == State.DEAD else (Color(1, 0.8, 0.2) if state == State.TELEGRAPH else (Color(0.5, 0.8, 1) if state == State.STAGGER or state == State.TRANSITION else Color(0.7, 0.25, 0.55)))
 	$Label.text = "PHASE %d\n%s" % [phase_number, State.keys()[state]]
-	$Telegraph.visible = state == State.TELEGRAPH
-	$Telegraph.value = 100 * (1.0 - timer / pattern.telegraph_s)
+	$Telegraph.visible = state == State.TELEGRAPH and $Visuals.tutorial_subject < 0
+	$Telegraph.value = 100 * (1.0 - timer / maxf(telegraph_duration(), 0.001))
 	queue_redraw()
 
 func _draw() -> void:
-	if state == State.TELEGRAPH:
+	if state == State.TELEGRAPH and $Visuals.tutorial_subject < 0:
 		var reach: float = pattern.attack.hitbox_offset.x + pattern.attack.hitbox_size.x / 2.0
 		draw_line(Vector2(0, -34), Vector2(facing * reach, -34), Color(1, 0.85, 0.2), 5)
 		draw_circle(Vector2(facing * reach, -34), 7, Color(1, 0.85, 0.2))

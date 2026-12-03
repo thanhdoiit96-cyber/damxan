@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://be6s25vwwnqel"
-path="res://.godot/imported/tutorial-depth-drop.png-5f41168c4105e8cc28af0b12102decc2.ctex"
+uid="uid://dxrx8jpcf7fr5"
+path="res://.godot/imported/tutorial-opponent-attacks.png-b7114d638156d2a2be8675ff7d9ce5aa.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://docs/concepts/tutorial-depth-drop.png"
-dest_files=["res://.godot/imported/tutorial-depth-drop.png-5f41168c4105e8cc28af0b12102decc2.ctex"]
+source_file="res://assets/sprites/tutorial-opponent-attacks.png"
+dest_files=["res://.godot/imported/tutorial-opponent-attacks.png-b7114d638156d2a2be8675ff7d9ce5aa.ctex"]
 
 [params]
 

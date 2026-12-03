@@ -27,7 +27,7 @@ func _ready() -> void:
 	$CameraRig.limit_right = traversal_layout.right_limit
 	$CameraRig.limit_bottom = traversal_layout.bottom_limit
 	_build_training_terrain()
-	_add_boundary(-40)
+	_add_boundary($CameraRig.limit_left - 40)
 	_add_boundary(traversal_layout.right_limit)
 	var dummy: Node2D = preload("res://scenes/enemies/training_dummy.tscn").instantiate()
 	dummy.name = "TrainingDummy"

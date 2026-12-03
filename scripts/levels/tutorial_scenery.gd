@@ -41,7 +41,7 @@ func _draw() -> void:
 	if swing_tree == null:
 		_draw_watercourse()
 	_draw_outcrops()
-	_draw_longhouse(Vector2(124, 900))
+	_draw_longhouse(Vector2(-280, 900))
 	for x in [245, 962, 1180, 2190, 2330, 3250, 3660, 4080, 4540, 4900, 5320, 5930]:
 		for bank in banks:
 			if bank.size.y >= 150.0 and x >= bank.position.x and x < bank.end.x:

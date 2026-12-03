@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://hlborwmskk1x"
-path="res://.godot/imported/tutorial-khe-thac-godot.png-7af8ee2eb5f3ca7fe9660d640dba2271.ctex"
+uid="uid://dm234ty4ubw2h"
+path="res://.godot/imported/tutorial-enemies-movement-board.png-0e83bb9f114015adfbe3e3b09c8541e3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://docs/concepts/tutorial-khe-thac-godot.png"
-dest_files=["res://.godot/imported/tutorial-khe-thac-godot.png-7af8ee2eb5f3ca7fe9660d640dba2271.ctex"]
+source_file="res://docs/concepts/tutorial-enemies-movement-board.png"
+dest_files=["res://.godot/imported/tutorial-enemies-movement-board.png-0e83bb9f114015adfbe3e3b09c8541e3.ctex"]
 
 [params]
 

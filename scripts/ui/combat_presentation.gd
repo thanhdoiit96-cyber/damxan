@@ -151,7 +151,13 @@ func _feedback(kind: String, event: DamageEvent, chip_damage: float = -1.0) -> v
 	var target: Object = instance_from_id(event.target_id)
 	if target is Node and target.get_parent() is Node2D:
 		var marker: Control = preload("res://scripts/ui/impact_marker.gd").new()
-		marker.position = target.get_parent().get_global_transform_with_canvas().origin + Vector2(0, -32)
+		var defender: Node2D = target.get_parent()
+		var hurtbox := defender.get_node_or_null("Hurtbox") as Node2D
+		var center := hurtbox.global_position if hurtbox != null else defender.global_position + Vector2(0, -32)
+		marker.world_position = center - Vector2(event.direction.x * 9.0, 0)
+		marker.direction = -1.0 if event.direction.x < 0.0 else 1.0
+		marker.kind = kind
+		marker.position = get_viewport().get_canvas_transform() * marker.world_position
 		marker.duration = profile.impact_seconds
 		marker.remaining = marker.duration
 		marker.radius = profile.impact_radius

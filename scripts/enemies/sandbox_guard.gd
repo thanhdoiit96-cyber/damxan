@@ -66,6 +66,7 @@ func _parried(event: DamageEvent) -> void:
 		combat.cancel()
 		state = State.STAGGER
 		timer = config.stagger_s
+		$Visuals.mark_parried()
 
 func _can_see_target() -> bool:
 	if target == null or target.health.current_health <= 0.0:
@@ -81,9 +82,22 @@ func _can_see_target() -> bool:
 	var ray := PhysicsRayQueryParameters2D.create(global_position + Vector2(0, -32), target.global_position + Vector2(0, -32), 1)
 	return get_world_2d().direct_space_state.intersect_ray(ray).is_empty()
 
+func is_enraged() -> bool:
+	return health.current_health > 0.0 and health.current_health <= health.max_health * 0.5
+
+func telegraph_duration() -> float:
+	return maxf(config.telegraph_s * 0.88, minf(config.telegraph_s, 0.38)) if is_enraged() else config.telegraph_s
+
+func recovery_duration() -> float:
+	return config.recover_s * 0.8 if is_enraged() else config.recover_s
+
+func strike_speed() -> float:
+	return config.lunge_speed * (1.20 if is_enraged() else 1.0)
+
 func _physics_process(delta: float) -> void:
 	timer = maxf(0.0, timer - delta)
 	velocity.x = 0.0
+	var chase_speed := config.speed * (1.25 if is_enraged() else 1.0)
 	if not is_on_floor():
 		velocity.y += config.gravity * delta
 	var visible_target: bool = _can_see_target()
@@ -107,9 +121,9 @@ func _physics_process(delta: float) -> void:
 				if absf(target.position.x - position.x) <= config.attack_range and absf(target.position.y - position.y) < 60.0:
 					if coordinator == null or coordinator.acquire(self):
 						state = State.TELEGRAPH
-						timer = config.telegraph_s
+						timer = telegraph_duration()
 				else:
-					velocity.x = facing * config.speed
+					velocity.x = facing * chase_speed
 		State.TELEGRAPH:
 			if not visible_target:
 				state = State.RETURN
@@ -117,7 +131,7 @@ func _physics_process(delta: float) -> void:
 				if config.projectile_speed > 0.0:
 					_fire()
 					state = State.RECOVER
-					timer = config.recover_s
+					timer = recovery_duration()
 				else:
 					combat.begin(facing)
 					state = State.ATTACK
@@ -128,10 +142,10 @@ func _physics_process(delta: float) -> void:
 			else:
 				combat.advance(delta)
 				if state == State.ATTACK and combat.phase == MeleeCombat.Phase.ACTIVE:
-					velocity.x = facing * config.lunge_speed
+					velocity.x = facing * strike_speed()
 				if state == State.ATTACK and combat.phase == MeleeCombat.Phase.IDLE:
 					state = State.RECOVER
-					timer = config.recover_s
+					timer = recovery_duration()
 		State.RECOVER, State.STAGGER:
 			if timer <= 0.0:
 				state = State.CHASE
@@ -147,8 +161,8 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	$Body.color = Color(0.25, 0.25, 0.25) if state == State.DEAD else (Color(1, 0.8, 0.2) if state == State.TELEGRAPH else (Color(0.5, 0.7, 1) if state == State.STAGGER else config.body_color))
 	$Label.text = "%s\n%s\nHP %d" % [config.display_name, State.keys()[state], health.current_health] if config.role == &"melee" else config.display_name
-	$Telegraph.visible = state == State.TELEGRAPH
-	$Telegraph.value = 100.0 * (1.0 - timer / config.telegraph_s)
+	$Telegraph.visible = state == State.TELEGRAPH and $Visuals.tutorial_subject < 0
+	$Telegraph.value = 100.0 * (1.0 - timer / maxf(telegraph_duration(), 0.001))
 	queue_redraw()
 
 func _fire() -> void:
@@ -169,7 +183,7 @@ func clear_projectile() -> void:
 	shot = null
 
 func _draw() -> void:
-	if state == State.TELEGRAPH:
+	if state == State.TELEGRAPH and $Visuals.tutorial_subject < 0:
 		var end := Vector2(facing * config.attack_range, -30)
 		draw_line(Vector2(0, -30), end, Color(1, 0.85, 0.3), 3.0)
 		draw_line(end, end + Vector2(-facing * 12, -10), Color(1, 0.85, 0.3), 3.0)

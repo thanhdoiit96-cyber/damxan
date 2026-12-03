@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ljpgip5ngrmx"
-path="res://.godot/imported/tutorial-khe-thac.png-74f08a0270cf709f46f41613d67284e1.ctex"
+uid="uid://npyk211ubs0c"
+path="res://.godot/imported/tutorial-enemies-idle-board.png-477c467d90a58a7b87d7f2c1dadfdbb8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://docs/concepts/tutorial-khe-thac.png"
-dest_files=["res://.godot/imported/tutorial-khe-thac.png-74f08a0270cf709f46f41613d67284e1.ctex"]
+source_file="res://docs/concepts/tutorial-enemies-idle-board.png"
+dest_files=["res://.godot/imported/tutorial-enemies-idle-board.png-477c467d90a58a7b87d7f2c1dadfdbb8.ctex"]
 
 [params]
 
