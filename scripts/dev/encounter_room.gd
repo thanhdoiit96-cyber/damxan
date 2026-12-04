@@ -3,7 +3,6 @@ extends "res://scripts/levels/boss_sandbox.gd"
 const UI := preload("res://scripts/ui/dam_san_theme.gd")
 const GUARD := preload("res://scenes/enemies/sandbox_guard.tscn")
 const BRUTE := preload("res://scenes/enemies/sandbox_brute.tscn")
-const ARENA_SPAWN := Vector2(1040, 900)
 const ENEMIES := [
 	preload("res://data/enemies/sandbox_guard.tres"),
 	preload("res://data/enemies/sandbox_brute.tres"),
@@ -131,10 +130,8 @@ func _select_opponent(index: int) -> void:
 		active_enemy = (BRUTE if index in [1, 4] else GUARD).instantiate()
 		active_enemy.config = ENEMIES[index]
 		active_enemy.target = player
-		active_enemy.position = ARENA_SPAWN
+		active_enemy.position = $OpponentSpawn.position
 		add_child(active_enemy)
-		if active_enemy.config == ENEMIES[4]:
-			active_enemy.get_node("Visuals").use_tutorial_art(2)
 	retry()
 
 func _reset_opponent() -> void:

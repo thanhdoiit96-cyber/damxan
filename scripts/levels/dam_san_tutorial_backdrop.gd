@@ -169,7 +169,7 @@ func _draw_training_field(local_left: float) -> void:
 	draw_line(Vector2(field_x - 280, base_y - 80), Vector2(field_x - 280, base_y + 30), GOLD, 6)
 	draw_line(Vector2(field_x + 280, base_y - 80), Vector2(field_x + 280, base_y + 30), GOLD, 6)
 	for side in [-1.0, 1.0]:
-		var cx := field_x + side * 280
+		var cx: float = field_x + side * 280
 		draw_colored_polygon(PackedVector2Array([
 			Vector2(cx, base_y - 76),
 			Vector2(cx + side * 92, base_y - 56),
@@ -254,4 +254,4 @@ func _draw_film_edges() -> void:
 	var shade := INK
 	for i in range(44):
 		var alpha := (44 - i) / 44.0 * 0.22
-		draw_rect(Rect2(0, i * 2, viewport_size.x, 2), shade.lightened(i * 0.005).with_alpha(alpha))
+		draw_rect(Rect2(0, i * 2, viewport_size.x, 2), Color(shade.lightened(i * 0.005), alpha))

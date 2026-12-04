@@ -22,6 +22,8 @@ Với yêu cầu về gameplay, điều khiển, hoạt ảnh, chiến đấu, t
 
 ## Kiểm chứng và bàn giao
 
+Khi tạo hoặc mở rộng map chơi, dùng [quy trình dựng map trong Godot](docs/dung-map-godot.md). Đặt địa hình và các mốc gameplay cần chỉnh trực tiếp vào cây scene để người thiết kế xem và sửa trong tab 2D. Dùng cùng dữ liệu scene cho bản xem trước và khi chạy game.
+
 Khi thiết kế hoặc rà soát ánh sáng, chiều sâu và mỹ thuật môi trường, áp dụng [skill mỹ thuật bối cảnh Đăm Săn](skills/dam-san-environment-art/SKILL.md).
 
 - Kiểm tra từ luồng người chơi thực sự sử dụng, như **F5 → sảnh → tutorial**, thử lại qua điểm lưu hoặc quay về sảnh. Chọn bài kiểm thử phù hợp theo [quy trình của dự án](docs/testing-agent-workflow.md).

@@ -5,7 +5,7 @@ const WOVEN_RULE := preload("res://scripts/ui/woven_rule.gd")
 const BACKDROP := preload("res://assets/ui/dam-san-longhouse-interior.png")
 const MENU_CORNERS := preload("res://scripts/ui/menu_corners.gd")
 const TUTORIAL_FLOW := preload("res://data/tutorial/grove_tutorial.tres")
-const FIRST_CHAPTER := preload("res://scenes/levels/campaign/first_chapter.tscn")
+const TUTORIAL := preload("res://scenes/levels/tutorial/guided_tutorial.tscn")
 
 var menu_column: VBoxContainer
 var heading: Label
@@ -184,7 +184,7 @@ func _open_scene(reset_progress: bool) -> void:
 	var session := get_node("/root/RunSession")
 	if not reset_progress and not session.stream_state.is_empty() and session.open_stream():
 		return
-	if get_tree().change_scene_to_packed(FIRST_CHAPTER) != OK:
+	if get_tree().change_scene_to_packed(TUTORIAL) != OK:
 		status.text = "Không mở được khu vực. Hãy thử lại."
 		status.show()
 	elif reset_progress:

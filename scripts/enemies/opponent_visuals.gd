@@ -1,16 +1,20 @@
 extends Node2D
 ## Original vector puppet. Reads simulation state; never drives combat or collision.
 const TUTORIAL_FRAMES := preload("res://scripts/enemies/tutorial_pose_frames.gd")
+const SOLDIER_DEATH := preload("res://scripts/enemies/soldier_death_frames.gd")
 const ARROW := preload("res://scripts/enemies/enemy_projectile.gd")
 const HUMAN_HEIGHT := 64.0
 const GROUND_CONTACT := preload("res://scripts/vfx/ground_contact.gd")
 const DEFEAT_HOLD := 0.48
+const CORPSE_HOLD := 3.0
+const CORPSE_FADE := 0.45
 const PARRY_READ_TIME := 0.30
 @onready var actor: CharacterBody2D = get_parent()
 var clock: float = 0.0
 var pose: StringName = &"PATROL"
 var role: StringName = &"guard"
 var tutorial_subject := -1
+var surrender_on_defeat := false
 var tutorial_clock := 0.0
 var tutorial_walking := false
 var pose_time := 0.0
@@ -22,8 +26,9 @@ var last_step_frame := -1
 var was_charging := false
 @onready var default_attack_shape: bool = actor.get_node("Combat").show_attack_shape
 
-func use_tutorial_art(subject: int) -> void:
+func use_tutorial_art(subject: int, training_surrender: bool = false) -> void:
 	tutorial_subject = subject
+	surrender_on_defeat = training_surrender
 	tutorial_clock = 0.0
 	tutorial_walking = false
 	ground_contact.use_animation_steps = subject == 3
@@ -45,6 +50,7 @@ func _ready() -> void:
 
 func reset_ground_effects() -> void:
 	ground_contact.reset_contact()
+	refresh()
 
 func _process(delta: float) -> void:
 	clock += delta
@@ -87,6 +93,12 @@ func refresh() -> void:
 	scale = Vector2(actor.facing, 1)
 	if tutorial_subject < 0 and actor is SandboxBoss and actor.config.encounter_role == &"trail_beast":
 		scale *= Vector2(1.4, 1.65)
+	var opacity := 1.0
+	if pose == &"DEAD" and not surrender_on_defeat:
+		opacity = 1.0 - clampf((pose_time - CORPSE_HOLD) / CORPSE_FADE, 0.0, 1.0)
+	if self_modulate.a != opacity:
+		self_modulate.a = opacity
+		actor.get_node("Label").self_modulate.a = opacity
 	queue_redraw()
 
 func mark_parried() -> void:
@@ -98,7 +110,18 @@ func showing_parry_recoil() -> bool:
 	return tutorial_subject >= 0 and pose == &"STAGGER" and parry_recoil and pose_time < PARRY_READ_TIME
 
 func defeat_pose_settled() -> bool:
-	return tutorial_subject < 0 or (pose == &"DEAD" and pose_time >= DEFEAT_HOLD)
+	if tutorial_subject < 0 and not _is_soldier():
+		return true
+	return pose == &"DEAD" and pose_time >= DEFEAT_HOLD
+
+func _is_soldier() -> bool:
+	return actor is SandboxGuard and actor.config.role in [&"melee", &"shield", &"ranged"]
+
+func _soldier_death_row() -> int:
+	return 1 if actor.config.projectile_speed > 0.0 else 0
+
+func uses_soldier_death_art() -> bool:
+	return tutorial_subject == 1 and _is_soldier() and not surrender_on_defeat
 
 func _draw() -> void:
 	_draw_health_bar()
@@ -124,12 +147,15 @@ func _draw() -> void:
 	var lean: float = -7 if pose == &"TELEGRAPH" else (10 if pose == &"ATTACK" else 0)
 	if pose == &"STAGGER":
 		lean = -10
-	if pose == &"DEAD":
+	if pose == &"DEAD" and not _is_soldier():
 		draw_ellipse_shadow(32)
 		draw_style_box(_plate(armor.darkened(0.4)), Rect2(-30, -15, 56, 13))
 		draw_circle(Vector2(30, -10), 9, ink)
 		return
 	draw_ellipse_shadow(w + 9)
+	if pose == &"DEAD":
+		var fall := smoothstep(0.025, 0.32, pose_time)
+		draw_set_transform(Vector2(-fall * 8.0, -fall * w), -fall * PI * 0.5)
 	# Boots and separated legs make movement direction readable.
 	for side in [-1.0, 1.0]:
 		var foot := Vector2(side * 10 + stride * side, -3)
@@ -194,6 +220,7 @@ func _draw() -> void:
 	if boss and actor.phase_number == 2:
 		draw_circle(chest + Vector2(0, -6), 5, Color("f5b568"))
 	_draw_battle_wear(h)
+	draw_set_transform(Vector2.ZERO)
 
 func _tutorial_height() -> float:
 	return [0.0, HUMAN_HEIGHT, 48.0, 112.0][tutorial_subject]
@@ -271,7 +298,10 @@ func _draw_tutorial_actor() -> void:
 				return
 			draw_set_transform(Vector2(-3, 0), -0.06)
 		&"DEAD":
-			TUTORIAL_FRAMES.draw_reaction(self, attack_row, 1 if pose_time < 0.20 else 2, height)
+			if uses_soldier_death_art():
+				SOLDIER_DEATH.draw_pose(self, _soldier_death_row(), SOLDIER_DEATH.frame_index(pose_time), height)
+			else:
+				TUTORIAL_FRAMES.draw_reaction(self, attack_row, 1 if pose_time < 0.20 else 2, height)
 			return
 	if ranged:
 		TUTORIAL_FRAMES.draw_attack(self, attack_row, 2, height)
@@ -342,7 +372,10 @@ func _draw_battle_wear(height: float) -> void:
 	var human: bool = tutorial_subject == 1 or (tutorial_subject < 0 and actor is SandboxGuard and actor.config.role != &"beast")
 	var center := Vector2(-height * (0.07 if human else 0.21), -height * (0.66 if human else 0.53))
 	if pose == &"DEAD":
-		center = Vector2(-height * 0.11, -height * (0.40 if human else 0.24))
+		if uses_soldier_death_art():
+			center = SOLDIER_DEATH.torso_position(_soldier_death_row(), SOLDIER_DEATH.frame_index(pose_time), height)
+		else:
+			center = Vector2(-height * 0.11, -height * (0.40 if human else 0.24))
 	elif pose == &"STAGGER" and parry_recoil:
 		center.x -= lerpf(7.0, 0.0, clampf(pose_time / 0.18, 0.0, 1.0))
 	var count := 3 if ratio <= 0.25 else (2 if ratio <= 0.5 else 1)
@@ -352,7 +385,7 @@ func _draw_battle_wear(height: float) -> void:
 		var at: Vector2 = center + offsets[i] * height
 		var length := height * (0.22 if i == 0 else 0.124)
 		_draw_blood_stain(at, directions[i], length, height, ratio <= 0.5)
-	if rage_cue_left > 0.0 and pose not in [&"TELEGRAPH", &"ATTACK", &"STAGGER"]:
+	if rage_cue_left > 0.0 and pose not in [&"TELEGRAPH", &"ATTACK", &"STAGGER", &"DEAD"]:
 		for offset in [-6, 6]:
 			var tip := Vector2(offset, -height - 8.0)
 			draw_polyline(PackedVector2Array([tip + Vector2(-4, 4), tip, tip + Vector2(4, 4)]), Color("ef9d67"), 2.0)

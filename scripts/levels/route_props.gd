@@ -1,21 +1,37 @@
+@tool
 extends Node2D
 ## DRAFT / UNAPPROVED: decorative wayfinding, no collision or gameplay triggers.
 const BAMBOO_ART := preload("res://scripts/levels/bamboo_art.gd")
 
-@export var signs: Array[Vector2] = []
-@export var sign_titles: Array[String] = []
+@export var signs: Array[Vector2] = []:
+	set(value):
+		signs = value
+		queue_redraw()
+@export var sign_titles: Array[String] = []:
+	set(value):
+		sign_titles = value
+		queue_redraw()
 @export var rest_points: Array[Vector2] = []
 @export var arena_posts: Array[Vector2] = []
-var bamboo_wayfinding := false
-var show_rest_markers := true
+@export var bamboo_wayfinding := false:
+	set(value):
+		bamboo_wayfinding = value
+		queue_redraw()
+@export var show_rest_markers := true:
+	set(value):
+		show_rest_markers = value
+		queue_redraw()
 var active_rest: int = -1
 var player: Node2D
+@export_node_path("Node2D") var player_path := NodePath("../Player")
 
 func _ready() -> void:
 	z_index = -1
-	player = get_parent().get_node_or_null("Player")
+	player = get_node_or_null(player_path)
 
 func _process(_delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
 	var next: int = -1
 	if player != null:
 		for i in range(rest_points.size()):

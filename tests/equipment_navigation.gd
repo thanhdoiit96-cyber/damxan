@@ -13,6 +13,8 @@ func check(ok: bool, title: String) -> void:
 func run() -> void:
 	var course: Node2D = load("res://scenes/levels/tutorial/guided_tutorial.tscn").instantiate()
 	root.add_child(course)
+	if course.story.opened:
+		course.story.skip_button.pressed.emit()
 	current_scene = course
 	course.progress.furthest_lesson_index = 5
 	course.visit_unlocked_section(&"lesson/traversal")

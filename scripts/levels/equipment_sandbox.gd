@@ -8,10 +8,11 @@ func _ready() -> void:
 	player.get_node("Visuals").hide()
 	player.movement = player.movement.duplicate()
 	player.traversal.config = player.movement
-	_platform(Rect2(0, 800, 1600, 100), false)
-	_platform(Rect2(650, 640, 220, 160), true)
-	_platform(Rect2(1120, 560, 180, 240), true)
-	player.spawn_position = Vector2(320, 800)
+	for bank in $EditTerrain.get_children():
+		if bank.has_method("level_rect"):
+			_platform(bank.level_rect(self), bank.name != &"Floor")
+	player.spawn_position = $EditTerrain/Entry.position
+	player.position = player.spawn_position
 	for id in EquipmentTransition.LOADOUTS:
 		_button(str(id), func() -> void: equipment.select_loadout(id))
 	_button("Stow", equipment.request_stow)

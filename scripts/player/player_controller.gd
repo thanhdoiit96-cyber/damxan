@@ -81,7 +81,7 @@ func _physics_process(delta: float) -> void:
 		equipment.advance(delta)
 	health.shield_guard = false
 	var can_traverse: bool = not input_locked and hurt_left <= 0 and health.parry_left <= 0 and combat.phase == MeleeCombat.Phase.IDLE and dash_left <= 0
-	can_traverse = can_traverse and (equipment == null or equipment.traversal_allowed())
+	can_traverse = can_traverse and (equipment == null or equipment.traversal_allowed() or traversal.assisted_swing)
 	if traversal.step(delta, can_traverse):
 		move_held_seconds = 0.0
 		if is_on_floor():

@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"traversal"
 title = "Đu qua rừng và trèo lên vách"
-hint = "Nhảy và giữ C để bám dây leo. Dùng A/D để đu. Từ dây sát vách, đu về mỏm đá phủ rêu rồi nhấn Space để trèo lên."
+hint = "Nhảy và nhấn C để bám dây leo. Dùng A/D để đu. Từ dây sát vách, đu về mỏm đá phủ rêu rồi nhấn Space để trèo lên."
 required_events = Array[StringName]([&"swing_grip", &"swing_mantle_completed"])
 condition_key = &"traversal_complete"
 checkpoint_title = "Lối vào rừng"

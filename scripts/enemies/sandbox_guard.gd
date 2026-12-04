@@ -2,14 +2,17 @@ class_name SandboxGuard
 extends CharacterBody2D
 
 enum State { PATROL, CHASE, TELEGRAPH, ATTACK, RECOVER, STAGGER, RETURN, DEAD }
+const PATROL_REST := 1.25
 @export var config: EnemyConfig
 @export var target: SandboxPlayer
+@export var patrol_enabled := true
 var coordinator: AttackCoordinator
 @onready var health: HealthComponent = $Health
 @onready var combat: MeleeCombat = $Combat
 var state: State = State.PATROL
 var home: Vector2
 var facing: float = -1.0
+var patrol_direction: float = -1.0
 var timer: float = 0.0
 var shot_number := 0
 var shot: Node2D
@@ -33,6 +36,13 @@ func _ready() -> void:
 	health.died.connect(_died)
 	if target != null:
 		target.health.parried.connect(_parried)
+	match config.role:
+		&"shield", &"ranged":
+			$Visuals.use_tutorial_art(1)
+			$Label.hide()
+		&"beast":
+			$Visuals.use_tutorial_art(2)
+			$Label.hide()
 
 func reset() -> void:
 	clear_projectile()
@@ -43,6 +53,7 @@ func reset() -> void:
 	combat.cancel()
 	state = State.PATROL
 	timer = 0.0
+	patrol_direction = -1.0
 	$Visuals.reset_ground_effects()
 
 func _release_slot() -> void:
@@ -95,6 +106,21 @@ func recovery_duration() -> float:
 func strike_speed() -> float:
 	return config.lunge_speed * (1.20 if is_enraged() else 1.0)
 
+func _patrol() -> void:
+	if not patrol_enabled or config.patrol_distance <= 0.0 or timer > 0.0 or not is_on_floor():
+		return
+	var limit := minf(config.patrol_distance, config.leash_radius)
+	var reached_end := (global_position.x - home.x) * patrol_direction >= limit
+	var hit_wall := is_on_wall() and get_wall_normal().x * patrol_direction < -0.5
+	var ahead := global_position + Vector2(patrol_direction * 20.0, 0.0)
+	var probe := PhysicsRayQueryParameters2D.create(ahead - Vector2(0, 16), ahead + Vector2(0, 24), collision_mask)
+	if reached_end or hit_wall or get_world_2d().direct_space_state.intersect_ray(probe).is_empty():
+		patrol_direction *= -1.0
+		timer = PATROL_REST
+		return
+	facing = patrol_direction
+	velocity.x = facing * config.speed * 0.55
+
 func _physics_process(delta: float) -> void:
 	timer = maxf(0.0, timer - delta)
 	velocity.x = 0.0
@@ -102,24 +128,23 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y += config.gravity * delta
 	var visible_target: bool = _can_see_target()
-	if state != State.DEAD and state != State.RETURN and (global_position.distance_to(home) > config.leash_radius or (target != null and target.global_position.distance_to(home) > config.leash_radius)):
+	var target_in_leash := target != null and target.global_position.distance_to(home) <= config.leash_radius
+	if state not in [State.PATROL, State.DEAD, State.RETURN] and (global_position.distance_to(home) > config.leash_radius or not target_in_leash):
 		combat.cancel()
 		state = State.RETURN
 	match state:
 		State.PATROL:
-			if visible_target:
+			if visible_target and target_in_leash:
 				state = State.CHASE
 			else:
-				if config.patrol_distance > 0.0:
-					if absf(position.x - home.x) > config.patrol_distance:
-						facing = signf(home.x - position.x)
-					velocity.x = facing * config.speed * 0.4
+				_patrol()
 		State.CHASE:
 			if not visible_target:
 				state = State.RETURN
 			else:
-				facing = 1.0 if target.position.x >= position.x else -1.0
-				if absf(target.position.x - position.x) <= config.attack_range and absf(target.position.y - position.y) < 60.0:
+				var offset := target.global_position - global_position
+				facing = 1.0 if offset.x >= 0.0 else -1.0
+				if absf(offset.x) <= config.attack_range and absf(offset.y) < 60.0:
 					if coordinator == null or coordinator.acquire(self):
 						state = State.TELEGRAPH
 						timer = telegraph_duration()
@@ -151,10 +176,12 @@ func _physics_process(delta: float) -> void:
 			if timer <= 0.0:
 				state = State.CHASE
 		State.RETURN:
-			if absf(home.x - position.x) < 4.0:
+			if absf(home.x - global_position.x) < 4.0:
 				state = State.PATROL
+				timer = PATROL_REST
 			else:
-				velocity.x = signf(home.x - position.x) * config.speed
+				facing = signf(home.x - global_position.x)
+				velocity.x = facing * config.speed
 	if state != State.TELEGRAPH and state != State.ATTACK:
 		_release_slot()
 	health.guard_facing = facing

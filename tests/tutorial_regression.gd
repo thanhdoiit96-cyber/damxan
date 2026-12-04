@@ -66,6 +66,8 @@ func _run() -> void:
 	director.queue_free()
 	arena = load("res://scenes/levels/tutorial/guided_tutorial.tscn").instantiate()
 	root.add_child(arena)
+	if arena.story.opened:
+		arena.story.skip_button.pressed.emit()
 	progress = arena.progress
 	await ticks(30)
 	check(not arena.partner.visible and not arena.brute.visible and not arena.tutorial_boss.visible, "later encounters stay inactive during movement lesson")
@@ -108,11 +110,14 @@ func _run() -> void:
 	attack.damage = 999
 	check(not arena.partner.health.receive(attack) and arena.partner.health.current_health == 100, "parry partner cannot be killed before lesson proof")
 	check(arena.partner.visible and not arena.brute.visible, "parry lesson exposes only one partner")
+	var parry_section: TutorialLesson = progress.lesson()
+	check(arena.partner.home.x > parry_section.checkpoint_position.x and arena.partner.home.x < parry_section.gate_x, "parry partner spawns between the checkpoint and the locked gate")
 	var parry := DamageEvent.new()
 	parry.source_id = arena.partner.combat.get_instance_id()
 	arena._parry_proof(parry)
 	await ticks(1)
 	check(progress.lesson().id == &"encounter" and arena.brute.visible, "parry success unlocks mixed encounter")
+	check(arena.brute == arena.get_node("SandboxGuard2") and arena.brute.home.x > parry_section.gate_x and arena.brute.home.x < progress.lesson().gate_x, "authored boar spawns inside the mixed encounter")
 	check(arena.partner.health.invulnerability_left == 0 and arena.partner.coordinator == arena.coordinator, "mixed encounter restores damage and attack coordination")
 	fixture_lesson(5)
 	arena._movement_proof(&"mantle")
@@ -144,10 +149,12 @@ func _run() -> void:
 	threshold.attack_instance_id = 2
 	threshold.damage = 1000
 	arena.tutorial_boss.health.receive(threshold)
-	await ticks(1)
+	await ticks(46)
+	if arena.story.opened:
+		arena.story.skip_button.pressed.emit()
 	check(progress.completed and arena.completion_panel.visible, "boss defeat opens completion panel")
 	check(arena.player.process_mode == Node.PROCESS_MODE_DISABLED, "completion freezes player gameplay")
-	check(root.gui_get_focus_owner() == arena.replay_button, "completion is keyboard accessible")
+	check(root.gui_get_focus_owner() == arena.stream_button, "completion and chapter transition are keyboard accessible")
 	print("Failures: ", failures)
 	arena.queue_free()
 	await process_frame

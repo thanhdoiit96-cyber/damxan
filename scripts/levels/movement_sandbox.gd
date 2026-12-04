@@ -20,6 +20,8 @@ var brute: SandboxGuard
 @onready var pause_label: Label = $HUD/PauseLabel
 
 func _ready() -> void:
+	if recovery_scene_id() == &"laboratory":
+		_read_editable_traversal("LabLayout")
 	pause_menu = preload("res://scripts/ui/pause_menu.gd").new()
 	pause_menu.name = "PauseMenu"
 	add_child(pause_menu)
@@ -29,51 +31,33 @@ func _ready() -> void:
 	_build_training_terrain()
 	_add_boundary($CameraRig.limit_left - 40)
 	_add_boundary(traversal_layout.right_limit)
+	var map_layout := get_node("LabLayout" if recovery_scene_id() == &"laboratory" else "EditTerrain")
 	var dummy: Node2D = preload("res://scenes/enemies/training_dummy.tscn").instantiate()
 	dummy.name = "TrainingDummy"
-	dummy.position = Vector2(320, 900)
+	dummy.position = map_layout.point(^"Actors/TrainingDummy", self)
 	add_child(dummy)
-	_label(Vector2(80, 560), "07 COMBAT: J to attack | R resets dummy")
-	var guard: SandboxGuard = preload("res://scenes/enemies/sandbox_guard.tscn").instantiate()
-	guard.name = "SandboxGuard"
-	guard.position = Vector2(2990, 900)
-	guard.target = player
-	add_child(guard)
-	player.respawned.connect(guard.reset)
-	_label(Vector2(2620, 500), "AI ARENA: J combo | K parry/guard | R retry")
 	_add_traversal_grove()
-	var route_props: Node2D = preload("res://scenes/levels/props/route_props.tscn").instantiate()
-	if not traversal_layout.swing_points.is_empty():
-		route_props.sign_titles[2] = "SWING >"
-		route_props.signs[3].y = traversal_layout.checkpoints[&"canopy_rest"].y
-		route_props.rest_points[2] = traversal_layout.checkpoints[&"grove_rest"]
-		route_props.rest_points[3] = traversal_layout.checkpoints[&"canopy_rest"]
-	_configure_route_props(route_props)
-	add_child(route_props)
+	if recovery_scene_id() == &"laboratory":
+		var guard: SandboxGuard = preload("res://scenes/enemies/sandbox_guard.tscn").instantiate()
+		guard.name = "SandboxGuard"
+		guard.position = map_layout.point(^"Actors/TrailGuard", self)
+		guard.target = player
+		add_child(guard)
+		player.respawned.connect(guard.reset)
+		_setup_lab_instructions()
 	_build_backdrop()
-	_label(Vector2(90, 700), "01 RUN / JUMP / JUMP CUT")
-	_label(Vector2(420, 620), "02 NARROW LEDGE")
-	_label(Vector2(900, 650), "03 COYOTE / BUFFER: 100px GAP")
-	_label(Vector2(1250, 650), "04 LOW CEILING")
-	_label(Vector2(1680, 620), "05 SLOPE / JUMP OVER / WALL DASH")
-	_label(Vector2(2360, 600), "06 MOVING PLATFORM")
 	get_node("/root/RunSession").unlock_scene(recovery_scene_id())
 	if recovery_scene_id() == &"laboratory":
 		call_deferred("_apply_pending_lab_recovery")
 
 func _build_training_terrain() -> void:
-	_add_platform(Rect2(0, 900, 1050, 80))
-	_add_platform(Rect2(1150, 900, 1050, 80))
-	_add_platform(Rect2(2300, 900, 900, 80))
-	_add_platform(Rect2(400, 820, 120, 24))
-	_add_platform(Rect2(650, 740, 64, 24))
-	_add_platform(Rect2(1250, 790, 260, 24), false)
-	_add_platform(Rect2(2050, 836, 40, 64))
-	_add_slope()
+	for bank in $LabLayout/Lessons.get_children():
+		_add_platform(bank.level_rect(self), bank.name != &"LowCeiling")
 	_add_moving_platform()
 
-func _configure_route_props(_route_props: Node2D) -> void:
-	pass
+func _read_editable_traversal(path: NodePath = ^"EditTerrain") -> void:
+	var authoring := get_node(path)
+	traversal_layout = authoring.compose(self, authoring.layout_settings if authoring.layout_settings != null else traversal_layout)
 
 func _build_backdrop() -> void:
 	var backdrop: Node2D = preload("res://scripts/levels/forest_backdrop.gd").new()
@@ -128,8 +112,19 @@ func leave_encounter() -> void:
 
 func _add_traversal_grove() -> void:
 	var swing_course: bool = not traversal_layout.swing_points.is_empty()
+	var authored_banks: Array[Node2D] = []
+	if natural_traversal_art:
+		authored_banks = $EditTerrain.bank_nodes(&"Banks")
 	for index in traversal_layout.platforms.size():
-		var body := _add_platform(traversal_layout.platforms[index], not swing_course)
+		var body: StaticBody2D
+		if natural_traversal_art:
+			body = authored_banks[index] as StaticBody2D
+			if body == null:
+				continue
+			if not swing_course:
+				body.add_to_group("climbable")
+		else:
+			body = _add_platform(traversal_layout.platforms[index], not swing_course)
 		var point: Variant = traversal_layout.swing_exit_platforms.find_key(index)
 		if point != null:
 			body.add_to_group("climbable")
@@ -140,7 +135,6 @@ func _add_traversal_grove() -> void:
 				lip.width = 4.0
 				lip.default_color = SWING_EXIT_COLOR
 				body.add_child(lip)
-	_label(Vector2(3320, 650), "TRAVERSAL GROVE | T: entry checkpoint")
 	if swing_course:
 		player.traversal.swing_points = traversal_layout.swing_points
 		swing_tether = Line2D.new()
@@ -154,30 +148,12 @@ func _add_traversal_grove() -> void:
 			ring.width = 4
 			ring.default_color = SWING_EXIT_COLOR if traversal_layout.swing_exit_platforms.has(index) else Color("e1bd7a")
 			add_child(ring)
-		_label(Vector2(3700, 630), "HOLD C IN THE AIR | A/D SWING | SPACE LEAP")
-		_label(Vector2(5490, 570), "GREEN RING | SWING TOWARD THE LIP | SPACE TO PULL UP")
-		_label(Vector2(5960, 580), "CANOPY EXIT")
-	else:
-		_label(Vector2(3810, 540), "SPACE, release, SPACE: double jump")
-		_label(Vector2(4480, 220), "VINES: hold C | W/S climb | SPACE wall jump")
-		_label(Vector2(4690, 120), "LEDGE: hold C, then W / SPACE to mantle")
-		_label(Vector2(5960, 580), "CANOPY EXIT | upper route + lower recovery path")
-	for id in traversal_layout.checkpoints:
-		if not show_world_checkpoints:
-			break
-		var marker := Node2D.new()
-		marker.position = traversal_layout.checkpoints[id]
-		var pole := Line2D.new()
-		pole.points = PackedVector2Array([Vector2.ZERO, Vector2(0, -72)])
-		pole.width = 3
-		pole.default_color = Color("b5d9ba")
-		marker.add_child(pole)
-		var flag := Polygon2D.new()
-		flag.polygon = PackedVector2Array([Vector2(0, -72), Vector2(36, -62), Vector2(0, -48)])
-		flag.color = Color("6fa99c")
-		marker.add_child(flag)
-		add_child(marker)
-		checkpoint_markers[id] = marker
+	if recovery_scene_id() == &"laboratory":
+		for marker in $LabLayout/Checkpoints.get_children():
+			var flag := marker.get_node_or_null("Flag") as Node2D
+			if flag != null:
+				flag.visible = show_world_checkpoints
+				checkpoint_markers[marker.name] = flag
 
 func start_traversal() -> void:
 	get_node("/root/RunSession").unlock_lab(&"grove")
@@ -220,50 +196,20 @@ func set_paused(value: bool) -> void:
 	get_tree().paused = value
 	pause_label.hide()
 
-func _label(at: Vector2, text: String) -> void:
-	var label := Label.new()
-	label.position = at
-	label.text = text
-	label.add_theme_font_size_override("font_size", 20)
-	add_child(label)
-	get_node("/root/InputBindings").track_label(label)
-
-func _add_slope() -> void:
-	var body := StaticBody2D.new()
-	body.position = Vector2(1680, 900)
-	body.collision_layer = 1
-	body.collision_mask = 2
-	var points := PackedVector2Array([Vector2.ZERO, Vector2(200, -80), Vector2(200, 0)])
-	var collision := CollisionPolygon2D.new()
-	collision.polygon = points
-	body.add_child(collision)
-	var visual := Polygon2D.new()
-	visual.polygon = points
-	visual.color = Color(0.25, 0.43, 0.42)
-	body.add_child(visual)
-	add_child(body)
+func _setup_lab_instructions() -> void:
+	var signs := $LabLayout/Instructions
+	var swing_course := not traversal_layout.swing_points.is_empty()
+	signs.get_node("SwingCourse").visible = swing_course
+	signs.get_node("WallCourse").visible = not swing_course
+	for label in signs.find_children("*", "Label"):
+		get_node("/root/InputBindings").track_label(label)
 
 func _add_moving_platform() -> void:
-	var platform := AnimatableBody2D.new()
-	platform.name = "MovingPlatform"
-	platform.position = Vector2(2450, 780)
-	platform.collision_layer = 1
-	platform.collision_mask = 2
-	platform.process_mode = Node.PROCESS_MODE_PAUSABLE
-	var shape := RectangleShape2D.new()
-	shape.size = Vector2(160, 24)
-	var collider := CollisionShape2D.new()
-	collider.shape = shape
-	platform.add_child(collider)
-	var visual := Polygon2D.new()
-	visual.polygon = PackedVector2Array([Vector2(-80, -12), Vector2(80, -12), Vector2(80, 12), Vector2(-80, 12)])
-	visual.color = Color(0.35, 0.6, 0.75)
-	platform.add_child(visual)
-	add_child(platform)
+	var platform := $LabLayout/Mechanisms/MovingPlatform
 	var tween: Tween = platform.create_tween().set_loops()
 	tween.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	tween.tween_property(platform, "position:x", 2890.0, 3.0)
-	tween.tween_property(platform, "position:x", 2450.0, 3.0)
+	tween.tween_property(platform, "position", $LabLayout/Mechanisms/PlatformEnd.position, 3.0)
+	tween.tween_property(platform, "position", platform.position, 3.0)
 
 func _process(_delta: float) -> void:
 	if swing_tether != null:
@@ -341,15 +287,19 @@ func _add_platform(rect: Rect2, climbable: bool = true) -> StaticBody2D:
 	body.collision_mask = 6
 	if climbable:
 		body.add_to_group("climbable")
+	var art := _terrain_visual(rect, climbable)
+	body.add_child(_platform_collision(rect))
+	body.add_child(art)
+	_terrain_parent().add_child(body)
+	return body
+
+func _platform_collision(rect: Rect2) -> CollisionShape2D:
 	var shape := RectangleShape2D.new()
 	shape.size = rect.size
 	var collider := CollisionShape2D.new()
 	collider.position = rect.size / 2.0
 	collider.shape = shape
-	body.add_child(collider)
-	body.add_child(_terrain_visual(rect, climbable))
-	_terrain_parent().add_child(body)
-	return body
+	return collider
 
 func _terrain_visual(rect: Rect2, climbable: bool) -> Node2D:
 	var visual: Node2D = preload("res://scripts/levels/terrain_piece.gd").new()

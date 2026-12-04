@@ -1,5 +1,6 @@
 extends PanelContainer
 const UI := preload("res://scripts/ui/dam_san_theme.gd")
+const GOAL_MARKER := preload("res://scripts/levels/trail_goal_marker.gd")
 var level: Node
 var heading: Label
 var details: Button
@@ -14,9 +15,6 @@ var goal_marker: Node2D
 
 func _ready() -> void:
 	level = get_parent().get_parent()
-	goal_marker = preload("res://scripts/levels/trail_goal_marker.gd").new()
-	goal_marker.name = "TrailGoalMarker"
-	level.add_child(goal_marker)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := UI.surface(Color("191923b5"), Color("8c6556a8"), 1, 8)
 	style.border_width_right = 2
@@ -119,7 +117,11 @@ func contextual_hint() -> String:
 		return "E: bắt đầu khi sẵn sàng. R: trở về điểm nghỉ."
 	if actor.traversal.mode == TraversalMotor.Mode.SWING:
 		if actor.traversal.swing_has_exit():
+			if actor.traversal.assisted_swing:
+				return "D: đu về mỏm đá phủ rêu. Nhân vật tự bám khi tới tầm."
 			return "Giữ C và dùng D để đu về mỏm đá phủ rêu. Nhân vật tự bám khi tới tầm."
+		if actor.traversal.assisted_swing:
+			return "A/D: đu. Space: bật nhảy. S: thả tay."
 		return "Giữ C và dùng A/D để đu. Nhấn Space để bật nhảy, hoặc thả C để rơi."
 	if actor.traversal.mode == TraversalMotor.Mode.HANG:
 		return "Đã bám mép. Space: trèo lên. S: thả tay."
@@ -133,7 +135,7 @@ func contextual_hint() -> String:
 		if actor.position.x >= 5740:
 			return "Theo đường bên phải đến lối ra và kiểm tra các mục tiêu còn lại."
 		if actor.equipment.state == EquipmentTransition.State.STOWING:
-			return "Đang cất vũ khí. Nhảy và giữ C để bám dây leo."
+			return "Nhảy và nhấn C để bám dây leo. Vũ khí tự cất khi bám."
 		return lesson.hint
 	return lesson.hint
 
@@ -162,8 +164,13 @@ func _process(delta: float) -> void:
 	toast.text = "Đã tới điểm lưu · " + level.checkpoint_title()
 	toast.visible = expanded and toast_left > 0 and level.player.health.current_health > 0 and not progress.completed
 	visible = level.player.health.current_health > 0 and not progress.completed
-	goal_marker.visible = visible and progress.lesson().reach_x >= 0
-	goal_marker.position = Vector2(progress.lesson().reach_x, progress.lesson().floor_y)
+	var next_goal := level.get_node("EditTerrain/Goals").get_node_or_null(NodePath(progress.lesson().id)) as GOAL_MARKER
+	if goal_marker != next_goal:
+		if goal_marker != null:
+			goal_marker.hide()
+		goal_marker = next_goal
+	if goal_marker != null:
+		goal_marker.visible = visible and goal_marker.show_in_game
 	reset_size()
 	position = Vector2(viewport_width - size.x - 24, 24)
 	level.boss_bar.position = Vector2(position.x, position.y + size.y + 12)
@@ -184,6 +191,6 @@ func _compact_hint() -> String:
 		&"combo": return "J: đánh"
 		&"double_jump": return "Space → thả → Space"
 		&"parry": return "K: gạt sát nhịp đòn"
-		&"traversal": return "Đi tiếp tới lối ra" if actor.position.x >= 5740 else "Nhảy và giữ C để bám dây leo"
+		&"traversal": return "Đi tiếp tới lối ra" if actor.position.x >= 5740 else "Nhảy và nhấn C để bám dây leo"
 		&"boss": return "E: bắt đầu" if not level.boss_fight_started else ""
 	return ""

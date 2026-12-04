@@ -1,6 +1,8 @@
+@tool
 extends Node2D
 
 const BAMBOO_ART := preload("res://scripts/levels/bamboo_art.gd")
+const GROWTH := preload("res://scripts/levels/rock_growth.gd")
 
 var course_rect: Rect2
 var rock_material: Texture2D
@@ -11,6 +13,8 @@ var left_exposed := false
 var right_exposed := false
 var mantle_edge := false
 var creek_bridge := false
+var top_profile := PackedVector2Array()
+var faceted_rock := false
 
 func _ready() -> void:
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
@@ -48,6 +52,8 @@ func _draw_bank(size: Vector2, body: Color, shadow: Color, cap: Color) -> void:
 	if rock_material != null:
 		_draw_rock(size, body, shadow)
 		_draw_vertical_fractures(size, rng)
+		if faceted_rock:
+			_draw_rock_ledges(size, rng)
 		_draw_cliff_plants(size, rng)
 		_draw_earthen_lip(size, body, rng)
 	else:
@@ -61,7 +67,12 @@ func _draw_bank(size: Vector2, body: Color, shadow: Color, cap: Color) -> void:
 					draw_rect(Rect2(dot_x, dot_y, rng.randi_range(1, 4) * 4, 4), body.lightened(0.12))
 	if moss_edge != null:
 		var grass_tint := Color("d5cfac") if course_rect.position.x >= 5740.0 else Color.WHITE
-		_draw_moss(size.x, grass_tint)
+		var top := TraversalLayout.bank_top(top_profile, size.x)
+		for i in range(1, top.size()):
+			var segment := top[i] - top[i - 1]
+			draw_set_transform(top[i - 1], segment.angle())
+			_draw_moss(segment.length(), grass_tint, top[i - 1].x)
+		draw_set_transform(Vector2.ZERO)
 		return
 	draw_rect(Rect2(0, 0, size.x, 4), cap)
 	draw_rect(Rect2(0, 4, size.x, 5), cap.darkened(0.33))
@@ -73,15 +84,21 @@ func _draw_bank(size: Vector2, body: Color, shadow: Color, cap: Color) -> void:
 			draw_rect(Rect2(x + 4, -8, 4, 4), cap.darkened(0.09))
 
 func _draw_rock(size: Vector2, body: Color, shadow: Color) -> void:
-	var silhouette := _bank_profile(0.0, 1.0, size.y, left_exposed)
-	var right := _bank_profile(size.x, -1.0, size.y, right_exposed)
-	right.reverse()
-	silhouette.append_array(right)
+	var silhouette := bank_polygon(size)
 	var uvs := PackedVector2Array()
 	for point in silhouette:
 		uvs.append((course_rect.position + point) / Vector2(490, 670))
 	draw_colored_polygon(silhouette, shadow)
 	draw_polygon(silhouette, PackedColorArray([Color("ede2d5").lerp(body, 0.13)]), uvs, rock_material)
+
+func bank_polygon(size: Vector2) -> PackedVector2Array:
+	var silhouette := _bank_profile(0.0, 1.0, size.y, left_exposed)
+	var right := _bank_profile(size.x, -1.0, size.y, right_exposed)
+	right.reverse()
+	silhouette.append_array(right)
+	for i in range(top_profile.size() - 1, -1, -1):
+		silhouette.append(top_profile[i])
+	return silhouette
 
 func _bank_profile(edge: float, inside: float, depth: float, exposed: bool) -> PackedVector2Array:
 	var points := PackedVector2Array([Vector2(edge, 0)])
@@ -103,6 +120,13 @@ func _bank_profile(edge: float, inside: float, depth: float, exposed: bool) -> P
 	return points
 
 func _draw_earthen_lip(size: Vector2, tint: Color, rng: RandomNumberGenerator) -> void:
+	if not top_profile.is_empty():
+		var top := TraversalLayout.bank_top(top_profile, size.x)
+		var strip := top.duplicate()
+		for i in range(top.size() - 1, -1, -1):
+			strip.append(top[i] + Vector2(0, rng.randf_range(10, 18)))
+		draw_colored_polygon(strip, Color("786044"))
+		return
 	var profile := PackedVector2Array([Vector2(0, 0), Vector2(size.x, 0)])
 	for x in range(int(size.x) - 6, 3, -13):
 		profile.append(Vector2(x, rng.randf_range(6.0, 18.0)))
@@ -144,20 +168,44 @@ func _draw_cliff_plants(size: Vector2, rng: RandomNumberGenerator) -> void:
 		return
 	for x in range(48, int(size.x) - 28, 107):
 		for y in range(104, int(size.y) - 45, 121):
-			if rng.randf() < 0.53:
+			if rng.randf() < 0.69:
 				continue
 			var point := Vector2(x + rng.randf_range(-26, 21), y + rng.randf_range(-25, 33))
 			var width := rng.randf_range(24.0, 53.0)
 			_draw_rock_shrub(point, width, width * 0.72)
 
 func _draw_rock_shrub(anchor: Vector2, width: float, height: float) -> void:
-	draw_line(anchor + Vector2(-width * 0.22, 1), anchor + Vector2(width * 0.20, 0), Color("242e23a8"), 4)
-	draw_texture_rect(cliff_foliage, Rect2(anchor.x - width * 0.5, anchor.y - height * 0.88, width, height), false, Color("9ba385"))
+	var growth := RandomNumberGenerator.new()
+	growth.seed = int((course_rect.position.x + anchor.x) * 173.0 + anchor.y * 37.0)
+	GROWTH.moss(self, anchor, Vector2(1.0, -0.10), width * 0.63, height * 0.23, Color("515e40"), growth)
+	if growth.randf() < 0.57:
+		GROWTH.grass(self, anchor, height * 0.46, growth)
 
-func _draw_moss(width: float, tint: Color) -> void:
+func _draw_rock_ledges(size: Vector2, rng: RandomNumberGenerator) -> void:
+	if size.x < 180.0 or size.y < 230.0:
+		return
+	for y in range(85, int(size.y) - 78, 142):
+		var x := rng.randf_range(66.0, size.x - 98.0)
+		var width := minf(rng.randf_range(70, 182), size.x - x - 48.0)
+		var edge := Vector2(x, y + rng.randf_range(-19, 25))
+		var face := PackedVector2Array([
+			edge, edge + Vector2(width * 0.30, -12), edge + Vector2(width * 0.72, -10),
+			edge + Vector2(width, 2), edge + Vector2(width * 0.82, 31),
+			edge + Vector2(width * 0.32, 57), edge + Vector2(8, 37),
+		])
+		var uvs := PackedVector2Array()
+		for point in face:
+			uvs.append((point + Vector2(y, x * 0.7)) / Vector2(330, 450))
+		draw_colored_polygon(face, Color("33372f"))
+		draw_polygon(face, PackedColorArray([Color("aaa08d")]), uvs, rock_material)
+		draw_polyline(face.slice(0, 4), Color("848071"), 1.5)
+		if cliff_foliage != null and y < 500 and rng.randf() > 0.42:
+			_draw_rock_shrub(face[1].lerp(face[2], 0.54), 38, 26)
+
+func _draw_moss(width: float, tint: Color, local_x: float) -> void:
 	var atlas := moss_edge.get_size()
 	var span := 490.0
-	var offset := fposmod(course_rect.position.x, span)
+	var offset := fposmod(course_rect.position.x + local_x, span)
 	var x := -offset
 	while x < width:
 		var start := maxf(x, 0.0)

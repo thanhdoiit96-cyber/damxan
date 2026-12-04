@@ -12,16 +12,23 @@ func ticks(count: int = 2) -> void:
 		await process_frame
 func run() -> void:
 	var level: Node2D = load("res://scenes/levels/tutorial/guided_tutorial.tscn").instantiate()
+	var unrelated_prop := Node2D.new()
+	level.get_node("EditTerrain/Goals").add_child(unrelated_prop)
 	root.add_child(level)
+	if level.story.opened:
+		level.story.skip_button.pressed.emit()
 	level.set_physics_process(false)
 	await ticks()
 	var card: PanelContainer = level.get_node("HUD/Guidance")
 	check(card.visible and not level.course_background.visible, "compact guidance replaces full width debug header")
 	check(card.objective_rows().size() == 1 and card.goal_marker.visible and card.goal_marker.position.x == 260, "move lesson exposes goal marker without new trigger")
 	check(card.goal_marker.get_child_count() == 0 and not card.goal_marker is CollisionObject2D, "goal marker has no collision or trigger")
+	check(unrelated_prop.visible, "goal setup only hides lesson markers")
 	level.progress.furthest_lesson_index = 6
 	level.visit_unlocked_section(&"lesson/traversal")
 	await ticks()
+	var slab := level.get_node("EditTerrain/Props/MossySteppingSlab") as StaticBody2D
+	check(slab.is_visible_in_tree() and not slab.get_node("Collision").disabled, "the stepping slab stays visible and solid")
 	check(card.objective_rows().size() == 3 and not card.objective_rows()[0].done, "Grove shows catch, wall transfer and exit as separate objectives")
 	check(card.objective_rows()[0].active and not card.objective_rows()[1].active and not card.objective_rows()[2].active, "only the current traversal step is emphasized")
 	check(card.objective_labels[0].visible and not card.objective_labels[1].visible and not card.checkpoint.visible, "compact checklist hides inactive steps and checkpoint details")
@@ -34,7 +41,7 @@ func run() -> void:
 	check(card.objective_rows()[0].done and not card.objective_rows()[1].done and not card.objective_rows()[2].done, "swing proof does not falsely complete wall transfer or exit")
 	check(not card.objective_rows()[0].active and card.objective_rows()[1].active and not card.objective_rows()[2].active, "emphasis advances when the current step completes")
 	level.player.traversal.mode = TraversalMotor.Mode.SWING
-	check(card.contextual_hint().contains("bật nhảy") and card.contextual_hint().contains("thả C"), "swing guidance explains both exits")
+	check(card.contextual_hint().contains("bật nhảy") and card.contextual_hint().contains("thả tay"), "swing guidance explains both exits")
 	level.player.traversal.cancel(false)
 	level._activate_checkpoint(&"grove_rest", level.traversal_layout.checkpoints[&"grove_rest"])
 	await ticks()

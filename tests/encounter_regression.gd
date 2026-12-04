@@ -34,6 +34,15 @@ func _run() -> void:
 	guard = sandbox.get_node("SandboxGuard")
 	await ticks(30)
 	check(not sandbox.has_node("SandboxBrute"), "mixed encounter remains opt-in")
+	var walked_left := false
+	var rested := false
+	var walked_right := false
+	for i in range(190):
+		await ticks(1)
+		walked_left = walked_left or guard.velocity.x < 0.0
+		rested = rested or (walked_left and guard.velocity.x == 0.0 and guard.timer > 0.0)
+		walked_right = walked_right or (rested and guard.velocity.x > 0.0)
+	check(walked_left and rested and walked_right and guard.state == SandboxGuard.State.PATROL, "guard walks, rests and reverses while the player is far away")
 	sandbox.start_encounter()
 	brute = sandbox.brute
 	check(brute.health.max_health == 140 and brute.combat.attack.damage == 25, "brute scene has distinct health and damage")

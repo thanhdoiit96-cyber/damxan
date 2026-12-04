@@ -6,11 +6,7 @@ const GUARD := preload("res://scenes/enemies/sandbox_guard.tscn")
 const SHIELD := preload("res://data/enemies/trail_shield.tres")
 const ARCHER := preload("res://data/enemies/trail_archer.tres")
 const CHECKPOINT_NAMES := {&"entry": "Cổng đá", &"watch": "Bờ trên", &"ledge": "Gốc cây bên vách", &"outlook": "Sống đá"}
-const OUTLOOK := Vector2(6290, 742)
 
-@export var rock_art: Texture2D
-@export var moss_art: Texture2D
-@export var fern_art: Texture2D
 var checkpoint: StringName = &"entry"
 var guards: Array[SandboxGuard] = []
 var watch_gate: StaticBody2D
@@ -22,8 +18,13 @@ var story: STORY
 var objective_panel: PanelContainer
 var objective: Label
 var session: Node
+var clue_trigger_x: float
 
 func _ready() -> void:
+	_read_editable_traversal()
+	clue_trigger_x = $EditTerrain.point(^"Gates/ClueTrigger", self).x
+	var finish := $EditTerrain/Gates/Finish
+	traversal_layout.finish_region = Rect2(to_local(finish.global_position), finish.area_size)
 	session = get_node("/root/RunSession")
 	var continuing: bool = not session.stream_state.is_empty()
 	checkpoint = session.stream_state.get("checkpoint", &"entry")
@@ -33,24 +34,28 @@ func _ready() -> void:
 	clue_seen = checkpoint != &"entry"
 	start_position = traversal_layout.entry_position
 	$CameraRig.limit_right = traversal_layout.right_limit
+	$CameraRig.limit_left = traversal_layout.left_limit
 	$CameraRig.limit_bottom = traversal_layout.bottom_limit
-	$CameraRig.fall_stop_y = 1045.0
-	_add_boundary(-40)
+	$CameraRig.fall_stop_y = traversal_layout.fall_stop_y
+	player.traversal.assisted_swing = true
+	_add_boundary(traversal_layout.left_limit - 40)
 	_add_boundary(traversal_layout.right_limit)
 	_add_traversal_grove()
 	$StreamScenery.rings = traversal_layout.swing_points
-	$LandscapeTrim.set_banks(traversal_layout.platforms)
+	$StreamScenery.build_trees(traversal_layout)
+	$LandscapeTrim.set_banks(traversal_layout.platforms, traversal_layout)
 	$StreamScenery.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_build_near_layers()
 	watch_gate = preload("res://scripts/levels/lesson_gate.gd").new()
-	watch_gate.position.x = 4070.0
-	watch_gate.floor_y = 850.0
+	var gate_point: Vector2 = $EditTerrain.point(^"Gates/WatchGate", self)
+	watch_gate.position.x = gate_point.x
+	watch_gate.floor_y = gate_point.y
 	add_child(watch_gate)
 	coordinator = AttackCoordinator.new()
 	coordinator.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(coordinator)
-	_add_guard(SHIELD, Vector2(2920, 850), 0)
-	_add_guard(ARCHER, Vector2(3378, 800), 1)
+	_add_guard(SHIELD, $EditTerrain.point(^"Actors/ShieldGuard", self), 0)
+	_add_guard(ARCHER, $EditTerrain.point(^"Actors/Archer", self), 1)
 	player.respawned.connect(_reset_watch)
 	player.movement_event.connect(_on_movement)
 	$FailureMenu.allow_choose_area = false
@@ -61,7 +66,7 @@ func _ready() -> void:
 	story = STORY.new()
 	add_child(story)
 	story.finished.connect(func() -> void: set_paused(false))
-	player.spawn_position = OUTLOOK if complete else traversal_layout.checkpoints.get(checkpoint, start_position)
+	player.spawn_position = traversal_layout.checkpoints.get(checkpoint, start_position)
 	player.respawn()
 	if not continuing:
 		_show_story("Theo dấu bên suối", [
@@ -78,8 +83,6 @@ func _add_guard(config: EnemyConfig, at: Vector2, slot: int) -> void:
 	actor.target = player
 	actor.coordinator = coordinator
 	add_child(actor)
-	actor.get_node("Visuals").use_tutorial_art(1)
-	actor.get_node("Label").hide()
 	guards.append(actor)
 
 func _reset_watch() -> void:
@@ -94,50 +97,12 @@ func _reset_watch() -> void:
 	watch_gate.set_open(watch_clear)
 
 func _build_near_layers() -> void:
-	var mist := ColorRect.new()
-	var fog := ShaderMaterial.new()
-	fog.shader = preload("res://scripts/levels/tutorial_ravine_mist.gdshader")
-	fog.set_shader_parameter("veil_strength", 0.47)
-	mist.material = fog
-	mist.position.y = 1018.0
-	mist.size = Vector2(6600, 480)
-	mist.z_index = -1
-	mist.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(mist)
-	var flora := preload("res://scripts/levels/tutorial_flora.gd").new()
-	flora.fern = fern_art
-	flora.banks.assign(traversal_layout.platforms)
-	flora.saplings = PackedVector2Array([Vector2(742, 904), Vector2(1730, 946), Vector2(2570, 850), Vector2(5270, 755), Vector2(5980, 742)])
-	flora.butterfly_sites = PackedVector2Array([Vector2(955, 902), Vector2(1892, 850), Vector2(5380, 704)])
-	add_child(flora)
+	$GroundFlora.banks.assign(traversal_layout.platforms)
+	$GroundFlora.layout = traversal_layout
+	$GroundFlora.queue_redraw()
 
 func _terrain_parent() -> Node2D:
 	return $Terrain
-
-func _terrain_visual(rect: Rect2, _climbable: bool) -> Node2D:
-	var art := preload("res://scripts/levels/tutorial_terrain.gd").new()
-	art.course_rect = rect
-	art.rock_material = rock_art
-	art.moss_edge = moss_art
-	art.cliff_foliage = fern_art
-	art.creek_bridge = rect.size.y <= 32.0
-	art.left_exposed = true
-	art.right_exposed = true
-	for bank in traversal_layout.platforms:
-		if bank.size.y < 100.0:
-			continue
-		if is_equal_approx(bank.end.x, rect.position.x):
-			art.left_exposed = false
-		if is_equal_approx(bank.position.x, rect.end.x):
-			art.right_exposed = false
-	for index in traversal_layout.swing_exit_platforms.values():
-		if traversal_layout.platforms[index] == rect:
-			art.mantle_edge = true
-	art.z_index = -2
-	return art
-
-func _label(_at: Vector2, _text: String) -> void:
-	pass
 
 func _build_objective() -> void:
 	for item in $HUD.get_children():
@@ -163,7 +128,7 @@ func _style_objective() -> void:
 func _physics_process(_delta: float) -> void:
 	if complete or watch_gate == null or get_tree().paused or player.health.current_health <= 0.0:
 		return
-	if player.is_on_floor() and not clue_seen and player.position.x >= 1050:
+	if player.is_on_floor() and not clue_seen and player.position.x >= clue_trigger_x:
 		clue_seen = true
 		_show_story("Dấu của Hơ Nhị", [["Đăm Săn", "Mảnh vải này của Hơ Nhị. Dấu chân đi tiếp qua cầu, lên bờ cao."]], "Qua cầu")
 		return
@@ -172,14 +137,16 @@ func _physics_process(_delta: float) -> void:
 		watch_gate.set_open(true)
 	if not player.is_on_floor():
 		return
-	if checkpoint == &"entry" and player.position.x >= 2390 and player.position.x < 2800:
+	var watch_x: float = traversal_layout.checkpoints[&"watch"].x
+	var ledge_x: float = traversal_layout.checkpoints[&"ledge"].x
+	if checkpoint == &"entry" and player.position.x >= watch_x - 10 and player.position.x < watch_x + 400:
 		_checkpoint(&"watch")
-	if watch_clear and checkpoint != &"ledge" and player.position.x >= 4240:
+	if watch_clear and checkpoint != &"ledge" and player.position.x >= ledge_x - 60:
 		_checkpoint(&"ledge")
 	if watch_clear and mantle_done and traversal_layout.finish_region.has_point(player.position):
 		complete = true
 		checkpoint = &"outlook"
-		player.spawn_position = OUTLOOK
+		player.spawn_position = traversal_layout.checkpoints[&"outlook"]
 		store_recovery_state()
 		_show_story("Buôn bên kia thung lũng", [
 			["Người kể", "Qua vòm lá cuối cùng, những mái nhà dài hiện ra bên kia thung lũng."],
@@ -207,10 +174,17 @@ func _process(_delta: float) -> void:
 		objective.text = "Vượt qua hai lính canh"
 	elif not watch_clear:
 		objective.text = "Qua cầu tre và lên bờ cao"
+	elif not mantle_done and player.position.x < 4430:
+		objective.text = "Men theo bờ suối tới dây leo"
 	elif not mantle_done and player.position.x > 4900:
 		objective.text = get_node("/root/InputBindings").hint("Cần bám mép đá · R về điểm lưu")
 	elif not mantle_done:
-		objective.text = get_node("/root/InputBindings").hint("Giữ C để đu · Space để lên mép đá")
+		var instruction := "Space nhảy · C bắt dây"
+		if player.traversal.mode == TraversalMotor.Mode.SWING:
+			instruction = "D đu về phía vách"
+		elif player.traversal.mode == TraversalMotor.Mode.HANG:
+			instruction = "Space lên mép đá · S thả tay"
+		objective.text = get_node("/root/InputBindings").hint(instruction)
 	else:
 		objective.text = "Lên sống đá nhìn về phía buôn"
 	objective_panel.reset_size()

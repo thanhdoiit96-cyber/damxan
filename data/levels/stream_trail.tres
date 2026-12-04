@@ -5,9 +5,6 @@
 [resource]
 script = ExtResource("1")
 entry_position = Vector2(294, 860)
-platforms = Array[Rect2]([Rect2(0, 860, 505, 670), Rect2(505, 904, 310, 620), Rect2(815, 946, 435, 578), Rect2(1250, 946, 280, 24), Rect2(1530, 946, 240, 575), Rect2(1770, 898, 230, 626), Rect2(2000, 850, 1275, 680), Rect2(3275, 800, 245, 728), Rect2(3520, 850, 660, 680), Rect2(4180, 860, 450, 670), Rect2(4840, 755, 720, 770), Rect2(5560, 789, 280, 735), Rect2(5840, 742, 760, 790), Rect2(4610, 930, 82, 44)])
-swing_points = PackedVector2Array(4763, 675)
-swing_exit_platforms = Dictionary[int, int]({0: 10})
 checkpoints = {&"entry": Vector2(294, 860), &"watch": Vector2(2400, 850), &"ledge": Vector2(4300, 860)}
 finish_region = Rect2(6260, 736, 260, 14)
 right_limit = 6600

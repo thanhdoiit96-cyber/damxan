@@ -1,28 +1,35 @@
+@tool
 extends Node2D
 
 const BUTTERFLY := preload("res://scripts/levels/tutorial_butterfly.gd")
 
 @export var fern: Texture2D
+@export var automatic_ground_cover := true
+@export_range(0.25, 3.0, 0.05) var plant_spacing := 1.0
 var banks: Array[Rect2] = []
+var layout: TraversalLayout
 var tree_feet := PackedVector2Array()
-var saplings := PackedVector2Array([Vector2(867, 862), Vector2(1555, 855), Vector2(2110, 900), Vector2(3345, 900), Vector2(4320, 900), Vector2(5260, 860)])
-var butterfly_sites := PackedVector2Array([Vector2(735, 816), Vector2(1500, 783), Vector2(3410, 848), Vector2(4260, 852), Vector2(5140, 817)])
+@export var saplings := PackedVector2Array([Vector2(867, 862), Vector2(1555, 855), Vector2(2110, 900), Vector2(3345, 900), Vector2(4320, 900), Vector2(5260, 860)])
+@export var butterfly_sites := PackedVector2Array([Vector2(735, 816), Vector2(1500, 783), Vector2(3410, 848), Vector2(4260, 852), Vector2(5140, 817)])
 
 func _ready() -> void:
 	# The feet of these plants are authored in world coordinates.
 	z_index = -1
+	if Engine.is_editor_hint() or has_node("Butterflies"):
+		return
 	for at in butterfly_sites:
 		var butterfly := BUTTERFLY.new()
 		butterfly.position = at
 		add_child(butterfly)
 
 func _draw() -> void:
-	for bank in banks:
-		if bank.size.y < 150.0:
-			continue
-		_plant_bank(bank)
-	for at in saplings:
-		_draw_sapling(at)
+	if automatic_ground_cover:
+		for bank in banks:
+			if bank.size.y >= 150.0:
+				_plant_bank(bank)
+	if not has_node("Saplings"):
+		for at in saplings:
+			_draw_sapling(Vector2(at.x, layout.surface_y(at)) if layout != null else at)
 	for foot in tree_feet:
 		_draw_roots(foot)
 
@@ -40,13 +47,14 @@ func _plant_bank(bank: Rect2) -> void:
 	rng.seed = int(bank.position.x) * 17 + 140
 	var x := bank.position.x + 44.0
 	while x < bank.end.x - 43.0:
-		var at := Vector2(x, bank.position.y + 2)
+		var ground := layout.surface_y(Vector2(x, bank.position.y)) if layout != null else bank.position.y
+		var at := Vector2(x, ground + 2)
 		_draw_grass(at, rng)
 		if rng.randf() < 0.62:
 			_draw_shrub(at, rng.randf_range(30, 58), rng.randf_range(14, 29))
 		if rng.randf() < 0.66:
 			_draw_flowers(at + Vector2(19, -1), rng)
-		x += rng.randf_range(90, 154)
+		x += rng.randf_range(90, 154) * plant_spacing
 
 func _draw_shrub(at: Vector2, width: float, height: float) -> void:
 	if fern == null:

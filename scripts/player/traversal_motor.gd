@@ -6,6 +6,8 @@ const SWING_APPROACH_RADIUS: float = 190.0
 const SWING_CATCH_RADIUS: float = 126.0
 const SWING_HAND_HEIGHT: float = 58.0
 const SWING_MAX_LENGTH: float = 88.0
+const ASSISTED_GRAB_BUFFER: float = 0.48
+const ASSISTED_SWING_RADIUS: float = 148.0
 var mode: Mode = Mode.FREE
 var actor: CharacterBody2D
 var config: MovementConfig
@@ -31,6 +33,8 @@ var released_swing_point: int = -1
 var swing_length: float = 0.0
 var swing_angle: float = 0.0
 var swing_speed: float = 0.0
+var assisted_swing := false
+var grab_buffer_left := 0.0
 
 func _ready() -> void:
 	actor = get_parent()
@@ -48,6 +52,7 @@ func cancel(with_delay: bool = true) -> void:
 	mantle_elapsed = 0.0
 	jump_lock_left = 0.0
 	blocked_left = 0.0
+	grab_buffer_left = 0.0
 	regrab_left = config.regrab_seconds if with_delay else 0.0
 	require_release = Input.is_action_pressed("grab")
 
@@ -109,7 +114,9 @@ func _step_swing(delta: float, allowed: bool, grabbing: bool) -> bool:
 			return false
 		if not grabbing or require_release or regrab_left > 0.0:
 			return false
-		var index: int = nearby_swing_point(SWING_CATCH_RADIUS)
+		if assisted_swing and _try_mapped_ledge():
+			return true
+		var index := nearby_swing_point(ASSISTED_SWING_RADIUS if assisted_swing else SWING_CATCH_RADIUS)
 		if index < 0 or index == released_swing_point:
 			return false
 		var hand: Vector2 = swing_hand_position()
@@ -122,6 +129,7 @@ func _step_swing(delta: float, allowed: bool, grabbing: bool) -> bool:
 		swing_speed = actor.velocity.dot(Vector2(cos(swing_angle), -sin(swing_angle))) / swing_length
 		active_swing_point = index
 		mode = Mode.SWING
+		_secure_assisted_grip()
 		actor.buffer_left = 0.0
 		actor.coyote_left = 0.0
 		actor.movement_event.emit(&"swing_grip")
@@ -129,7 +137,7 @@ func _step_swing(delta: float, allowed: bool, grabbing: bool) -> bool:
 	var axis: float = Input.get_axis("move_left", "move_right")
 	if grabbing and _try_swing_exit(axis):
 		return true
-	if not grabbing or launch:
+	if not grabbing or launch or (assisted_swing and Input.is_action_pressed("climb_down")):
 		var travel: float = signf(swing_speed) if absf(swing_speed) > 0.1 else actor.facing
 		cancel()
 		jump_lock_left = config.wall_jump_lock_seconds
@@ -153,6 +161,22 @@ func _step_swing(delta: float, allowed: bool, grabbing: bool) -> bool:
 			actor.velocity = Vector2.ZERO
 	return true
 
+func _try_mapped_ledge() -> bool:
+	var axis := Input.get_axis("move_left", "move_right")
+	direction = actor.facing if is_zero_approx(axis) else signf(axis)
+	for target in swing_exits.values():
+		if is_instance_valid(target) and _try_ledge(target):
+			_secure_assisted_grip()
+			return true
+	return false
+
+func _secure_assisted_grip() -> void:
+	if not assisted_swing:
+		return
+	grab_buffer_left = 0.0
+	if actor.equipment != null:
+		actor.equipment.secure_for_grip()
+
 func body_clear(at: Vector2) -> bool:
 	var query := PhysicsShapeQueryParameters2D.new()
 	query.shape = body_collider.shape
@@ -172,7 +196,8 @@ func _try_ledge(target: StaticBody2D = null) -> bool:
 	var side: Dictionary = _ray(Vector2(origin.x, top.position.y + 8), Vector2(origin.x + direction * (half_width + 26), top.position.y + 8))
 	if not _grippable(side) or side.collider != top.collider or side.normal.x * direction > -0.8:
 		return false
-	var destination := Vector2(side.position.x - direction * (half_width + 2), top.position.y + config.hang_hand_height)
+	var grip_margin := 5.0 if assisted_swing else 2.0
+	var destination := Vector2(side.position.x - direction * (half_width + grip_margin), top.position.y + config.hang_hand_height)
 	if not body_clear(destination) or actor.test_move(actor.global_transform, destination - origin):
 		return false
 	surface = side.collider
@@ -207,6 +232,11 @@ func step(delta: float, allowed: bool) -> bool:
 	var grabbing: bool = Input.is_action_pressed("grab")
 	if not grabbing:
 		require_release = false
+	if assisted_swing:
+		grab_buffer_left = maxf(0.0, grab_buffer_left - delta)
+		if allowed and Input.is_action_just_pressed("grab") and not require_release:
+			grab_buffer_left = ASSISTED_GRAB_BUFFER
+		grabbing = grabbing or grab_buffer_left > 0.0 or mode == Mode.SWING
 	if not swing_points.is_empty() and mode in [Mode.FREE, Mode.SWING]:
 		return _step_swing(delta, allowed, grabbing)
 	if not allowed:

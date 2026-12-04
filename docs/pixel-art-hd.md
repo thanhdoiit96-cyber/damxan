@@ -2,6 +2,12 @@
 
 **Đã chốt** phong cách Pixel-art HD và animation theo từng khung sprite. Prototype có sprite PNG hai hướng cho đứng, đi, chạy, nhảy, tiếp đất và leo.
 
+## Lính bị tiêu diệt ngoài Tutorial
+
+Lính khiên và lính cung dùng [atlas ngã chết](../assets/sprites/campaign-soldier-deaths.png) từ Màn 1. Mỗi hàng có ba tư thế mất thăng bằng, đổ người và nằm bất động. Cổng chờ hết hoạt ảnh hạ gục trước khi mở. Lính tập trong Tutorial tiếp tục dùng tư thế quỳ.
+
+Atlas được tạo bằng ImageGen tích hợp với ảnh lính hiện có làm mẫu. Yêu cầu giữ trang phục và vũ khí, mỗi hàng dành cho một loại lính, nhân vật ngã ngửa dần về phía sau và nằm hẳn xuống ở khung cuối. Các tư thế được tách riêng trên nền trong suốt để cắt thành sprite.
+
 ## Đứng cầm dao và khiên v04
 
 [Atlas idle](../assets/sprites/player/dam-san-idle-v04.png) có bốn ô **64 × 80 px** mỗi hướng. V03 nâng sáng dải màu da. Chu kỳ thở nhẹ lặp sau **1,2 giây**. Hai hướng dùng hai hàng riêng để dao luôn ở tay trái và khiên ở tay phải. Nhấn **F5**, vào tutorial rồi để nhân vật đứng tại chỗ để xem chu kỳ.

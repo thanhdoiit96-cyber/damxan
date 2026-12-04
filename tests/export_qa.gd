@@ -36,7 +36,7 @@ func run() -> void:
 		check(controls.load_bindings() == OK and controls.label(&"jump") == "H", "export loads custom keyboard binding")
 	var level: Node2D = load("res://scenes/levels/tutorial/guided_tutorial.tscn").instantiate()
 	get_tree().root.add_child(level)
-	check(level.player != null and level.get_node("RouteProps") != null, "export contains player and route props")
+	check(level.player != null and level.has_node("EditTerrain/Goals/move"), "export contains player and authored lesson goals")
 	check(level.partner.get_node("Visuals").role == &"guard" and level.tutorial_boss.get_node("Visuals").role == &"boss", "export contains opponent visuals")
 	if writing:
 		level.progress.furthest_lesson_index = 5

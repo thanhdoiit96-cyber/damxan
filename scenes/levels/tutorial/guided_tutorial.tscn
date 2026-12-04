@@ -1,79 +1,1658 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene format=3 uid="uid://b6webr15g15ne"]
+
 [ext_resource type="PackedScene" path="res://scenes/levels/sandbox/movement_sandbox.tscn" id="1"]
-[ext_resource type="Script" path="res://scripts/levels/guided_tutorial.gd" id="2"]
+[ext_resource type="Script" uid="uid://bsjerml3ld11g" path="res://scripts/levels/guided_tutorial.gd" id="2"]
 [ext_resource type="Resource" path="res://data/tutorial/grove_tutorial.tres" id="3"]
-[ext_resource type="Script" path="res://scripts/player/equipment_transition.gd" id="equipment"]
-[ext_resource type="Resource" path="res://data/levels/tutorial_swing_grove.tres" id="swing_layout"]
-[ext_resource type="Script" path="res://scripts/levels/tutorial_parallax.gd" id="parallax"]
-[ext_resource type="Script" path="res://scripts/levels/tutorial_flora.gd" id="flora"]
-[ext_resource type="Texture2D" path="res://assets/levels/tutorial/distant-ridges.png" id="ridges"]
-[ext_resource type="Texture2D" path="res://assets/levels/shared/basalt-columns.png" id="rock"]
-[ext_resource type="Texture2D" path="res://assets/levels/stream_trail/rapids.png" id="rapids"]
-[ext_resource type="Texture2D" path="res://assets/levels/tutorial/moss-edge.png" id="moss"]
-[ext_resource type="Texture2D" path="res://assets/levels/tutorial/midground-canopy.png" id="canopy"]
-[ext_resource type="Texture2D" path="res://assets/levels/tutorial/midground-waterfall.png" id="waterfall"]
-[ext_resource type="Texture2D" path="res://assets/levels/tutorial/foreground-ferns.png" id="ferns"]
-[ext_resource type="Texture2D" path="res://assets/levels/tutorial/swing-tree-v2.png" id="tree"]
-[ext_resource type="Texture2D" path="res://assets/levels/tutorial/trail-longhouse.png" id="longhouse"]
-[ext_resource type="Texture2D" path="res://assets/levels/tutorial/trail-gate.png" id="gate"]
-[ext_resource type="Shader" path="res://scripts/levels/tutorial_ravine_mist.gdshader" id="mist"]
-[ext_resource type="Script" path="res://scripts/levels/landscape_trim.gd" id="trim"]
+[ext_resource type="PackedScene" path="res://scenes/levels/props/flowing_waterfall.tscn" id="36_6lsv6"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/sandbox_guard.tscn" id="38_6lsv6"]
+[ext_resource type="Resource" path="res://data/enemies/trail_archer.tres" id="39_dd1my"]
+[ext_resource type="Shader" uid="uid://da0dm8vx3edwn" path="res://scripts/levels/tutorial_vista_fade.gdshader" id="art_vista"]
+[ext_resource type="Texture2D" uid="uid://dxie1f7kygol4" path="res://assets/levels/shared/bamboo-clump.png" id="bamboo"]
+[ext_resource type="Texture2D" uid="uid://d1qwgwls5ceji" path="res://assets/levels/tutorial/midground-canopy.png" id="canopy"]
+[ext_resource type="Shader" uid="uid://cl6dw7fmgoiy2" path="res://scripts/levels/drifting_wisps.gdshader" id="cloud_shader"]
+[ext_resource type="Resource" path="res://data/enemies/trail_beast.tres" id="course_beast"]
+[ext_resource type="Resource" path="res://data/bosses/trail_beast.tres" id="course_boss"]
+[ext_resource type="Resource" path="res://data/enemies/trail_shield.tres" id="course_shield"]
+[ext_resource type="Script" uid="uid://w6drqd7jit0f" path="res://scripts/levels/editable_terrain_piece.gd" id="edit_bank"]
+[ext_resource type="Script" uid="uid://cntdwrh3qrb5m" path="res://scripts/levels/editable_swing_point.gd" id="edit_vine"]
+[ext_resource type="Script" uid="uid://ck4vakphhsf4a" path="res://scripts/player/equipment_transition.gd" id="equipment"]
+[ext_resource type="Texture2D" uid="uid://cgpib2f2nhvik" path="res://assets/levels/tutorial/foreground-ferns.png" id="ferns"]
+[ext_resource type="Script" uid="uid://do4r4a2pcwd0v" path="res://scripts/levels/tutorial_flora.gd" id="flora"]
+[ext_resource type="Texture2D" uid="uid://0qrnebgvfvxn" path="res://assets/levels/tutorial/trail-gate.png" id="gate"]
+[ext_resource type="Script" uid="uid://ci5uc25yodu4e" path="res://scripts/levels/trail_goal_marker.gd" id="goal_marker"]
+[ext_resource type="Texture2D" uid="uid://cmy18n17jylq7" path="res://assets/levels/shared/forked-hardwood.png" id="hardwood"]
+[ext_resource type="Texture2D" uid="uid://dfwyme7piu8uu" path="res://assets/levels/tutorial/trail-longhouse.png" id="longhouse"]
+[ext_resource type="Script" uid="uid://bmo3q4cdtvj6l" path="res://scripts/levels/map_layout.gd" id="map_layout"]
+[ext_resource type="Script" uid="uid://duqxehauah7nl" path="res://scripts/levels/editable_map_marker.gd" id="map_marker"]
+[ext_resource type="Script" uid="uid://mwhg4nncoe0v" path="res://scripts/levels/map_sapling.gd" id="map_sapling"]
+[ext_resource type="Script" uid="uid://b6qselu6xbhbu" path="res://scripts/levels/map_sun.gd" id="map_sun"]
+[ext_resource type="Shader" uid="uid://balvne84ejag8" path="res://scripts/levels/tutorial_ravine_mist.gdshader" id="mist"]
+[ext_resource type="Script" uid="uid://dqf2su1ns52tg" path="res://scripts/levels/tutorial_parallax.gd" id="parallax"]
+[ext_resource type="Shader" uid="uid://dkw4abq8oeh7d" path="res://scripts/levels/tutorial_tree_palette.gdshader" id="plant_palette"]
+[ext_resource type="Texture2D" uid="uid://dtrs1oy24cjvl" path="res://assets/levels/stream_trail/rapids.png" id="rapids"]
+[ext_resource type="Texture2D" uid="uid://xgij550s40ui" path="res://assets/levels/tutorial/distant-ridges.png" id="ridges"]
+[ext_resource type="Texture2D" uid="uid://c5iy2v20rrgw8" path="res://assets/levels/shared/basalt-columns.png" id="rock"]
+[ext_resource type="Script" uid="uid://jaborpok1oic" path="res://scripts/levels/scenery_detail.gd" id="scenery_detail"]
+[ext_resource type="Script" uid="uid://ca0dhs311pw5t" path="res://scripts/levels/scenery_vine.gd" id="scenery_vine"]
+[ext_resource type="Resource" uid="uid://bk5wpgoq1peit" path="res://data/levels/tutorial_swing_grove.tres" id="swing_layout"]
+[ext_resource type="Texture2D" uid="uid://dljqws1k3puut" path="res://assets/levels/tutorial/swing-tree-v2.png" id="tree"]
+[ext_resource type="Script" uid="uid://bjbbn0clwbypo" path="res://scripts/levels/landscape_trim.gd" id="trim"]
+[ext_resource type="Script" uid="uid://b1xjq7rlxg2he" path="res://scripts/levels/tutorial_scenery.gd" id="tutorial_scenery"]
+[ext_resource type="Texture2D" uid="uid://dstbsc27cicg0" path="res://assets/levels/tutorial/midground-waterfall-v2.png" id="waterfall"]
+[ext_resource type="Shader" uid="uid://c671qw6vcisst" path="res://scripts/levels/waterfall_flow.gdshader" id="waterfall_flow"]
+
+[sub_resource type="ShaderMaterial" id="CloudBand1"]
+shader = ExtResource("cloud_shader")
+shader_parameter/mist_color = Color(0.933333, 0.882353, 0.811765, 0.313725)
+shader_parameter/drift_time = 0.0
+shader_parameter/world_span = Vector2(8500, 190)
+shader_parameter/speed = 4.5
+shader_parameter/density = -0.025
+shader_parameter/offset_seed = 1.0
+
+[sub_resource type="ShaderMaterial" id="CloudBand2"]
+shader = ExtResource("cloud_shader")
+shader_parameter/mist_color = Color(0.901961, 0.831373, 0.776471, 0.313725)
+shader_parameter/drift_time = 0.0
+shader_parameter/world_span = Vector2(8500, 156)
+shader_parameter/speed = 2.9
+shader_parameter/density = 0.02
+shader_parameter/offset_seed = 9.0
+
+[sub_resource type="ShaderMaterial" id="ArtRidgeFade"]
+shader = ExtResource("art_vista")
+shader_parameter/fog_range = Vector2(0.72, 0.98)
+shader_parameter/side_fade = 1.0
+
+[sub_resource type="ShaderMaterial" id="ArtForestFade"]
+shader = ExtResource("art_vista")
+shader_parameter/fog_range = Vector2(0.42, 0.74)
+shader_parameter/side_fade = 0.0
+
+[sub_resource type="ShaderMaterial" id="CloudBand3"]
+shader = ExtResource("cloud_shader")
+shader_parameter/mist_color = Color(0.647059, 0.745098, 0.690196, 0.341176)
+shader_parameter/drift_time = 0.0
+shader_parameter/world_span = Vector2(8500, 160)
+shader_parameter/speed = -3.4
+shader_parameter/density = 0.1
+shader_parameter/offset_seed = 5.0
+
+[sub_resource type="ShaderMaterial" id="CloudBand4"]
+shader = ExtResource("cloud_shader")
+shader_parameter/mist_color = Color(0.635294, 0.74902, 0.701961, 0.258824)
+shader_parameter/drift_time = 0.0
+shader_parameter/world_span = Vector2(8500, 180)
+shader_parameter/speed = 7.2
+shader_parameter/density = 0.015
+shader_parameter/offset_seed = 27.0
+
+[sub_resource type="ShaderMaterial" id="ArtPlantPalette"]
+shader = ExtResource("plant_palette")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ravine"]
 shader = ExtResource("mist")
+shader_parameter/veil_strength = 0.76
 
-[node name="GuidedTutorial" instance=ExtResource("1")]
+[sub_resource type="ShaderMaterial" id="WaterfallFlow"]
+shader = ExtResource("waterfall_flow")
+shader_parameter/flow_speed = 0.85
+shader_parameter/shimmer = 0.095
+shader_parameter/turbulence = 0.0
+shader_parameter/mist_range = Vector2(0.82, 1.04)
+
+[node name="GuidedTutorial" unique_id=113450611 instance=ExtResource("1")]
 script = ExtResource("2")
 tutorial_flow = ExtResource("3")
-trail_platforms = Array[Rect2]([Rect2(-420, 900, 994, 270), Rect2(628, 862, 422, 328), Rect2(398, 817, 124, 26), Rect2(654, 755, 140, 30), Rect2(1140, 825, 380, 395), Rect2(1520, 855, 420, 365), Rect2(1940, 900, 280, 320), Rect2(1260, 704, 230, 28), Rect2(1700, 734, 183, 30), Rect2(2300, 848, 200, 352), Rect2(2500, 900, 700, 300)])
+course_boss_config = ExtResource("course_boss")
 traversal_layout = ExtResource("swing_layout")
 show_world_checkpoints = false
 natural_traversal_art = true
-rock_material = ExtResource("rock")
-rapids_art = ExtResource("rapids")
-moss_edge = ExtResource("moss")
-swing_tree = ExtResource("tree")
-longhouse_art = ExtResource("longhouse")
-destination_gate_art = ExtResource("gate")
-cliff_foliage = ExtResource("ferns")
 
-[node name="DistantScenery" type="Node2D" parent="."]
+[node name="Equipment" type="Node" parent="Player" index="6" unique_id=1088779727]
+script = ExtResource("equipment")
+use_gameplay_loadout = true
+
+[node name="DistantScenery" type="Node2D" parent="." index="6" unique_id=531269274]
+z_index = -100
 script = ExtResource("parallax")
 distant_ridges = ExtResource("ridges")
 
-[node name="MidgroundScenery" type="Node2D" parent="."]
+[node name="Artwork" type="Node2D" parent="DistantScenery" index="0" unique_id=862625633]
+
+[node name="Sun" type="Marker2D" parent="DistantScenery/Artwork" index="0" unique_id=1733520272]
+position = Vector2(1710, 255)
+script = ExtResource("map_sun")
+
+[node name="HighCloud" type="ColorRect" parent="DistantScenery/Artwork" index="1" unique_id=1809750835]
+material = SubResource("CloudBand1")
+offset_left = -1700.0
+offset_top = 77.0
+offset_right = 6800.0
+offset_bottom = 267.0
+mouse_filter = 2
+
+[node name="HorizonCloud" type="ColorRect" parent="DistantScenery/Artwork" index="2" unique_id=1186845655]
+material = SubResource("CloudBand2")
+offset_left = -1922.0
+offset_top = 144.0
+offset_right = 6578.0
+offset_bottom = 300.0
+mouse_filter = 2
+
+[node name="Ridge1" type="Sprite2D" parent="DistantScenery/Artwork" index="3" unique_id=1072718876]
+modulate = Color(0.392157, 0.54902, 0.45098, 1)
+material = SubResource("ArtRidgeFade")
+position = Vector2(-964, 300)
+scale = Vector2(0.893186, 0.870166)
+texture = ExtResource("ridges")
+centered = false
+
+[node name="Ridge2" type="Sprite2D" parent="DistantScenery/Artwork" index="4" unique_id=774445591]
+modulate = Color(0.392157, 0.54902, 0.45098, 1)
+material = SubResource("ArtRidgeFade")
+position = Vector2(526, 240.5001)
+scale = Vector2(0.893186, 0.870166)
+texture = ExtResource("ridges")
+centered = false
+flip_h = true
+
+[node name="Ridge3" type="Sprite2D" parent="DistantScenery/Artwork" index="5" unique_id=518136232]
+modulate = Color(0.392157, 0.54902, 0.45098, 1)
+material = SubResource("ArtRidgeFade")
+position = Vector2(1949.9999, 455)
+scale = Vector2(0.893186, 0.870166)
+texture = ExtResource("ridges")
+centered = false
+
+[node name="Ridge3" type="Sprite2D" parent="DistantScenery/Artwork/Ridge3" index="0" unique_id=817944189]
+modulate = Color(0.392157, 0.54902, 0.45098, 1)
+material = SubResource("ArtRidgeFade")
+position = Vector2(2277.2417, 75.8476)
+scale = Vector2(0.893186, 0.870166)
+texture = ExtResource("ridges")
+centered = false
+
+[node name="Ridge3" type="Sprite2D" parent="DistantScenery/Artwork/Ridge3/Ridge3" index="0" unique_id=1316824855]
+modulate = Color(0.392157, 0.54902, 0.45098, 1)
+material = SubResource("ArtRidgeFade")
+position = Vector2(2021.8572, -322.24457)
+scale = Vector2(1.554726, 1.7000948)
+texture = ExtResource("ridges")
+centered = false
+
+[node name="Ridge3" type="Sprite2D" parent="DistantScenery/Artwork/Ridge3/Ridge3/Ridge3" index="0" unique_id=239285822]
+modulate = Color(0.392157, 0.54902, 0.45098, 1)
+material = SubResource("ArtRidgeFade")
+position = Vector2(1701.8701, -293.36102)
+scale = Vector2(1.1839682, 1.3251024)
+centered = false
+
+[node name="Ridge4" type="Sprite2D" parent="DistantScenery/Artwork/Ridge3/Ridge3" index="1" unique_id=1840084905]
+modulate = Color(0.392157, 0.54902, 0.45098, 1)
+material = SubResource("ArtRidgeFade")
+position = Vector2(-1682.1655, -148.79712)
+scale = Vector2(0.893186, 0.870166)
+texture = ExtResource("ridges")
+centered = false
+
+[node name="Ridge4" type="Sprite2D" parent="DistantScenery/Artwork/Ridge3" index="1" unique_id=1722774154]
+modulate = Color(0.392157, 0.54902, 0.45098, 1)
+material = SubResource("ArtRidgeFade")
+position = Vector2(3461.7651, 129.47821)
+scale = Vector2(0.893186, 0.870166)
+texture = ExtResource("ridges")
+centered = false
+
+[node name="MidgroundScenery" type="Node2D" parent="." index="7" unique_id=831647299]
+z_index = -80
 script = ExtResource("parallax")
 depth = 1
 forest_canopy = ExtResource("canopy")
-waterfall = ExtResource("waterfall")
 
-[node name="GameplayTerrain" type="Node2D" parent="."]
+[node name="Artwork" type="Node2D" parent="MidgroundScenery" index="0" unique_id=1334098540]
 
-[node name="LandscapeTrim" type="Node2D" parent="."]
+[node name="FarCanopy1" type="Sprite2D" parent="MidgroundScenery/Artwork" index="0" unique_id=140092661]
+modulate = Color(0.67451, 0.74902, 0.643137, 1)
+material = SubResource("ArtForestFade")
+position = Vector2(-1200, 537.5336)
+scale = Vector2(0.428177, 0.808011)
+texture = ExtResource("canopy")
+centered = false
+
+[node name="FarCanopy2" type="Sprite2D" parent="MidgroundScenery/Artwork" index="1" unique_id=631231079]
+modulate = Color(0.67451, 0.74902, 0.643137, 1)
+material = SubResource("ArtForestFade")
+position = Vector2(-600, 467.4165)
+scale = Vector2(0.428177, 0.808011)
+texture = ExtResource("canopy")
+centered = false
+flip_h = true
+
+[node name="FarCanopy3" type="Sprite2D" parent="MidgroundScenery/Artwork" index="2" unique_id=112022421]
+modulate = Color(0.67451, 0.74902, 0.643137, 1)
+material = SubResource("ArtForestFade")
+position = Vector2(0, 510)
+scale = Vector2(0.428177, 0.808011)
+texture = ExtResource("canopy")
+centered = false
+
+[node name="FarCanopy4" type="Sprite2D" parent="MidgroundScenery/Artwork" index="3" unique_id=1885665097]
+modulate = Color(0.67451, 0.74902, 0.643137, 1)
+material = SubResource("ArtForestFade")
+position = Vector2(600, 552.5835)
+scale = Vector2(0.428177, 0.808011)
+texture = ExtResource("canopy")
+centered = false
+flip_h = true
+
+[node name="FarCanopy5" type="Sprite2D" parent="MidgroundScenery/Artwork" index="4" unique_id=1616238145]
+modulate = Color(0.67451, 0.74902, 0.643137, 1)
+material = SubResource("ArtForestFade")
+position = Vector2(1200, 482.4664)
+scale = Vector2(0.428177, 0.808011)
+texture = ExtResource("canopy")
+centered = false
+
+[node name="FarCanopy6" type="Sprite2D" parent="MidgroundScenery/Artwork" index="5" unique_id=690206707]
+modulate = Color(0.67451, 0.74902, 0.643137, 1)
+material = SubResource("ArtForestFade")
+position = Vector2(1800, 485.21915)
+scale = Vector2(0.428177, 0.808011)
+texture = ExtResource("canopy")
+centered = false
+flip_h = true
+
+[node name="FarCanopy7" type="Sprite2D" parent="MidgroundScenery/Artwork" index="6" unique_id=1617776738]
+modulate = Color(0.67451, 0.74902, 0.643137, 1)
+material = SubResource("ArtForestFade")
+position = Vector2(2400, 553.5564)
+scale = Vector2(0.428177, 0.808011)
+texture = ExtResource("canopy")
+centered = false
+
+[node name="FarCanopy8" type="Sprite2D" parent="MidgroundScenery/Artwork" index="7" unique_id=1913880152]
+modulate = Color(0.67451, 0.74902, 0.643137, 1)
+material = SubResource("ArtForestFade")
+position = Vector2(3000, 506.6182)
+scale = Vector2(0.428177, 0.808011)
+texture = ExtResource("canopy")
+centered = false
+flip_h = true
+
+[node name="FarCanopy9" type="Sprite2D" parent="MidgroundScenery/Artwork" index="8" unique_id=50566511]
+modulate = Color(0.67451, 0.74902, 0.643137, 1)
+material = SubResource("ArtForestFade")
+position = Vector2(3639.0002, 485.00003)
+scale = Vector2(0.428177, 0.808011)
+texture = ExtResource("canopy")
+centered = false
+
+[node name="FarCanopy10" type="Sprite2D" parent="MidgroundScenery/Artwork" index="9" unique_id=1650925979]
+modulate = Color(0.67451, 0.74902, 0.643137, 1)
+material = SubResource("ArtForestFade")
+position = Vector2(4200, 540.1306)
+scale = Vector2(0.428177, 0.808011)
+texture = ExtResource("canopy")
+centered = false
+flip_h = true
+
+[node name="FarCanopy11" type="Sprite2D" parent="MidgroundScenery/Artwork" index="10" unique_id=424780170]
+modulate = Color(0.67451, 0.74902, 0.643137, 1)
+material = SubResource("ArtForestFade")
+position = Vector2(4800, 531.88794)
+scale = Vector2(0.428177, 0.808011)
+texture = ExtResource("canopy")
+centered = false
+
+[node name="CanopyMist" type="ColorRect" parent="MidgroundScenery/Artwork" index="11" unique_id=2071569733]
+material = SubResource("CloudBand3")
+offset_left = -1200.0
+offset_top = 715.0
+offset_right = 7300.0
+offset_bottom = 875.0
+mouse_filter = 2
+
+[node name="NearCanopy1" type="Sprite2D" parent="MidgroundScenery/Artwork" index="12" unique_id=201065814]
+modulate = Color(0.509804, 0.592157, 0.462745, 1)
+material = SubResource("ArtForestFade")
+position = Vector2(-1090, 723.2044)
+scale = Vector2(0.455801, 0.766575)
+texture = ExtResource("canopy")
+centered = false
+
+[node name="NearCanopy2" type="Sprite2D" parent="MidgroundScenery/Artwork" index="13" unique_id=980812113]
+modulate = Color(0.509804, 0.592157, 0.462745, 1)
+material = SubResource("ArtForestFade")
+position = Vector2(-330, 815)
+scale = Vector2(0.455801, 0.766575)
+texture = ExtResource("canopy")
+centered = false
+flip_h = true
+
+[node name="NearCanopy3" type="Sprite2D" parent="MidgroundScenery/Artwork" index="14" unique_id=700829232]
+modulate = Color(0.509804, 0.592157, 0.462745, 1)
+material = SubResource("ArtForestFade")
+position = Vector2(430, 723.2044)
+scale = Vector2(0.455801, 0.766575)
+texture = ExtResource("canopy")
+centered = false
+
+[node name="NearCanopy4" type="Sprite2D" parent="MidgroundScenery/Artwork" index="15" unique_id=2093559025]
+modulate = Color(0.509804, 0.592157, 0.462745, 1)
+material = SubResource("ArtForestFade")
+position = Vector2(1190, 724.0941)
+scale = Vector2(0.455801, 0.766575)
+texture = ExtResource("canopy")
+centered = false
+flip_h = true
+
+[node name="NearCanopy5" type="Sprite2D" parent="MidgroundScenery/Artwork" index="16" unique_id=193691635]
+modulate = Color(0.509804, 0.592157, 0.462745, 1)
+material = SubResource("ArtForestFade")
+position = Vector2(1950, 814.9914)
+scale = Vector2(0.455801, 0.766575)
+texture = ExtResource("canopy")
+centered = false
+
+[node name="NearCanopy6" type="Sprite2D" parent="MidgroundScenery/Artwork" index="17" unique_id=80004339]
+modulate = Color(0.509804, 0.592157, 0.462745, 1)
+material = SubResource("ArtForestFade")
+position = Vector2(2104, 532)
+scale = Vector2(0.455801, 0.766575)
+texture = ExtResource("canopy")
+centered = false
+flip_h = true
+
+[node name="NearCanopy8" type="Sprite2D" parent="MidgroundScenery/Artwork" index="18" unique_id=331344070]
+modulate = Color(0.509804, 0.592157, 0.462745, 1)
+material = SubResource("ArtForestFade")
+position = Vector2(3930, 538)
+scale = Vector2(0.7375688, 1.2223759)
+texture = ExtResource("canopy")
+centered = false
+flip_h = true
+
+[node name="NearCanopy8" type="Sprite2D" parent="MidgroundScenery/Artwork/NearCanopy8" index="0" unique_id=1185202951]
+modulate = Color(0.509804, 0.592157, 0.462745, 1)
+material = SubResource("ArtForestFade")
+position = Vector2(1586.2925, -194.7028)
+scale = Vector2(0.9350816, 1.2223759)
+texture = ExtResource("canopy")
+centered = false
+flip_h = true
+
+[node name="ValleyMist" type="ColorRect" parent="MidgroundScenery/Artwork" index="19" unique_id=404879986]
+material = SubResource("CloudBand4")
+offset_left = -1581.0
+offset_top = 675.0
+offset_right = 6919.0
+offset_bottom = 855.0
+mouse_filter = 2
+
+[node name="GameplayTerrain" type="Node2D" parent="." index="8" unique_id=1192853096]
+
+[node name="TutorialScenery" type="Node2D" parent="." index="9" unique_id=1077041686]
+z_index = -3
+script = ExtResource("tutorial_scenery")
+rock_material = ExtResource("rock")
+rapids_art = ExtResource("rapids")
+
+[node name="SwingTrees" type="Node2D" parent="TutorialScenery" index="0" unique_id=1302098279]
+show_behind_parent = true
+
+[node name="SwingTree1" type="Sprite2D" parent="TutorialScenery/SwingTrees" index="0" unique_id=53182920]
+texture_filter = 1
+material = SubResource("ArtPlantPalette")
+position = Vector2(3550, 447.5)
+scale = Vector2(0.325521, 0.488281)
+texture = ExtResource("tree")
+centered = false
+
+[node name="SwingTree2" type="Sprite2D" parent="TutorialScenery/SwingTrees" index="1" unique_id=204559655]
+texture_filter = 1
+material = SubResource("ArtPlantPalette")
+position = Vector2(4383, 357.62894)
+scale = Vector2(0.364583, 0.583368)
+texture = ExtResource("tree")
+centered = false
+
+[node name="SwingTree3" type="Sprite2D" parent="TutorialScenery/SwingTrees" index="2" unique_id=1897247059]
+texture_filter = 1
+material = SubResource("ArtPlantPalette")
+position = Vector2(5532, 467.00003)
+scale = Vector2(0.263672, 0.313528)
+texture = ExtResource("tree")
+centered = false
+flip_h = true
+
+[node name="Rapids" type="Node2D" parent="TutorialScenery" index="1" unique_id=1085031825]
+
+[node name="RockClusters" type="Node2D" parent="TutorialScenery" index="2" unique_id=1672098310]
+
+[node name="RockCluster01" type="Node2D" parent="TutorialScenery/RockClusters" index="0" unique_id=2014896341]
+position = Vector2(852, 867)
+
+[node name="Shadow" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster01" index="0" unique_id=1234446033]
+script = ExtResource("scenery_detail")
+detail = 3
+dimensions = Vector2(79, 11)
+moss_texture = ExtResource("ferns")
+
+[node name="RearRock" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster01" index="1" unique_id=56108328]
+position = Vector2(-18.17, 0)
+script = ExtResource("scenery_detail")
+dimensions = Vector2(44.24, 29.44)
+mirror = true
+moss_texture = ExtResource("ferns")
+
+[node name="FrontRock" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster01" index="2" unique_id=1195294601]
+position = Vector2(9.48, 0)
+script = ExtResource("scenery_detail")
+dimensions = Vector2(59.25, 46)
+moss_texture = ExtResource("ferns")
+
+[node name="RockCluster02" type="Node2D" parent="TutorialScenery/RockClusters" index="1" unique_id=1974947267]
+position = Vector2(1210, 830)
+
+[node name="Shadow" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster02" index="0" unique_id=1138814325]
+script = ExtResource("scenery_detail")
+detail = 3
+dimensions = Vector2(66, 11)
+moss_texture = ExtResource("ferns")
+
+[node name="RearRock" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster02" index="1" unique_id=1462260252]
+position = Vector2(-15.18, 0)
+script = ExtResource("scenery_detail")
+dimensions = Vector2(36.96, 21.12)
+mirror = true
+moss_texture = ExtResource("ferns")
+
+[node name="FrontRock" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster02" index="2" unique_id=786978054]
+position = Vector2(7.92, 0)
+script = ExtResource("scenery_detail")
+dimensions = Vector2(49.5, 33)
+moss_texture = ExtResource("ferns")
+
+[node name="RockCluster03" type="Node2D" parent="TutorialScenery/RockClusters" index="2" unique_id=302913079]
+position = Vector2(1605, 860)
+
+[node name="Shadow" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster03" index="0" unique_id=1585631380]
+script = ExtResource("scenery_detail")
+detail = 3
+dimensions = Vector2(138, 11)
+moss_texture = ExtResource("ferns")
+
+[node name="RearRock" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster03" index="1" unique_id=1738520080]
+position = Vector2(-31.74, 0)
+script = ExtResource("scenery_detail")
+dimensions = Vector2(77.28, 56.32)
+mirror = true
+moss_texture = ExtResource("ferns")
+
+[node name="FrontRock" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster03" index="2" unique_id=386750082]
+position = Vector2(16.56, 0)
+script = ExtResource("scenery_detail")
+dimensions = Vector2(103.5, 88)
+moss_texture = ExtResource("ferns")
+
+[node name="RockCluster04" type="Node2D" parent="TutorialScenery/RockClusters" index="3" unique_id=917420382]
+position = Vector2(2020, 905)
+
+[node name="Shadow" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster04" index="0" unique_id=773730142]
+script = ExtResource("scenery_detail")
+detail = 3
+dimensions = Vector2(109, 11)
+moss_texture = ExtResource("ferns")
+
+[node name="RearRock" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster04" index="1" unique_id=1156013436]
+position = Vector2(-25.07, 0)
+script = ExtResource("scenery_detail")
+dimensions = Vector2(61.04, 40.96)
+mirror = true
+moss_texture = ExtResource("ferns")
+
+[node name="FrontRock" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster04" index="2" unique_id=1013034730]
+position = Vector2(13.08, 0)
+script = ExtResource("scenery_detail")
+dimensions = Vector2(81.75, 64)
+moss_texture = ExtResource("ferns")
+
+[node name="RockCluster05" type="Node2D" parent="TutorialScenery/RockClusters" index="4" unique_id=1944591388]
+position = Vector2(2420, 853)
+
+[node name="Shadow" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster05" index="0" unique_id=1925343249]
+script = ExtResource("scenery_detail")
+detail = 3
+dimensions = Vector2(65, 11)
+moss_texture = ExtResource("ferns")
+
+[node name="RearRock" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster05" index="1" unique_id=1168456972]
+position = Vector2(-14.95, 0)
+script = ExtResource("scenery_detail")
+dimensions = Vector2(36.4, 26.88)
+mirror = true
+moss_texture = ExtResource("ferns")
+
+[node name="FrontRock" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster05" index="2" unique_id=78949429]
+position = Vector2(7.8, 0)
+script = ExtResource("scenery_detail")
+dimensions = Vector2(48.75, 42)
+moss_texture = ExtResource("ferns")
+
+[node name="RockCluster06" type="Node2D" parent="TutorialScenery/RockClusters" index="5" unique_id=1967211548]
+position = Vector2(2630, 905)
+
+[node name="Shadow" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster06" index="0" unique_id=1613683719]
+script = ExtResource("scenery_detail")
+detail = 3
+dimensions = Vector2(93, 11)
+moss_texture = ExtResource("ferns")
+
+[node name="RearRock" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster06" index="1" unique_id=710613181]
+position = Vector2(-21.39, 0)
+script = ExtResource("scenery_detail")
+dimensions = Vector2(52.08, 32)
+mirror = true
+moss_texture = ExtResource("ferns")
+
+[node name="FrontRock" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster06" index="2" unique_id=401091363]
+position = Vector2(11.16, 0)
+script = ExtResource("scenery_detail")
+dimensions = Vector2(69.75, 50)
+moss_texture = ExtResource("ferns")
+
+[node name="RockCluster07" type="Node2D" parent="TutorialScenery/RockClusters" index="6" unique_id=1149898406]
+position = Vector2(3510, 905)
+
+[node name="Shadow" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster07" index="0" unique_id=1104398639]
+script = ExtResource("scenery_detail")
+detail = 3
+dimensions = Vector2(104, 11)
+moss_texture = ExtResource("ferns")
+
+[node name="RearRock" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster07" index="1" unique_id=667710325]
+position = Vector2(-23.92, 0)
+script = ExtResource("scenery_detail")
+dimensions = Vector2(58.24, 39.68)
+mirror = true
+moss_texture = ExtResource("ferns")
+
+[node name="FrontRock" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster07" index="2" unique_id=464803606]
+position = Vector2(12.48, 0)
+script = ExtResource("scenery_detail")
+dimensions = Vector2(78, 62)
+moss_texture = ExtResource("ferns")
+
+[node name="RockCluster08" type="Node2D" parent="TutorialScenery/RockClusters" index="7" unique_id=1785153548]
+position = Vector2(4125, 867)
+
+[node name="Shadow" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster08" index="0" unique_id=9424720]
+script = ExtResource("scenery_detail")
+detail = 3
+dimensions = Vector2(83, 11)
+moss_texture = ExtResource("ferns")
+
+[node name="RearRock" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster08" index="1" unique_id=381911535]
+position = Vector2(-19.09, 0)
+script = ExtResource("scenery_detail")
+dimensions = Vector2(46.48, 28.8)
+mirror = true
+moss_texture = ExtResource("ferns")
+
+[node name="FrontRock" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster08" index="2" unique_id=814968424]
+position = Vector2(9.96, 0)
+script = ExtResource("scenery_detail")
+dimensions = Vector2(62.25, 45)
+moss_texture = ExtResource("ferns")
+
+[node name="RockCluster09" type="Node2D" parent="TutorialScenery/RockClusters" index="8" unique_id=414260184]
+position = Vector2(4490, 905)
+
+[node name="Shadow" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster09" index="0" unique_id=284606494]
+script = ExtResource("scenery_detail")
+detail = 3
+dimensions = Vector2(129, 11)
+moss_texture = ExtResource("ferns")
+
+[node name="RearRock" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster09" index="1" unique_id=1567964681]
+position = Vector2(-29.67, 0)
+script = ExtResource("scenery_detail")
+dimensions = Vector2(72.24, 53.76)
+mirror = true
+moss_texture = ExtResource("ferns")
+
+[node name="FrontRock" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster09" index="2" unique_id=379073425]
+position = Vector2(15.48, 0)
+script = ExtResource("scenery_detail")
+dimensions = Vector2(96.75, 84)
+moss_texture = ExtResource("ferns")
+
+[node name="RockCluster10" type="Node2D" parent="TutorialScenery/RockClusters" index="9" unique_id=1944772014]
+position = Vector2(5004, 825)
+
+[node name="Shadow" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster10" index="0" unique_id=9009969]
+script = ExtResource("scenery_detail")
+detail = 3
+dimensions = Vector2(64, 11)
+moss_texture = ExtResource("ferns")
+
+[node name="RearRock" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster10" index="1" unique_id=288831693]
+position = Vector2(-14.72, 0)
+script = ExtResource("scenery_detail")
+dimensions = Vector2(35.84, 23.04)
+mirror = true
+moss_texture = ExtResource("ferns")
+
+[node name="FrontRock" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster10" index="2" unique_id=1834516454]
+position = Vector2(7.68, 0)
+script = ExtResource("scenery_detail")
+dimensions = Vector2(48, 36)
+moss_texture = ExtResource("ferns")
+
+[node name="RockCluster11" type="Node2D" parent="TutorialScenery/RockClusters" index="10" unique_id=275353682]
+position = Vector2(5410, 865)
+
+[node name="Shadow" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster11" index="0" unique_id=1644578727]
+script = ExtResource("scenery_detail")
+detail = 3
+dimensions = Vector2(85, 11)
+moss_texture = ExtResource("ferns")
+
+[node name="RearRock" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster11" index="1" unique_id=2106271445]
+position = Vector2(-19.55, 0)
+script = ExtResource("scenery_detail")
+dimensions = Vector2(47.6, 39.68)
+mirror = true
+moss_texture = ExtResource("ferns")
+
+[node name="FrontRock" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster11" index="2" unique_id=332706234]
+position = Vector2(10.2, 0)
+script = ExtResource("scenery_detail")
+dimensions = Vector2(63.75, 62)
+moss_texture = ExtResource("ferns")
+
+[node name="RockCluster12" type="Node2D" parent="TutorialScenery/RockClusters" index="11" unique_id=857841571]
+position = Vector2(6215, 865)
+
+[node name="Shadow" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster12" index="0" unique_id=365196438]
+script = ExtResource("scenery_detail")
+detail = 3
+dimensions = Vector2(121, 11)
+moss_texture = ExtResource("ferns")
+
+[node name="RearRock" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster12" index="1" unique_id=1392946710]
+position = Vector2(-27.83, 0)
+script = ExtResource("scenery_detail")
+dimensions = Vector2(67.76, 44.16)
+mirror = true
+moss_texture = ExtResource("ferns")
+
+[node name="FrontRock" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster12" index="2" unique_id=190612425]
+position = Vector2(14.52, 0)
+script = ExtResource("scenery_detail")
+dimensions = Vector2(90.75, 69)
+moss_texture = ExtResource("ferns")
+
+[node name="RockCluster13" type="Node2D" parent="TutorialScenery/RockClusters" index="12" unique_id=1283608782]
+position = Vector2(4775, 1523)
+scale = Vector2(4, 4)
+
+[node name="Shadow" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster13" index="0" unique_id=1706939762]
+script = ExtResource("scenery_detail")
+detail = 3
+dimensions = Vector2(121, 11)
+moss_texture = ExtResource("ferns")
+
+[node name="RearRock" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster13" index="1" unique_id=611164302]
+position = Vector2(-27.83, 0)
+script = ExtResource("scenery_detail")
+dimensions = Vector2(67.76, 44.16)
+mirror = true
+moss_texture = ExtResource("ferns")
+
+[node name="FrontRock" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster13" index="2" unique_id=1890177349]
+position = Vector2(14.52, 0)
+script = ExtResource("scenery_detail")
+dimensions = Vector2(90.75, 69)
+moss_texture = ExtResource("ferns")
+
+[node name="RockCluster14" type="Node2D" parent="TutorialScenery/RockClusters" index="13" unique_id=2022083414]
+position = Vector2(834, 1543)
+scale = Vector2(8, 8)
+
+[node name="Shadow" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster14" index="0" unique_id=119629750]
+script = ExtResource("scenery_detail")
+detail = 3
+dimensions = Vector2(121, 11)
+moss_texture = ExtResource("ferns")
+
+[node name="RearRock" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster14" index="1" unique_id=569741302]
+position = Vector2(-27.83, 0)
+script = ExtResource("scenery_detail")
+dimensions = Vector2(67.76, 44.16)
+mirror = true
+moss_texture = ExtResource("ferns")
+
+[node name="FrontRock" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster14" index="2" unique_id=949458376]
+position = Vector2(14.52, 0)
+script = ExtResource("scenery_detail")
+dimensions = Vector2(90.75, 69)
+moss_texture = ExtResource("ferns")
+
+[node name="RockCluster15" type="Node2D" parent="TutorialScenery/RockClusters" index="14" unique_id=1119167118]
+position = Vector2(2290, 1536)
+scale = Vector2(4, 4)
+
+[node name="Shadow" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster15" index="0" unique_id=1492537266]
+script = ExtResource("scenery_detail")
+detail = 3
+dimensions = Vector2(121, 11)
+moss_texture = ExtResource("ferns")
+
+[node name="RearRock" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster15" index="1" unique_id=1149773816]
+position = Vector2(-27.83, 0)
+script = ExtResource("scenery_detail")
+dimensions = Vector2(67.76, 44.16)
+mirror = true
+moss_texture = ExtResource("ferns")
+
+[node name="FrontRock" type="Node2D" parent="TutorialScenery/RockClusters/RockCluster15" index="2" unique_id=1331150253]
+position = Vector2(14.52, 0)
+script = ExtResource("scenery_detail")
+dimensions = Vector2(90.75, 69)
+moss_texture = ExtResource("ferns")
+
+[node name="Longhouse" type="Node2D" parent="TutorialScenery" index="3" unique_id=241438657]
+position = Vector2(-280, 900)
+
+[node name="Shadow" type="Node2D" parent="TutorialScenery/Longhouse" index="0" unique_id=280645166]
+position = Vector2(206, 0)
+script = ExtResource("scenery_detail")
+detail = 3
+dimensions = Vector2(478, 16)
+moss_texture = ExtResource("ferns")
+
+[node name="Footings" type="Node2D" parent="TutorialScenery/Longhouse" index="1" unique_id=1851252104]
+
+[node name="Footing01" type="Node2D" parent="TutorialScenery/Longhouse/Footings" index="0" unique_id=1982561916]
+position = Vector2(-21, 0)
+script = ExtResource("scenery_detail")
+detail = 2
+moss_texture = ExtResource("ferns")
+
+[node name="Footing02" type="Node2D" parent="TutorialScenery/Longhouse/Footings" index="1" unique_id=2110188187]
+position = Vector2(12, 0)
+script = ExtResource("scenery_detail")
+detail = 2
+moss_texture = ExtResource("ferns")
+
+[node name="Footing03" type="Node2D" parent="TutorialScenery/Longhouse/Footings" index="2" unique_id=1700941864]
+position = Vector2(49, 0)
+script = ExtResource("scenery_detail")
+detail = 2
+moss_texture = ExtResource("ferns")
+
+[node name="Footing04" type="Node2D" parent="TutorialScenery/Longhouse/Footings" index="3" unique_id=216903794]
+position = Vector2(105, 0)
+script = ExtResource("scenery_detail")
+detail = 2
+moss_texture = ExtResource("ferns")
+
+[node name="Footing05" type="Node2D" parent="TutorialScenery/Longhouse/Footings" index="4" unique_id=886964759]
+position = Vector2(133, 0)
+script = ExtResource("scenery_detail")
+detail = 2
+moss_texture = ExtResource("ferns")
+
+[node name="Footing06" type="Node2D" parent="TutorialScenery/Longhouse/Footings" index="5" unique_id=83678047]
+position = Vector2(167, 0)
+script = ExtResource("scenery_detail")
+detail = 2
+moss_texture = ExtResource("ferns")
+
+[node name="Footing07" type="Node2D" parent="TutorialScenery/Longhouse/Footings" index="6" unique_id=766604868]
+position = Vector2(212, 0)
+script = ExtResource("scenery_detail")
+detail = 2
+moss_texture = ExtResource("ferns")
+
+[node name="Footing08" type="Node2D" parent="TutorialScenery/Longhouse/Footings" index="7" unique_id=638181926]
+position = Vector2(252, 0)
+script = ExtResource("scenery_detail")
+detail = 2
+moss_texture = ExtResource("ferns")
+
+[node name="Footing09" type="Node2D" parent="TutorialScenery/Longhouse/Footings" index="8" unique_id=257251386]
+position = Vector2(284, 0)
+script = ExtResource("scenery_detail")
+detail = 2
+moss_texture = ExtResource("ferns")
+
+[node name="Footing10" type="Node2D" parent="TutorialScenery/Longhouse/Footings" index="9" unique_id=2111182929]
+position = Vector2(317, 0)
+script = ExtResource("scenery_detail")
+detail = 2
+moss_texture = ExtResource("ferns")
+
+[node name="House" type="Sprite2D" parent="TutorialScenery/Longhouse" index="2" unique_id=101939219]
+modulate = Color(0.901961, 0.858824, 0.796078, 1)
+position = Vector2(-49, -283)
+scale = Vector2(0.325521, 0.339844)
+texture = ExtResource("longhouse")
+centered = false
+
+[node name="BambooStakes" type="Node2D" parent="TutorialScenery" index="4" unique_id=2122232149]
+
+[node name="Stake01" type="Node2D" parent="TutorialScenery/BambooStakes" index="0" unique_id=1273533287]
+position = Vector2(245, 900)
+script = ExtResource("scenery_detail")
+detail = 1
+dimensions = Vector2(80, 44)
+moss_texture = ExtResource("ferns")
+
+[node name="Stake02" type="Node2D" parent="TutorialScenery/BambooStakes" index="1" unique_id=359476919]
+position = Vector2(962, 862)
+script = ExtResource("scenery_detail")
+detail = 1
+dimensions = Vector2(80, 44)
+moss_texture = ExtResource("ferns")
+
+[node name="Stake03" type="Node2D" parent="TutorialScenery/BambooStakes" index="2" unique_id=6372110]
+position = Vector2(1180, 825)
+script = ExtResource("scenery_detail")
+detail = 1
+dimensions = Vector2(80, 44)
+moss_texture = ExtResource("ferns")
+
+[node name="Stake04" type="Node2D" parent="TutorialScenery/BambooStakes" index="3" unique_id=339048568]
+position = Vector2(2190, 900)
+script = ExtResource("scenery_detail")
+detail = 1
+dimensions = Vector2(80, 44)
+moss_texture = ExtResource("ferns")
+
+[node name="Stake05" type="Node2D" parent="TutorialScenery/BambooStakes" index="4" unique_id=782578890]
+position = Vector2(2330, 848)
+script = ExtResource("scenery_detail")
+detail = 1
+dimensions = Vector2(80, 44)
+moss_texture = ExtResource("ferns")
+
+[node name="Stake06" type="Node2D" parent="TutorialScenery/BambooStakes" index="5" unique_id=1076862656]
+position = Vector2(3250, 900)
+script = ExtResource("scenery_detail")
+detail = 1
+dimensions = Vector2(80, 44)
+moss_texture = ExtResource("ferns")
+
+[node name="Stake07" type="Node2D" parent="TutorialScenery/BambooStakes" index="6" unique_id=690154204]
+position = Vector2(3660, 900)
+script = ExtResource("scenery_detail")
+detail = 1
+dimensions = Vector2(80, 44)
+moss_texture = ExtResource("ferns")
+
+[node name="Stake08" type="Node2D" parent="TutorialScenery/BambooStakes" index="7" unique_id=488257741]
+position = Vector2(4080, 862)
+script = ExtResource("scenery_detail")
+detail = 1
+dimensions = Vector2(80, 44)
+moss_texture = ExtResource("ferns")
+
+[node name="Stake09" type="Node2D" parent="TutorialScenery/BambooStakes" index="8" unique_id=677454721]
+position = Vector2(4540, 900)
+script = ExtResource("scenery_detail")
+detail = 1
+dimensions = Vector2(80, 44)
+moss_texture = ExtResource("ferns")
+
+[node name="Stake10" type="Node2D" parent="TutorialScenery/BambooStakes" index="9" unique_id=679888134]
+position = Vector2(4900, 820)
+script = ExtResource("scenery_detail")
+detail = 1
+dimensions = Vector2(80, 44)
+moss_texture = ExtResource("ferns")
+
+[node name="Stake11" type="Node2D" parent="TutorialScenery/BambooStakes" index="10" unique_id=1050640287]
+position = Vector2(5320, 860)
+script = ExtResource("scenery_detail")
+detail = 1
+dimensions = Vector2(80, 44)
+moss_texture = ExtResource("ferns")
+
+[node name="Stake12" type="Node2D" parent="TutorialScenery/BambooStakes" index="11" unique_id=1545673573]
+position = Vector2(5930, 860)
+script = ExtResource("scenery_detail")
+detail = 1
+dimensions = Vector2(80, 44)
+moss_texture = ExtResource("ferns")
+
+[node name="TreeShadows" type="Node2D" parent="TutorialScenery" index="5" unique_id=1111067536]
+
+[node name="TreeShadow1" type="Node2D" parent="TutorialScenery/TreeShadows" index="0" unique_id=155740420]
+position = Vector2(3655, 900)
+script = ExtResource("scenery_detail")
+detail = 3
+dimensions = Vector2(140, 11)
+moss_texture = ExtResource("ferns")
+
+[node name="TreeShadow2" type="Node2D" parent="TutorialScenery/TreeShadows" index="1" unique_id=836241106]
+position = Vector2(4500.6, 900)
+script = ExtResource("scenery_detail")
+detail = 3
+dimensions = Vector2(156.8, 11)
+moss_texture = ExtResource("ferns")
+
+[node name="TreeShadow3" type="Node2D" parent="TutorialScenery/TreeShadows" index="2" unique_id=2082909282]
+position = Vector2(5861.45, 755)
+script = ExtResource("scenery_detail")
+detail = 3
+dimensions = Vector2(113.4, 11)
+moss_texture = ExtResource("ferns")
+
+[node name="Vines" type="Node2D" parent="TutorialScenery" index="6" unique_id=441302433]
+
+[node name="FirstVine" type="Node2D" parent="TutorialScenery/Vines" index="0" unique_id=2018408871]
+script = ExtResource("scenery_vine")
+tree_path = NodePath("../../SwingTrees/SwingTree1")
+grip_path = NodePath("../../../EditTerrain/Vines/FirstVine")
+
+[node name="CanopyVine" type="Node2D" parent="TutorialScenery/Vines" index="1" unique_id=896010640]
+script = ExtResource("scenery_vine")
+tree_path = NodePath("../../SwingTrees/SwingTree2")
+grip_path = NodePath("../../../EditTerrain/Vines/CanopyVine")
+
+[node name="CliffVine" type="Node2D" parent="TutorialScenery/Vines" index="2" unique_id=1721737110]
+script = ExtResource("scenery_vine")
+tree_path = NodePath("../../SwingTrees/SwingTree3")
+grip_path = NodePath("../../../EditTerrain/Vines/CliffVine")
+
+[node name="DestinationGate" type="Sprite2D" parent="TutorialScenery" index="7" unique_id=713459159]
+modulate = Color(0.858824, 0.839216, 0.796078, 1)
+position = Vector2(6462, 545)
+scale = Vector2(0.221354, 0.319336)
+texture = ExtResource("gate")
+centered = false
+
+[node name="LandscapeTrim" type="Node2D" parent="." index="10" unique_id=1028967696]
 z_index = -2
+texture_repeat = 2
 script = ExtResource("trim")
 rock = ExtResource("rock")
-hardwood_sites = PackedVector2Array(-383, 563, 904, 335, 1410, 391, 2020, 548, 2580, 490, 3240, 448, 4467, 410, 5330, 430, 6050, 398, 6738, 584)
-bamboo_sites = PackedVector2Array(-341, 195, 560, 178, 1025, 192, 1580, 164, 2350, 161, 3590, 146, 4550, 155, 5050, 180, 6420, 162, 6757, 241)
+hardwood_sites = PackedVector2Array()
+bamboo_sites = PackedVector2Array()
 
-[node name="NearBankScenery" type="Node2D" parent="."]
+[node name="Plants" type="Node2D" parent="LandscapeTrim" index="0" unique_id=1898915416]
+
+[node name="Hardwood1" type="Sprite2D" parent="LandscapeTrim/Plants" index="0" unique_id=8905551]
+modulate = Color(0.733333, 0.796078, 0.694118, 1)
+material = SubResource("ArtPlantPalette")
+position = Vector2(-383, 900)
+scale = Vector2(0.366536, 0.366536)
+texture = ExtResource("hardwood")
+centered = false
+offset = Vector2(-512, -1415.8701)
+
+[node name="Hardwood2" type="Sprite2D" parent="LandscapeTrim/Plants" index="1" unique_id=85861673]
+modulate = Color(0.643137, 0.713725, 0.623529, 1)
+material = SubResource("ArtPlantPalette")
+position = Vector2(904, 862)
+scale = Vector2(0.218099, 0.218099)
+texture = ExtResource("hardwood")
+centered = false
+offset = Vector2(-512, -1401.0154)
+flip_h = true
+
+[node name="Hardwood3" type="Sprite2D" parent="LandscapeTrim/Plants" index="2" unique_id=1759873135]
+modulate = Color(0.643137, 0.713725, 0.623529, 1)
+material = SubResource("ArtPlantPalette")
+position = Vector2(1410, 825)
+scale = Vector2(0.254557, 0.254557)
+texture = ExtResource("hardwood")
+centered = false
+offset = Vector2(-512, -1406.2689)
+
+[node name="Hardwood4" type="Sprite2D" parent="LandscapeTrim/Plants" index="3" unique_id=1220133080]
+modulate = Color(0.733333, 0.796078, 0.694118, 1)
+material = SubResource("ArtPlantPalette")
+position = Vector2(2020, 900)
+scale = Vector2(0.356771, 0.356771)
+texture = ExtResource("hardwood")
+centered = false
+offset = Vector2(-512, -1415.2726)
+flip_h = true
+
+[node name="Hardwood5" type="Sprite2D" parent="LandscapeTrim/Plants" index="4" unique_id=1583665113]
+modulate = Color(0.643137, 0.713725, 0.623529, 1)
+material = SubResource("ArtPlantPalette")
+position = Vector2(2580, 900)
+scale = Vector2(0.31901, 0.31901)
+texture = ExtResource("hardwood")
+centered = false
+offset = Vector2(-512, -1412.6184)
+
+[node name="Hardwood6" type="Sprite2D" parent="LandscapeTrim/Plants" index="5" unique_id=1519796597]
+modulate = Color(0.643137, 0.713725, 0.623529, 1)
+material = SubResource("ArtPlantPalette")
+position = Vector2(3240, 900)
+scale = Vector2(0.291667, 0.291667)
+texture = ExtResource("hardwood")
+centered = false
+offset = Vector2(-512, -1410.2675)
+flip_h = true
+
+[node name="Hardwood7" type="Sprite2D" parent="LandscapeTrim/Plants" index="6" unique_id=80936503]
+modulate = Color(0.733333, 0.796078, 0.694118, 1)
+material = SubResource("ArtPlantPalette")
+position = Vector2(4467, 900)
+scale = Vector2(0.266927, 0.266927)
+texture = ExtResource("hardwood")
+centered = false
+offset = Vector2(-512, -1407.7252)
+
+[node name="Hardwood8" type="Sprite2D" parent="LandscapeTrim/Plants" index="7" unique_id=393499307]
+modulate = Color(0.643137, 0.713725, 0.623529, 1)
+material = SubResource("ArtPlantPalette")
+position = Vector2(5330, 860)
+scale = Vector2(0.279948, 0.279948)
+texture = ExtResource("hardwood")
+centered = false
+offset = Vector2(-512, -1409.1193)
+flip_h = true
+
+[node name="Hardwood9" type="Sprite2D" parent="LandscapeTrim/Plants" index="8" unique_id=500787860]
+modulate = Color(0.643137, 0.713725, 0.623529, 1)
+material = SubResource("ArtPlantPalette")
+position = Vector2(6050, 860)
+scale = Vector2(0.259115, 0.259115)
+texture = ExtResource("hardwood")
+centered = false
+offset = Vector2(-512, -1406.8217)
+
+[node name="Hardwood10" type="Sprite2D" parent="LandscapeTrim/Plants" index="9" unique_id=138220821]
+modulate = Color(0.733333, 0.796078, 0.694118, 1)
+material = SubResource("ArtPlantPalette")
+position = Vector2(6738, 860)
+scale = Vector2(0.380208, 0.380208)
+texture = ExtResource("hardwood")
+centered = false
+offset = Vector2(-512, -1416.6549)
+flip_h = true
+
+[node name="Bamboo1" type="Sprite2D" parent="LandscapeTrim/Plants" index="10" unique_id=703064319]
+modulate = Color(0.733333, 0.796078, 0.694118, 1)
+material = SubResource("ArtPlantPalette")
+position = Vector2(-341, 900)
+scale = Vector2(0.126953, 0.126953)
+texture = ExtResource("bamboo")
+centered = false
+offset = Vector2(-512, -1410.0087)
+
+[node name="Bamboo2" type="Sprite2D" parent="LandscapeTrim/Plants" index="11" unique_id=1178787658]
+modulate = Color(0.643137, 0.713725, 0.623529, 1)
+material = SubResource("ArtPlantPalette")
+position = Vector2(542, 900)
+scale = Vector2(0.115885, 0.115885)
+texture = ExtResource("bamboo")
+centered = false
+offset = Vector2(-512, -1403.9902)
+flip_h = true
+
+[node name="Bamboo3" type="Sprite2D" parent="LandscapeTrim/Plants" index="12" unique_id=592034906]
+modulate = Color(0.643137, 0.713725, 0.623529, 1)
+material = SubResource("ArtPlantPalette")
+position = Vector2(1025, 862)
+scale = Vector2(0.125, 0.125)
+texture = ExtResource("bamboo")
+centered = false
+offset = Vector2(-512, -1409.024)
+
+[node name="Bamboo4" type="Sprite2D" parent="LandscapeTrim/Plants" index="13" unique_id=852957726]
+modulate = Color(0.733333, 0.796078, 0.694118, 1)
+material = SubResource("ArtPlantPalette")
+position = Vector2(1580, 855)
+scale = Vector2(0.106771, 0.106771)
+texture = ExtResource("bamboo")
+centered = false
+offset = Vector2(-512, -1398.0972)
+flip_h = true
+
+[node name="Bamboo5" type="Sprite2D" parent="LandscapeTrim/Plants" index="14" unique_id=1787051396]
+modulate = Color(0.643137, 0.713725, 0.623529, 1)
+material = SubResource("ArtPlantPalette")
+position = Vector2(2350, 848)
+scale = Vector2(0.104818, 0.104818)
+texture = ExtResource("bamboo")
+centered = false
+offset = Vector2(-512, -1396.701)
+
+[node name="Bamboo6" type="Sprite2D" parent="LandscapeTrim/Plants" index="15" unique_id=1245558682]
+modulate = Color(0.643137, 0.713725, 0.623529, 1)
+material = SubResource("ArtPlantPalette")
+position = Vector2(3590, 900)
+scale = Vector2(0.095052, 0.095052)
+texture = ExtResource("bamboo")
+centered = false
+offset = Vector2(-512, -1388.8596)
+flip_h = true
+
+[node name="Bamboo7" type="Sprite2D" parent="LandscapeTrim/Plants" index="16" unique_id=1411178555]
+modulate = Color(0.733333, 0.796078, 0.694118, 1)
+material = SubResource("ArtPlantPalette")
+position = Vector2(4550, 900)
+scale = Vector2(0.100911, 0.100911)
+texture = ExtResource("bamboo")
+centered = false
+offset = Vector2(-512, -1393.7466)
+
+[node name="Bamboo8" type="Sprite2D" parent="LandscapeTrim/Plants" index="17" unique_id=2001159389]
+modulate = Color(0.643137, 0.713725, 0.623529, 1)
+material = SubResource("ArtPlantPalette")
+position = Vector2(5050, 860)
+scale = Vector2(0.117188, 0.117188)
+texture = ExtResource("bamboo")
+centered = false
+offset = Vector2(-512, -1404.7573)
+flip_h = true
+
+[node name="Bamboo9" type="Sprite2D" parent="LandscapeTrim/Plants" index="18" unique_id=328253938]
+modulate = Color(0.643137, 0.713725, 0.623529, 1)
+material = SubResource("ArtPlantPalette")
+position = Vector2(6420, 860)
+scale = Vector2(0.105469, 0.105469)
+texture = ExtResource("bamboo")
+centered = false
+offset = Vector2(-512, -1397.1721)
+
+[node name="Bamboo10" type="Sprite2D" parent="LandscapeTrim/Plants" index="19" unique_id=426740156]
+modulate = Color(0.733333, 0.796078, 0.694118, 1)
+material = SubResource("ArtPlantPalette")
+position = Vector2(6757, 860)
+scale = Vector2(0.156901, 0.156901)
+texture = ExtResource("bamboo")
+centered = false
+offset = Vector2(-512, -1422.0365)
+flip_h = true
+
+[node name="NearBankScenery" type="Node2D" parent="." index="11" unique_id=418059487]
+z_index = -10
 script = ExtResource("parallax")
 depth = 2
 
-[node name="RavineMist" type="ColorRect" parent="."]
+[node name="RavineMist" type="ColorRect" parent="." index="12" unique_id=1645586027]
 z_index = -1
 material = SubResource("ShaderMaterial_ravine")
-offset_top = 1015.0
-offset_right = 6800.0
-offset_bottom = 1495.0
+offset_left = 132.0
+offset_top = 1138.0
+offset_right = 6932.0
+offset_bottom = 1618.0
 mouse_filter = 2
 
-[node name="ForegroundScenery" type="Node2D" parent="."]
+[node name="ForegroundScenery" type="Node2D" parent="." index="13" unique_id=531132314]
+z_index = -1
 script = ExtResource("flora")
 fern = ExtResource("ferns")
+saplings = PackedVector2Array(867, 862, 1555, 855, 2110, 900, 3345, 900, 4320, 900, 5260, 860)
+butterfly_sites = PackedVector2Array(735, 816, 1500, 783, 3410, 848, 4260, 852, 5140, 817)
 
-[node name="Equipment" type="Node" parent="Player"]
-script = ExtResource("equipment")
-use_gameplay_loadout = true
+[node name="Saplings" type="Node2D" parent="ForegroundScenery" index="0" unique_id=1990391296]
+
+[node name="Sapling1" type="Node2D" parent="ForegroundScenery/Saplings" index="0" unique_id=105732384]
+position = Vector2(867, 862)
+script = ExtResource("map_sapling")
+
+[node name="Sapling2" type="Node2D" parent="ForegroundScenery/Saplings" index="1" unique_id=523927911]
+position = Vector2(1555, 855)
+script = ExtResource("map_sapling")
+
+[node name="Sapling3" type="Node2D" parent="ForegroundScenery/Saplings" index="2" unique_id=1621250228]
+position = Vector2(2110, 900)
+script = ExtResource("map_sapling")
+
+[node name="Sapling4" type="Node2D" parent="ForegroundScenery/Saplings" index="3" unique_id=138199165]
+position = Vector2(3345, 900)
+script = ExtResource("map_sapling")
+
+[node name="Sapling5" type="Node2D" parent="ForegroundScenery/Saplings" index="4" unique_id=564658574]
+position = Vector2(4320, 900)
+script = ExtResource("map_sapling")
+
+[node name="Sapling6" type="Node2D" parent="ForegroundScenery/Saplings" index="5" unique_id=1408156357]
+position = Vector2(5260, 860)
+script = ExtResource("map_sapling")
+
+[node name="Shrubs" type="Node2D" parent="ForegroundScenery" index="1" unique_id=1748070710]
+
+[node name="Shrub1" type="Sprite2D" parent="ForegroundScenery/Shrubs" index="0" unique_id=384362792]
+modulate = Color(0.67, 0.73, 0.58, 1)
+position = Vector2(170, 900)
+scale = Vector2(0.058594, 0.048828)
+texture = ExtResource("ferns")
+offset = Vector2(0, -425)
+
+[node name="Shrub2" type="Sprite2D" parent="ForegroundScenery/Shrubs" index="1" unique_id=1463390203]
+modulate = Color(0.67, 0.73, 0.58, 1)
+position = Vector2(780, 862)
+scale = Vector2(0.03776, 0.03125)
+texture = ExtResource("ferns")
+offset = Vector2(0, -425)
+flip_h = true
+
+[node name="Shrub3" type="Sprite2D" parent="ForegroundScenery/Shrubs" index="2" unique_id=694596315]
+modulate = Color(0.67, 0.73, 0.58, 1)
+position = Vector2(2140, 900)
+scale = Vector2(0.046875, 0.036133)
+texture = ExtResource("ferns")
+offset = Vector2(0, -425)
+
+[node name="Shrub4" type="Sprite2D" parent="ForegroundScenery/Shrubs" index="3" unique_id=666012781]
+modulate = Color(0.67, 0.73, 0.58, 1)
+position = Vector2(4207, 900)
+scale = Vector2(0.054688, 0.043945)
+texture = ExtResource("ferns")
+offset = Vector2(0, -425)
+flip_h = true
+
+[node name="Shrub5" type="Sprite2D" parent="ForegroundScenery/Shrubs" index="4" unique_id=1310743694]
+modulate = Color(0.67, 0.73, 0.58, 1)
+position = Vector2(5480, 860)
+scale = Vector2(0.044271, 0.037109)
+texture = ExtResource("ferns")
+offset = Vector2(0, -425)
+
+[node name="Shrub6" type="Sprite2D" parent="ForegroundScenery/Shrubs" index="5" unique_id=869990834]
+modulate = Color(0.67, 0.73, 0.58, 1)
+position = Vector2(6250, 860)
+scale = Vector2(0.053385, 0.041992)
+texture = ExtResource("ferns")
+offset = Vector2(0, -425)
+flip_h = true
+
+[node name="EditTerrain" type="Node2D" parent="." index="14" unique_id=527683679]
+script = ExtResource("map_layout")
+layout_settings = ExtResource("swing_layout")
+scenery_path = NodePath("../TutorialScenery")
+flora_path = NodePath("../ForegroundScenery")
+
+[node name="Lessons" type="Node2D" parent="EditTerrain" index="0" unique_id=2034284338]
+
+[node name="LonghouseGround" type="StaticBody2D" parent="EditTerrain/Lessons" index="0" unique_id=718812489]
+z_index = -2
+texture_repeat = 2
+position = Vector2(-420, 900)
+collision_mask = 6
+script = ExtResource("edit_bank")
+size = Vector2(994, 270)
+surface_points = PackedVector2Array()
+
+[node name="Collision" type="CollisionPolygon2D" parent="EditTerrain/Lessons/LonghouseGround" index="0" unique_id=1365918136]
+polygon = PackedVector2Array(0, 0, 2, 9, 16, 20, 9.005794, 37, 30.112854, 63, 22.379469, 97, 45.64463, 128, 37.85618, 179, 15.856179, 217, 28.85618, 260, 28.85618, 270, 971.7562, 270, 971.7562, 260, 984.7562, 217, 962.7562, 179, 953.334, 128, 974.5513, 97, 964.7587, 63, 985.03894, 37, 978, 20, 992, 9, 994, 0)
+
+[node name="Runway" type="StaticBody2D" parent="EditTerrain/Lessons" index="1" unique_id=416010353]
+z_index = -2
+texture_repeat = 2
+position = Vector2(628, 862)
+collision_mask = 6
+script = ExtResource("edit_bank")
+size = Vector2(422, 328)
+surface_points = PackedVector2Array()
+
+[node name="Collision" type="CollisionPolygon2D" parent="EditTerrain/Lessons/Runway" index="0" unique_id=1369619039]
+polygon = PackedVector2Array(0, 0, 2, 9, 16, 20, 8.968441, 37, 29.385258, 63, 19.932932, 97, 41.488533, 128, 32.33617, 179, 10.33617, 217, 23.33617, 260, 42.33617, 315, 42.33617, 328, 376.49152, 328, 376.49152, 315, 395.49152, 260, 408.49152, 217, 386.49152, 179, 378.123, 128, 400.66107, 97, 392.1966, 63, 413.0101, 37, 406, 20, 420, 9, 422, 0)
+
+[node name="PracticeStep" type="StaticBody2D" parent="EditTerrain/Lessons" index="2" unique_id=647322419]
+z_index = -2
+texture_repeat = 2
+position = Vector2(398, 817)
+collision_mask = 6
+script = ExtResource("edit_bank")
+size = Vector2(124, 26)
+surface_points = PackedVector2Array()
+
+[node name="Collision" type="CollisionPolygon2D" parent="EditTerrain/Lessons/PracticeStep" index="0" unique_id=1834687028]
+polygon = PackedVector2Array(0, 0, 124, 0, 124, 26, 0, 26)
+
+[node name="PracticeDeck" type="StaticBody2D" parent="EditTerrain/Lessons" index="3" unique_id=1873732347]
+z_index = -2
+texture_repeat = 2
+position = Vector2(654, 755)
+collision_mask = 6
+script = ExtResource("edit_bank")
+size = Vector2(140, 30)
+surface_points = PackedVector2Array()
+
+[node name="Collision" type="CollisionPolygon2D" parent="EditTerrain/Lessons/PracticeDeck" index="0" unique_id=2011949479]
+polygon = PackedVector2Array(0, 0, 140, 0, 140, 30, 0, 30)
+
+[node name="JumpBank" type="StaticBody2D" parent="EditTerrain/Lessons" index="4" unique_id=1908569418]
+z_index = -2
+texture_repeat = 2
+position = Vector2(1140, 825)
+collision_mask = 6
+script = ExtResource("edit_bank")
+size = Vector2(380, 395)
+surface_points = PackedVector2Array()
+
+[node name="Collision" type="CollisionPolygon2D" parent="EditTerrain/Lessons/JumpBank" index="0" unique_id=1273051463]
+polygon = PackedVector2Array(0, 0, 2, 9, 16, 20, 9.040566, 37, 30.79022, 63, 24.65711, 97, 49.513813, 128, 42.995117, 179, 20.995115, 217, 33.995117, 260, 52.995117, 315, 37.995117, 369, 37.995117, 395, 380, 395, 380, 0)
+
+[node name="LowerDeckBank" type="StaticBody2D" parent="EditTerrain/Lessons" index="5" unique_id=178154919]
+z_index = -2
+texture_repeat = 2
+position = Vector2(1520, 855)
+collision_mask = 6
+script = ExtResource("edit_bank")
+size = Vector2(420, 365)
+surface_points = PackedVector2Array()
+
+[node name="Collision" type="CollisionPolygon2D" parent="EditTerrain/Lessons/LowerDeckBank" index="0" unique_id=412395510]
+polygon = PackedVector2Array(0, 0, 0, 365, 420, 365, 420, 0)
+
+[node name="EastRunway" type="StaticBody2D" parent="EditTerrain/Lessons" index="6" unique_id=675068273]
+z_index = -2
+texture_repeat = 2
+position = Vector2(1940, 900)
+collision_mask = 6
+script = ExtResource("edit_bank")
+size = Vector2(280, 320)
+surface_points = PackedVector2Array()
+
+[node name="Collision" type="CollisionPolygon2D" parent="EditTerrain/Lessons/EastRunway" index="0" unique_id=1427084353]
+polygon = PackedVector2Array(0, 0, 0, 320, 229.7922, 320, 229.7922, 315, 248.7922, 260, 261.7922, 217, 239.7922, 179, 232.5848, 128, 256.57828, 97, 249.57718, 63, 270.9783, 37, 264, 20, 278, 9, 280, 0)
+
+[node name="UpperDeck" type="StaticBody2D" parent="EditTerrain/Lessons" index="7" unique_id=1209763051]
+z_index = -2
+texture_repeat = 2
+position = Vector2(1260, 704)
+collision_mask = 6
+script = ExtResource("edit_bank")
+size = Vector2(230, 28)
+surface_points = PackedVector2Array()
+
+[node name="Collision" type="CollisionPolygon2D" parent="EditTerrain/Lessons/UpperDeck" index="0" unique_id=1544801963]
+polygon = PackedVector2Array(0, 0, 230, 0, 230, 28, 0, 28)
+
+[node name="SecondDeck" type="StaticBody2D" parent="EditTerrain/Lessons" index="8" unique_id=2136102240]
+z_index = -2
+texture_repeat = 2
+position = Vector2(1700, 734)
+collision_mask = 6
+script = ExtResource("edit_bank")
+size = Vector2(183, 30)
+surface_points = PackedVector2Array()
+
+[node name="Collision" type="CollisionPolygon2D" parent="EditTerrain/Lessons/SecondDeck" index="0" unique_id=846812716]
+polygon = PackedVector2Array(0, 0, 183, 0, 183, 30, 0, 30)
+
+[node name="ParryApproach" type="StaticBody2D" parent="EditTerrain/Lessons" index="9" unique_id=1668952012]
+z_index = -2
+texture_repeat = 2
+position = Vector2(2300, 848)
+collision_mask = 6
+script = ExtResource("edit_bank")
+size = Vector2(200, 352)
+surface_points = PackedVector2Array()
+
+[node name="Collision" type="CollisionPolygon2D" parent="EditTerrain/Lessons/ParryApproach" index="0" unique_id=1687542964]
+polygon = PackedVector2Array(0, 0, 2, 9, 16, 20, 9.027397, 37, 30.533682, 63, 23.7945, 97, 48.04844, 128, 41.048847, 179, 19.048847, 217, 32.048847, 260, 51.048847, 315, 51.048847, 352, 200, 352, 200, 0)
+
+[node name="CombatGround" type="StaticBody2D" parent="EditTerrain/Lessons" index="10" unique_id=1086037363]
+z_index = -2
+texture_repeat = 2
+position = Vector2(2500, 900)
+collision_mask = 6
+script = ExtResource("edit_bank")
+size = Vector2(700, 300)
+surface_points = PackedVector2Array()
+
+[node name="Collision" type="CollisionPolygon2D" parent="EditTerrain/Lessons/CombatGround" index="0" unique_id=1233904553]
+polygon = PackedVector2Array(0, 0, 0, 300, 700, 300, 700, 0)
+
+[node name="Banks" type="Node2D" parent="EditTerrain" index="1" unique_id=805685597]
+
+[node name="GroveEntry" type="StaticBody2D" parent="EditTerrain/Banks" index="0" unique_id=444058746]
+z_index = -2
+texture_repeat = 2
+position = Vector2(3200, 900)
+collision_mask = 6
+script = ExtResource("edit_bank")
+size = Vector2(620, 240)
+surface_points = PackedVector2Array()
+
+[node name="Collision" type="CollisionPolygon2D" parent="EditTerrain/Banks/GroveEntry" index="0" unique_id=1739828355]
+polygon = PackedVector2Array(0, 0, 0, 240, 604.9575, 240, 604.9575, 217, 582.9575, 179, 574.968, 128, 597.9812, 97, 589.9944, 63, 610.9997, 37, 604, 20, 618, 9, 620, 0)
+
+[node name="FirstLanding" type="StaticBody2D" parent="EditTerrain/Banks" index="1" unique_id=1635323100]
+z_index = -2
+texture_repeat = 2
+position = Vector2(4000, 862)
+collision_mask = 6
+script = ExtResource("edit_bank")
+size = Vector2(190, 278)
+surface_points = PackedVector2Array()
+
+[node name="Collision" type="CollisionPolygon2D" parent="EditTerrain/Banks/FirstLanding" index="0" unique_id=1666525767]
+polygon = PackedVector2Array(0, 0, 2, 9, 16, 20, 8.995339, 37, 29.909222, 63, 21.694756, 97, 44.48146, 128, 36.31129, 179, 14.311291, 217, 27.31129, 260, 27.31129, 278, 190, 278, 190, 0)
+
+[node name="GroveRest" type="StaticBody2D" parent="EditTerrain/Banks" index="2" unique_id=508823245]
+z_index = -2
+texture_repeat = 2
+position = Vector2(4190, 900)
+collision_mask = 6
+script = ExtResource("edit_bank")
+size = Vector2(490, 240)
+surface_points = PackedVector2Array()
+
+[node name="Collision" type="CollisionPolygon2D" parent="EditTerrain/Banks/GroveRest" index="0" unique_id=1758608918]
+polygon = PackedVector2Array(0, 0, 0, 240, 469.61264, 240, 469.61264, 217, 447.61264, 179, 440.9438, 128, 465.61224, 97, 459.2899, 63, 480.96353, 37, 474, 20, 488, 9, 490, 0)
+
+[node name="CanopyLanding" type="StaticBody2D" parent="EditTerrain/Banks" index="3" unique_id=28462791]
+z_index = -2
+texture_repeat = 2
+position = Vector2(4880, 820)
+collision_mask = 6
+script = ExtResource("edit_bank")
+size = Vector2(165, 440)
+surface_points = PackedVector2Array()
+
+[node name="Collision" type="CollisionPolygon2D" parent="EditTerrain/Banks/CanopyLanding" index="0" unique_id=324304016]
+polygon = PackedVector2Array(0, 0, 2, 9, 16, 20, 9.030848, 37, 30.600897, 63, 24.020512, 97, 48.432377, 128, 41.558784, 179, 19.558784, 217, 32.558784, 260, 51.558784, 315, 36.558784, 369, 51.558784, 426, 51.558784, 440, 165, 440, 165, 0)
+
+[node name="CanopyRest" type="StaticBody2D" parent="EditTerrain/Banks" index="4" unique_id=1685551200]
+z_index = -2
+texture_repeat = 2
+position = Vector2(5045, 860)
+collision_mask = 6
+script = ExtResource("edit_bank")
+size = Vector2(485, 400)
+surface_points = PackedVector2Array()
+
+[node name="Collision" type="CollisionPolygon2D" parent="EditTerrain/Banks/CanopyRest" index="0" unique_id=1246720779]
+polygon = PackedVector2Array(0, 0, 0, 400, 452.6522, 400, 452.6522, 369, 437.6522, 315, 456.6522, 260, 469.6522, 217, 447.6522, 179, 439.73813, 128, 462.84586, 97, 454.95416, 63, 475.99765, 37, 469, 20, 483, 9, 485, 0)
+
+[node name="MantleCliff" type="StaticBody2D" parent="EditTerrain/Banks" index="5" unique_id=306190454]
+z_index = -2
+texture_repeat = 2
+position = Vector2(5740, 755)
+collision_mask = 6
+script = ExtResource("edit_bank")
+size = Vector2(175, 505)
+surface_points = PackedVector2Array()
+
+[node name="Collision" type="CollisionPolygon2D" parent="EditTerrain/Banks/MantleCliff" index="0" unique_id=370577771]
+polygon = PackedVector2Array(0, 0, 2, 9, 16, 20, 8.962298, 37, 29.265602, 63, 19.530592, 97, 40.80505, 128, 31.428387, 179, 9.428388, 217, 22.428387, 260, 41.428387, 315, 26.428387, 369, 41.428387, 426, 18.428387, 482, 18.428387, 505, 175, 505, 175, 0)
+
+[node name="BossGround" type="StaticBody2D" parent="EditTerrain/Banks" index="6" unique_id=2006966452]
+z_index = -2
+texture_repeat = 2
+position = Vector2(5915, 860)
+collision_mask = 6
+script = ExtResource("edit_bank")
+size = Vector2(885, 400)
+surface_points = PackedVector2Array()
+
+[node name="Collision" type="CollisionPolygon2D" parent="EditTerrain/Banks/BossGround" index="0" unique_id=1136751791]
+polygon = PackedVector2Array(0, 0, 0, 400, 857.9695, 400, 857.9695, 369, 842.9695, 315, 861.9695, 260, 874.9695, 217, 852.9695, 179, 843.7416, 128, 865.2025, 97, 855.655, 63, 876.0336, 37, 869, 20, 883, 9, 885, 0)
+
+[node name="Vines" type="Node2D" parent="EditTerrain" index="2" unique_id=1022103722]
+
+[node name="FirstVine" type="Marker2D" parent="EditTerrain/Vines" index="0" unique_id=2140495740]
+position = Vector2(3904, 789)
+script = ExtResource("edit_vine")
+
+[node name="CanopyVine" type="Marker2D" parent="EditTerrain/Vines" index="1" unique_id=1903756244]
+position = Vector2(4775, 759)
+script = ExtResource("edit_vine")
+
+[node name="CliffVine" type="Marker2D" parent="EditTerrain/Vines" index="2" unique_id=1988208747]
+position = Vector2(5650, 707)
+script = ExtResource("edit_vine")
+exit_bank = NodePath("../../Banks/MantleCliff")
+
+[node name="Checkpoints" type="Node2D" parent="EditTerrain" index="3" unique_id=1717291914]
+
+[node name="entry" type="Marker2D" parent="EditTerrain/Checkpoints" index="0" unique_id=765590086]
+texture_filter = 1
+position = Vector2(205, 900)
+script = ExtResource("map_marker")
+
+[node name="combo_entry" type="Marker2D" parent="EditTerrain/Checkpoints" index="1" unique_id=1011358482]
+texture_filter = 1
+position = Vector2(260, 900)
+script = ExtResource("map_marker")
+
+[node name="platform_entry" type="Marker2D" parent="EditTerrain/Checkpoints" index="2" unique_id=139443777]
+texture_filter = 1
+position = Vector2(350, 900)
+script = ExtResource("map_marker")
+
+[node name="court_entry" type="Marker2D" parent="EditTerrain/Checkpoints" index="3" unique_id=776988921]
+texture_filter = 1
+position = Vector2(2710, 900)
+script = ExtResource("map_marker")
+
+[node name="mixed_court" type="Marker2D" parent="EditTerrain/Checkpoints" index="4" unique_id=1861662044]
+texture_filter = 1
+position = Vector2(2710, 900)
+script = ExtResource("map_marker")
+
+[node name="grove_entry" type="Marker2D" parent="EditTerrain/Checkpoints" index="5" unique_id=1228761696]
+texture_filter = 1
+position = Vector2(3350, 900)
+script = ExtResource("map_marker")
+
+[node name="grove_rest" type="Marker2D" parent="EditTerrain/Checkpoints" index="6" unique_id=1786967295]
+texture_filter = 1
+position = Vector2(4320, 900)
+script = ExtResource("map_marker")
+
+[node name="canopy_rest" type="Marker2D" parent="EditTerrain/Checkpoints" index="7" unique_id=916841745]
+texture_filter = 1
+position = Vector2(5100, 860)
+script = ExtResource("map_marker")
+
+[node name="boss_rest" type="Marker2D" parent="EditTerrain/Checkpoints" index="8" unique_id=561750543]
+texture_filter = 1
+position = Vector2(6000, 860)
+script = ExtResource("map_marker")
+
+[node name="Gates" type="Node2D" parent="EditTerrain" index="4" unique_id=89866211]
+
+[node name="move" type="Marker2D" parent="EditTerrain/Gates" index="0" unique_id=1534807589]
+texture_filter = 1
+position = Vector2(300, 900)
+script = ExtResource("map_marker")
+
+[node name="combo" type="Marker2D" parent="EditTerrain/Gates" index="1" unique_id=223487112]
+texture_filter = 1
+position = Vector2(370, 900)
+script = ExtResource("map_marker")
+
+[node name="double_jump" type="Marker2D" parent="EditTerrain/Gates" index="2" unique_id=281054411]
+texture_filter = 1
+position = Vector2(1020, 862)
+script = ExtResource("map_marker")
+
+[node name="parry" type="Marker2D" parent="EditTerrain/Gates" index="3" unique_id=219425630]
+texture_filter = 1
+position = Vector2(3060, 900)
+script = ExtResource("map_marker")
+
+[node name="encounter" type="Marker2D" parent="EditTerrain/Gates" index="4" unique_id=945940092]
+texture_filter = 1
+position = Vector2(3260, 900)
+script = ExtResource("map_marker")
+
+[node name="traversal" type="Marker2D" parent="EditTerrain/Gates" index="5" unique_id=1789233759]
+texture_filter = 1
+position = Vector2(6660, 860)
+script = ExtResource("map_marker")
+
+[node name="Actors" type="Node2D" parent="EditTerrain" index="5" unique_id=1039548451]
+
+[node name="TrainingDummy" type="Marker2D" parent="EditTerrain/Actors" index="0" unique_id=1791654985]
+texture_filter = 1
+position = Vector2(320, 900)
+script = ExtResource("map_marker")
+
+[node name="TrailBoss" type="Marker2D" parent="EditTerrain/Actors" index="1" unique_id=830246259]
+texture_filter = 1
+position = Vector2(6550, 860)
+script = ExtResource("map_marker")
+
+[node name="Goals" type="Node2D" parent="EditTerrain" index="6" unique_id=1824106862]
+
+[node name="move" type="Node2D" parent="EditTerrain/Goals" index="0" unique_id=696630897]
+position = Vector2(260, 900)
+script = ExtResource("goal_marker")
+
+[node name="double_jump" type="Node2D" parent="EditTerrain/Goals" index="1" unique_id=553207438]
+position = Vector2(800, 862)
+script = ExtResource("goal_marker")
+
+[node name="Props" type="Node2D" parent="EditTerrain" index="7" unique_id=801231655]
+
+[node name="FlowingWaterfall" parent="." index="15" unique_id=611354079 instance=ExtResource("36_6lsv6")]
+position = Vector2(5617.0005, 1536)
+
+[node name="Waterfall" type="Sprite2D" parent="." index="16" unique_id=1790213643]
+modulate = Color(0.91, 0.95, 0.93, 1)
+z_index = -79
+material = SubResource("WaterfallFlow")
+position = Vector2(3727.0002, 1116)
+scale = Vector2(0.22460918, 0.4169922)
+texture = ExtResource("waterfall")
+centered = false
+
+[node name="SandboxGuard3" parent="." index="17" unique_id=1046836104 node_paths=PackedStringArray("target") instance=ExtResource("38_6lsv6")]
+position = Vector2(5280, 858)
+config = ExtResource("course_beast")
+target = NodePath("../Player")
+
+[node name="SandboxGuard4" parent="." index="18" unique_id=822264209 node_paths=PackedStringArray("target") instance=ExtResource("38_6lsv6")]
+position = Vector2(4423, 900)
+config = ExtResource("course_beast")
+target = NodePath("../Player")
+
+[node name="SandboxGuard5" parent="." index="19" unique_id=1664344910 node_paths=PackedStringArray("target") instance=ExtResource("38_6lsv6")]
+position = Vector2(4505, 900)
+config = ExtResource("39_dd1my")
+target = NodePath("../Player")
+
+[node name="SandboxGuard6" parent="." index="20" unique_id=313377647 node_paths=PackedStringArray("target") instance=ExtResource("38_6lsv6")]
+position = Vector2(5861, 755)
+config = ExtResource("39_dd1my")
+target = NodePath("../Player")
+
+[node name="SandboxGuard" parent="." index="21" unique_id=459417610 node_paths=PackedStringArray("target") instance=ExtResource("38_6lsv6")]
+position = Vector2(2990, 900)
+config = ExtResource("course_shield")
+target = NodePath("../Player")
+
+[node name="SandboxGuard2" parent="." index="22" unique_id=1216907479 node_paths=PackedStringArray("target") instance=ExtResource("38_6lsv6")]
+position = Vector2(3090, 900)
+config = ExtResource("course_beast")
+target = NodePath("../Player")
 
 [editable path="Player"]

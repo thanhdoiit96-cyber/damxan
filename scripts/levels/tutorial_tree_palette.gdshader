@@ -1,12 +1,20 @@
 shader_type canvas_item;
 render_mode unshaded;
 
+varying vec4 sprite_tint;
+
+void vertex() {
+	sprite_tint = COLOR;
+}
+
 void fragment() {
-	vec3 original = COLOR.rgb;
-	float canopy = 1.0 - smoothstep(0.48, 0.80, UV.y);
-	float yellow_leaf = smoothstep(0.04, 0.20, original.g - original.b);
-	yellow_leaf *= 1.0 - smoothstep(0.12, 0.27, original.r - original.g);
-	float leaf = canopy * yellow_leaf;
-	vec3 forest = vec3(original.g * 0.63, original.g * 0.96, original.g * 0.61);
-	COLOR.rgb = mix(original, forest, leaf * 0.82);
+	vec4 texel = texture(TEXTURE, UV);
+	float brightness = dot(texel.rgb, vec3(0.28, 0.61, 0.11));
+	float light = smoothstep(0.10, 0.78, brightness);
+	float foliage = 1.0 - smoothstep(0.045, 0.135, texel.r - texel.g);
+	foliage *= smoothstep(0.025, 0.085, texel.g - texel.b);
+	vec3 bark = mix(vec3(0.16, 0.15, 0.15), vec3(0.53, 0.43, 0.32), light);
+	vec3 leaves = mix(vec3(0.10, 0.21, 0.17), vec3(0.49, 0.59, 0.35), light);
+	float alpha = smoothstep(0.18, 0.87, texel.a);
+	COLOR = vec4(mix(bark, leaves, foliage), alpha) * sprite_tint;
 }

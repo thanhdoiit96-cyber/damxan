@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://cxrm5ifhus5gv"]
+
+[ext_resource type="Script" uid="uid://bt0lgrjoy7cel" path="res://scripts/levels/terrain_rock.gd" id="rock"]
+
+[node name="MossyBoulder" type="StaticBody2D" unique_id=122930805]
+z_index = -3
+collision_mask = 0
+script = ExtResource("rock")
+outline_shape = 1
+dimensions = Vector2(265, 188)
+solid = false
+detail_seed = 43
+
+[node name="Collision" type="CollisionPolygon2D" parent="." unique_id=1728254133]
+polygon = PackedVector2Array(-132.5, 167.31999, -113.950005, 92.12, -68.899994, 30.08, -13.25, 0, 58.3, 18.800001, 106, 71.44, 132.5, 152.28, 100.7, 188, -68.899994, 184.24)
+disabled = true

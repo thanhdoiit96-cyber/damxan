@@ -1,3 +1,4 @@
+@tool
 extends Node2D
 
 const HARDWOOD := preload("res://assets/levels/shared/forked-hardwood.png")
@@ -10,7 +11,13 @@ const PALETTE := preload("res://scripts/levels/tutorial_tree_palette.gdshader")
 var left_edge: Vector2
 var right_edge: Vector2
 
-func set_banks(banks: Array[Rect2]) -> void:
+func set_banks(banks: Array[Rect2], layout: TraversalLayout = null) -> void:
+	if banks.is_empty():
+		return
+	for child in get_children():
+		if child is Sprite2D and child.owner == null:
+			remove_child(child)
+			child.queue_free()
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	var left_bank := banks[0]
 	var right_bank := left_bank
@@ -24,11 +31,12 @@ func set_banks(banks: Array[Rect2]) -> void:
 	right_edge = Vector2(right_bank.end.x, right_bank.position.y)
 	var palette := ShaderMaterial.new()
 	palette.shader = PALETTE
-	_add_plants(banks, hardwood_sites, HARDWOOD, 0.936, palette)
-	_add_plants(banks, bamboo_sites, BAMBOO, 0.959, palette)
+	if not has_node("Plants"):
+		_add_plants(banks, hardwood_sites, HARDWOOD, 0.936, palette, layout)
+		_add_plants(banks, bamboo_sites, BAMBOO, 0.959, palette, layout)
 	queue_redraw()
 
-func _add_plants(banks: Array[Rect2], sites: PackedVector2Array, art: Texture2D, foot_fraction: float, palette: ShaderMaterial) -> void:
+func _add_plants(banks: Array[Rect2], sites: PackedVector2Array, art: Texture2D, foot_fraction: float, palette: ShaderMaterial, layout: TraversalLayout) -> void:
 	for i in sites.size():
 		var site := sites[i]
 		for bank in banks:
@@ -40,7 +48,8 @@ func _add_plants(banks: Array[Rect2], sites: PackedVector2Array, art: Texture2D,
 			tree.texture = art
 			tree.centered = false
 			tree.flip_h = i % 2 == 1
-			tree.position = Vector2(site.x - width * 0.5, bank.position.y - height * foot_fraction + 8.0)
+			var ground := layout.surface_y(Vector2(site.x, bank.position.y)) if layout != null else bank.position.y
+			tree.position = Vector2(site.x - width * 0.5, ground - height * foot_fraction + 8.0)
 			tree.scale = Vector2(width, height) / art.get_size()
 			tree.modulate = Color("bbcbb1") if i % 3 == 0 else Color("a4b69f")
 			tree.material = palette
@@ -48,6 +57,8 @@ func _add_plants(banks: Array[Rect2], sites: PackedVector2Array, art: Texture2D,
 			break
 
 func _draw() -> void:
+	if rock == null or left_edge == right_edge:
+		return
 	_draw_end_wall(left_edge, 1.0)
 	_draw_end_wall(right_edge, -1.0)
 

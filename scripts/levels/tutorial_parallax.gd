@@ -1,16 +1,32 @@
-﻿extends Node2D
+﻿@tool
+extends Node2D
 
 @export_range(0, 2) var depth := 0
 @export var distant_ridges: Texture2D
 @export var forest_canopy: Texture2D
-@export var waterfall: Texture2D
+@export var stream_valley := false
+## A negative value uses the layer default, from distant sky to near bank.
+@export_range(-1.0, 1.0, 0.01) var camera_follow := -1.0
+@export var sky_top := Color("6d7f94")
+@export var sky_horizon := Color("c5a696")
 var origin: Node2D
+var authored_offset := Vector2.ZERO
 var drift_clock := 0.0
 var wisps: Array[ShaderMaterial] = []
 const WISP_SHADER := preload("res://scripts/levels/drifting_wisps.gdshader")
 
 func _ready() -> void:
 	origin = get_parent()
+	authored_offset = position
+	if has_node("Artwork"):
+		for layer in $Artwork.get_children():
+			if layer is ColorRect and layer.material is ShaderMaterial and layer.material.shader == WISP_SHADER:
+				if not Engine.is_editor_hint():
+					layer.material = layer.material.duplicate()
+				layer.resized.connect(_sync_wisp_size.bind(layer))
+				_sync_wisp_size(layer)
+				wisps.append(layer.material)
+		return
 	z_index = [-100, -80, -10][depth]
 	if depth == 0:
 		_add_wisps(77.0, 190.0, 4.5, -0.025, Color("eee1cf50"), 1.0)
@@ -20,7 +36,12 @@ func _ready() -> void:
 	if depth == 1:
 		_build_forest()
 
+func _sync_wisp_size(layer: ColorRect) -> void:
+	layer.material.set_shader_parameter("world_span", layer.size)
+
 func _process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
 	if not get_tree().paused:
 		drift_clock += delta
 		for wisp in wisps:
@@ -29,8 +50,8 @@ func _process(delta: float) -> void:
 	if camera == null:
 		return
 	var center := origin.to_local(camera.get_screen_center_position())
-	var factor: float = [0.15, 0.50, 0.82][depth]
-	position = (Vector2(center.x - 960.0, center.y - 540.0) * (1.0 - factor)).round()
+	var factor: float = [0.15, 0.50, 0.82][depth] if camera_follow < 0.0 else camera_follow
+	position = authored_offset + (Vector2(center.x - 960.0, center.y - 540.0) * (1.0 - factor)).round()
 
 func _add_wisps(y: float, height: float, speed: float, density: float, tint: Color, seed_value: float) -> void:
 	var layer := ColorRect.new()
@@ -62,10 +83,12 @@ func _draw_sky() -> void:
 	for i in range(66):
 		var y := -350.0 + i * 22.0
 		var horizon := smoothstep(-320.0, 465.0, y)
-		var tint := Color("6d7f94").lerp(Color("c5a696"), horizon)
+		var tint := sky_top.lerp(sky_horizon, horizon)
 		draw_rect(Rect2(-3000, y, 13500, 22), tint)
-	draw_circle(Vector2(1710, 255), 45, Color("e6bd91"))
-	draw_circle(Vector2(1710, 255), 39, Color("edcba4"))
+	if not has_node("Artwork"):
+		var sun := Vector2(1120, 233) if stream_valley else Vector2(1710, 255)
+		draw_circle(sun, 45, Color("e6bd91"))
+		draw_circle(sun, 39, Color("edcba4"))
 	_ridge(745, 50, 290, Color("536d63"))
 	if distant_ridges == null:
 		_ridge(435, 108, 232, Color("a7a4af"), 0.35)
@@ -80,7 +103,11 @@ func _add_distant_ridges() -> void:
 	blend.set_shader_parameter("side_fade", 1.0)
 	for i in range(3):
 		var rect := Rect2(-964 + i * 1490, 300.0 - 60.0 * sin(i * 1.7), 1940, 630)
-		var ridge := _add_forest_sprite(distant_ridges, rect, Color("648c73"), i % 2 == 1)
+		if stream_valley:
+			rect.position.y -= 61.0
+			rect.size.y += 88.0
+		var tint := Color("567d82") if stream_valley else Color("648c73")
+		var ridge := _add_forest_sprite(distant_ridges, rect, tint, i % 2 == 1)
 		ridge.material = blend
 
 func _ridge(height: float, relief: float, wavelength: float, tint: Color, haze: float = 0.0) -> void:
@@ -102,10 +129,10 @@ func _build_forest() -> void:
 		for i in range(-2, 9):
 			var x := i * 600.0
 			var y := 510.0 + sin(i * 1.9) * 45.0
+			if stream_valley:
+				y += 124.0 * exp(-pow((x - 510.0) / 660.0, 2.0))
 			_add_forest_sprite(forest_canopy, Rect2(x, y, 930, 585), Color("acbfa4"), posmod(i, 2) == 1)
 	_add_wisps(614.0, 160.0, -3.4, 0.10, Color("a5beb057"), 5.0)
-	if waterfall != null:
-		_add_forest_sprite(waterfall, Rect2(2460, 455, 635, 675), Color("d4dcd4"), false)
 	if forest_canopy != null:
 		for i in range(-1, 7):
 			var x := -330.0 + i * 760.0

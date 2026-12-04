@@ -1,3 +1,4 @@
+@tool
 extends Node2D
 
 var home: Vector2
@@ -10,6 +11,8 @@ func _ready() -> void:
 	seed_phase = fmod(home.x * 0.029, TAU)
 
 func _process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
 	age += delta
 	var phase := age * 1.35 + seed_phase
 	position = (home + Vector2(sin(phase) * 34, cos(phase * 1.38) * 14 + sin(phase * 3.0) * 4)).round()

@@ -1,0 +1,87 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/flowing_waterfall.gd" id="waterfall"]
+[ext_resource type="Texture2D" path="res://assets/levels/tutorial/midground-waterfall-v2.png" id="cascade"]
+[ext_resource type="Shader" path="res://scripts/levels/waterfall_flow.gdshader" id="flow"]
+
+[sub_resource type="ShaderMaterial" id="FlowMaterial"]
+resource_local_to_scene = true
+shader = ExtResource("flow")
+shader_parameter/flow_speed = 1.1
+shader_parameter/shimmer = 0.135
+shader_parameter/turbulence = 0.006
+shader_parameter/mist_range = Vector2(0.86, 1.0)
+
+[sub_resource type="Gradient" id="SoftDot"]
+offsets = PackedFloat32Array(0, 0.36, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.48, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="ParticleTexture"]
+gradient = SubResource("SoftDot")
+width = 16
+height = 16
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="MistOverLife"]
+offsets = PackedFloat32Array(0, 0.22, 0.67, 1)
+colors = PackedColorArray(0.6, 0.8, 0.76, 0, 0.68, 0.83, 0.81, 0.35, 0.7, 0.84, 0.82, 0.24, 0.62, 0.79, 0.77, 0)
+
+[sub_resource type="Gradient" id="DropsOverLife"]
+offsets = PackedFloat32Array(0, 0.22, 1)
+colors = PackedColorArray(0.88, 0.96, 0.94, 0, 0.9, 0.98, 0.95, 0.78, 0.64, 0.86, 0.85, 0)
+
+[sub_resource type="Curve" id="MistScale"]
+_data = [Vector2(0, 0.3), 0.0, 2.0, 0, 0, Vector2(1, 1), 0.2, 0.0, 0, 0]
+point_count = 2
+
+[node name="FlowingWaterfall" type="Node2D"]
+z_index = -3
+script = ExtResource("waterfall")
+
+[node name="Cascade" type="Sprite2D" parent="."]
+texture_filter = 1
+material = SubResource("FlowMaterial")
+position = Vector2(-384, -424)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("cascade")
+centered = false
+
+[node name="Spray" type="Node2D" parent="."]
+position = Vector2(9, 7)
+
+[node name="Mist" type="CPUParticles2D" parent="Spray"]
+amount = 25
+lifetime = 2.2
+preprocess = 2.2
+local_coords = true
+texture = SubResource("ParticleTexture")
+emission_shape = 3
+emission_rect_extents = Vector2(87, 8)
+direction = Vector2(0, -1)
+spread = 69.0
+gravity = Vector2(0, -8)
+initial_velocity_min = 5.0
+initial_velocity_max = 18.0
+scale_amount_min = 1.45
+scale_amount_max = 3.5
+scale_amount_curve = SubResource("MistScale")
+color_ramp = SubResource("MistOverLife")
+
+[node name="Droplets" type="CPUParticles2D" parent="Spray"]
+amount = 34
+lifetime = 0.65
+preprocess = 0.65
+local_coords = true
+texture = SubResource("ParticleTexture")
+emission_shape = 3
+emission_rect_extents = Vector2(64, 4)
+direction = Vector2(0, -1)
+spread = 74.0
+gravity = Vector2(0, 92)
+initial_velocity_min = 25.0
+initial_velocity_max = 63.0
+scale_amount_min = 0.08
+scale_amount_max = 0.24
+color_ramp = SubResource("DropsOverLife")

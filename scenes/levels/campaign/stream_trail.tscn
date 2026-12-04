@@ -15,36 +15,108 @@
 [ext_resource type="Texture2D" uid="uid://xgij550s40ui" path="res://assets/levels/tutorial/distant-ridges.png" id="ridge"]
 [ext_resource type="Texture2D" uid="uid://c5iy2v20rrgw8" path="res://assets/levels/shared/basalt-columns.png" id="rock"]
 [ext_resource type="Script" uid="uid://uhxlppusl2yt" path="res://scripts/levels/stream_trail_scenery.gd" id="scenery"]
+[ext_resource type="Script" path="res://scripts/levels/scenery_detail.gd" id="scenery_detail"]
+[ext_resource type="Texture2D" uid="uid://dljqws1k3puut" path="res://assets/levels/tutorial/swing-tree-v2.png" id="tree"]
 [ext_resource type="Script" uid="uid://bjbbn0clwbypo" path="res://scripts/levels/landscape_trim.gd" id="trim"]
 
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_5qx6q"]
-load_path = "res://.godot/imported/swing-tree-v2.png-1195827ac46f665bc77f8058b7bd602f.ctex"
+[ext_resource type="Script" path="res://scripts/levels/editable_terrain_piece.gd" id="edit_bank"]
+[ext_resource type="Script" path="res://scripts/levels/editable_swing_point.gd" id="edit_vine"]
+[ext_resource type="Script" path="res://scripts/levels/map_layout.gd" id="map_layout"]
+[ext_resource type="Script" path="res://scripts/levels/editable_map_marker.gd" id="map_marker"]
+[ext_resource type="Script" path="res://scripts/levels/tutorial_flora.gd" id="flora"]
+[ext_resource type="Shader" path="res://scripts/levels/tutorial_ravine_mist.gdshader" id="mist"]
+[ext_resource type="Shader" path="res://scripts/levels/tutorial_vista_fade.gdshader" id="fern_fade"]
+
+[ext_resource type="Shader" path="res://scripts/levels/tutorial_vista_fade.gdshader" id="art_vista"]
+[ext_resource type="Shader" path="res://scripts/levels/drifting_wisps.gdshader" id="cloud_shader"]
+[ext_resource type="Shader" path="res://scripts/levels/tutorial_tree_palette.gdshader" id="plant_palette"]
+[ext_resource type="Texture2D" path="res://assets/levels/shared/forked-hardwood.png" id="hardwood"]
+[ext_resource type="Texture2D" path="res://assets/levels/shared/bamboo-clump.png" id="bamboo"]
+[ext_resource type="Script" path="res://scripts/levels/map_sapling.gd" id="map_sapling"]
+[ext_resource type="Script" path="res://scripts/levels/map_sun.gd" id="map_sun"]
+[ext_resource type="Script" path="res://scripts/levels/tutorial_butterfly.gd" id="butterfly"]
+
+[sub_resource type="ShaderMaterial" id="ArtRidgeFade"]
+shader = ExtResource("art_vista")
+shader_parameter/fog_range = Vector2(0.72, 0.98)
+shader_parameter/side_fade = 1.0
+
+[sub_resource type="ShaderMaterial" id="ArtForestFade"]
+shader = ExtResource("art_vista")
+
+[sub_resource type="ShaderMaterial" id="ArtPlantPalette"]
+shader = ExtResource("plant_palette")
+
+[sub_resource type="ShaderMaterial" id="CloudBand1"]
+shader = ExtResource("cloud_shader")
+shader_parameter/world_span = Vector2(8500, 190)
+shader_parameter/speed = 4.5
+shader_parameter/density = -0.025
+shader_parameter/mist_color = Color(0.933333, 0.882353, 0.811765, 0.313725)
+shader_parameter/offset_seed = 1.0
+
+[sub_resource type="ShaderMaterial" id="CloudBand2"]
+shader = ExtResource("cloud_shader")
+shader_parameter/world_span = Vector2(8500, 156)
+shader_parameter/speed = 2.9
+shader_parameter/density = 0.02
+shader_parameter/mist_color = Color(0.901961, 0.831373, 0.776471, 0.313725)
+shader_parameter/offset_seed = 9.0
+
+[sub_resource type="ShaderMaterial" id="CloudBand3"]
+shader = ExtResource("cloud_shader")
+shader_parameter/world_span = Vector2(8500, 160)
+shader_parameter/speed = -3.4
+shader_parameter/density = 0.1
+shader_parameter/mist_color = Color(0.647059, 0.745098, 0.690196, 0.341176)
+shader_parameter/offset_seed = 5.0
+
+[sub_resource type="ShaderMaterial" id="CloudBand4"]
+shader = ExtResource("cloud_shader")
+shader_parameter/world_span = Vector2(8500, 180)
+shader_parameter/speed = 7.2
+shader_parameter/density = 0.015
+shader_parameter/mist_color = Color(0.635294, 0.74902, 0.701961, 0.258824)
+shader_parameter/offset_seed = 27.0
+
+[sub_resource type="ShaderMaterial" id="NearFernFade"]
+shader = ExtResource("fern_fade")
+shader_parameter/fog_range = Vector2(0.64, 0.99)
+
+[sub_resource type="ShaderMaterial" id="RavineVeil"]
+shader = ExtResource("mist")
+shader_parameter/veil_strength = 0.47
 
 [node name="StreamTrail" unique_id=1629512247 instance=ExtResource("base")]
 script = ExtResource("flow")
-rock_art = ExtResource("rock")
-moss_art = ExtResource("moss")
-fern_art = ExtResource("ferns")
 traversal_layout = ExtResource("layout")
 show_world_checkpoints = false
 natural_traversal_art = true
+
+[node name="Sprite" parent="Player/Visuals" index="0" unique_id=97818912]
+animation = &"air_jump_left"
 
 [node name="Equipment" type="Node" parent="Player" index="6" unique_id=1636588532]
 script = ExtResource("gear")
 use_gameplay_loadout = true
 
 [node name="DistantScenery" type="Node2D" parent="." index="6" unique_id=2025015723]
+z_index = -100
 script = ExtResource("parallax")
 distant_ridges = ExtResource("ridge")
+stream_valley = true
 
 [node name="ForestScenery" type="Node2D" parent="." index="7" unique_id=249412588]
+z_index = -80
 script = ExtResource("parallax")
 depth = 1
 forest_canopy = ExtResource("forest")
+stream_valley = true
 
 [node name="StreamScenery" type="Node2D" parent="." index="8" unique_id=1224360679]
 script = ExtResource("scenery")
-tree_art = SubResource("CompressedTexture2D_5qx6q")
+rock_material = ExtResource("rock")
+tree_art = ExtResource("tree")
 fig_art = ExtResource("fig")
 gate_art = ExtResource("gate")
 house_art = ExtResource("house")
@@ -56,7 +128,944 @@ rapids_art = ExtResource("rapids")
 z_index = -2
 script = ExtResource("trim")
 rock = ExtResource("rock")
-hardwood_sites = PackedVector2Array(9, 620, 675, 499, 1240, 255, 1940, 475, 2690, 518, 3550, 422, 4195, 556, 4920, 473, 5520, 415, 6530, 590)
-bamboo_sites = PackedVector2Array(32, 255, 565, 222, 738, 191, 1156, 237, 1580, 142, 2080, 176, 2430, 227, 3180, 181, 3890, 174, 4370, 190, 5280, 207, 5815, 171, 6555, 233)
+
+[node name="GroundFlora" type="Node2D" parent="."]
+script = ExtResource("flora")
+fern = ExtResource("ferns")
+
+[node name="ForegroundLayer" type="Node2D" parent="."]
+z_index = 1
+
+[node name="Fern1" type="Sprite2D" parent="ForegroundLayer"]
+material = SubResource("NearFernFade")
+position = Vector2(75, 1025)
+scale = Vector2(0.2018229, 0.2119141)
+modulate = Color(0.255, 0.329, 0.278, 1)
+texture = ExtResource("ferns")
+flip_h = true
+
+[node name="Fern2" type="Sprite2D" parent="ForegroundLayer"]
+material = SubResource("NearFernFade")
+position = Vector2(1085, 1130)
+scale = Vector2(0.1497396, 0.1572266)
+modulate = Color(0.255, 0.329, 0.278, 1)
+texture = ExtResource("ferns")
+
+[node name="Fern3" type="Sprite2D" parent="ForegroundLayer"]
+material = SubResource("NearFernFade")
+position = Vector2(1660, 1110)
+scale = Vector2(0.1953125, 0.2050781)
+modulate = Color(0.255, 0.329, 0.278, 1)
+texture = ExtResource("ferns")
+
+[node name="Fern4" type="Sprite2D" parent="ForegroundLayer"]
+material = SubResource("NearFernFade")
+position = Vector2(3690, 1115)
+scale = Vector2(0.1660156, 0.1743164)
+modulate = Color(0.255, 0.329, 0.278, 1)
+texture = ExtResource("ferns")
+flip_h = true
+
+[node name="Fern5" type="Sprite2D" parent="ForegroundLayer"]
+material = SubResource("NearFernFade")
+position = Vector2(4420, 1090)
+scale = Vector2(0.2018229, 0.2119141)
+modulate = Color(0.255, 0.329, 0.278, 1)
+texture = ExtResource("ferns")
+
+[node name="Fern6" type="Sprite2D" parent="ForegroundLayer"]
+material = SubResource("NearFernFade")
+position = Vector2(5015, 1030)
+scale = Vector2(0.2213542, 0.2324219)
+modulate = Color(0.255, 0.329, 0.278, 1)
+texture = ExtResource("ferns")
+
+[node name="Fern7" type="Sprite2D" parent="ForegroundLayer"]
+material = SubResource("NearFernFade")
+position = Vector2(6510, 1010)
+scale = Vector2(0.2115885, 0.2221680)
+modulate = Color(0.255, 0.329, 0.278, 1)
+texture = ExtResource("ferns")
+flip_h = true
+
+[node name="RavineMist" type="ColorRect" parent="."]
+z_index = 2
+material = SubResource("RavineVeil")
+offset_top = 1060.0
+offset_right = 6600.0
+offset_bottom = 1525.0
+mouse_filter = 2
+
+[node name="EditTerrain" type="Node2D" parent="."]
+script = ExtResource("map_layout")
+layout_settings = ExtResource("layout")
+scenery_path = NodePath("../StreamScenery")
+flora_path = NodePath("../GroundFlora")
+metadata/creek_bridges = true
+
+[node name="Banks" type="Node2D" parent="EditTerrain"]
+
+[node name="StoneGate" type="StaticBody2D" parent="EditTerrain/Banks"]
+z_index = -2
+position = Vector2(0, 860)
+script = ExtResource("edit_bank")
+size = Vector2(505, 670)
+collision_mask = 6
+
+[node name="LowerTrail" type="StaticBody2D" parent="EditTerrain/Banks"]
+z_index = -2
+position = Vector2(505, 904)
+script = ExtResource("edit_bank")
+size = Vector2(310, 620)
+surface_points = PackedVector2Array(94, -24, 190, -24, 278, -5)
+collision_mask = 6
+
+[node name="CreekApproach" type="StaticBody2D" parent="EditTerrain/Banks"]
+z_index = -2
+position = Vector2(815, 946)
+script = ExtResource("edit_bank")
+size = Vector2(435, 578)
+surface_points = PackedVector2Array(73, -25, 180, -40, 268, -40, 364, -22)
+collision_mask = 6
+
+[node name="CreekBridge" type="StaticBody2D" parent="EditTerrain/Banks"]
+z_index = -2
+position = Vector2(1250, 946)
+script = ExtResource("edit_bank")
+size = Vector2(280, 24)
+collision_mask = 6
+
+[node name="EastBank" type="StaticBody2D" parent="EditTerrain/Banks"]
+z_index = -2
+position = Vector2(1530, 946)
+script = ExtResource("edit_bank")
+size = Vector2(240, 575)
+surface_points = PackedVector2Array(56, -6, 124, -23, 175, -23, 224, -9)
+collision_mask = 6
+
+[node name="FirstTerrace" type="StaticBody2D" parent="EditTerrain/Banks"]
+z_index = -2
+position = Vector2(1770, 877)
+script = ExtResource("edit_bank")
+size = Vector2(230, 647)
+surface_points = PackedVector2Array(61, -6, 129, -22, 186, -22)
+collision_mask = 6
+
+[node name="HighTerrace" type="StaticBody2D" parent="EditTerrain/Banks"]
+z_index = -2
+position = Vector2(2000, 805)
+script = ExtResource("edit_bank")
+size = Vector2(285, 725)
+surface_points = PackedVector2Array(81, -21, 168, -38, 231, -25)
+collision_mask = 6
+
+[node name="WatchClearing" type="StaticBody2D" parent="EditTerrain/Banks"]
+z_index = -2
+position = Vector2(2285, 850)
+script = ExtResource("edit_bank")
+size = Vector2(990, 680)
+collision_mask = 6
+
+[node name="ArcherLedge" type="StaticBody2D" parent="EditTerrain/Banks"]
+z_index = -2
+position = Vector2(3275, 780)
+script = ExtResource("edit_bank")
+size = Vector2(245, 748)
+collision_mask = 6
+
+[node name="RisingRidge" type="StaticBody2D" parent="EditTerrain/Banks"]
+z_index = -2
+position = Vector2(3520, 850)
+script = ExtResource("edit_bank")
+size = Vector2(660, 680)
+surface_points = PackedVector2Array(103, -26, 231, -61, 364, -68, 459, -51, 575, -26)
+collision_mask = 6
+
+[node name="VineApproach" type="StaticBody2D" parent="EditTerrain/Banks"]
+z_index = -2
+position = Vector2(4180, 860)
+script = ExtResource("edit_bank")
+size = Vector2(450, 670)
+collision_mask = 6
+
+[node name="MantleCliff" type="StaticBody2D" parent="EditTerrain/Banks"]
+z_index = -2
+position = Vector2(4840, 755)
+script = ExtResource("edit_bank")
+size = Vector2(720, 770)
+surface_points = PackedVector2Array(90, 0, 210, -33, 384, -91, 506, -104, 610, -75, 686, -27)
+collision_mask = 6
+
+[node name="RidgeSaddle" type="StaticBody2D" parent="EditTerrain/Banks"]
+z_index = -2
+position = Vector2(5560, 789)
+script = ExtResource("edit_bank")
+size = Vector2(280, 735)
+surface_points = PackedVector2Array(48, -8, 120, -37, 189, -37, 233, -18)
+collision_mask = 6
+
+[node name="VillageLookout" type="StaticBody2D" parent="EditTerrain/Banks"]
+z_index = -2
+position = Vector2(5840, 742)
+script = ExtResource("edit_bank")
+size = Vector2(760, 790)
+surface_points = PackedVector2Array(83, -31, 180, -61, 286, -64, 390, -23, 420, 0)
+collision_mask = 6
+
+[node name="Vines" type="Node2D" parent="EditTerrain"]
+
+[node name="CliffVine" type="Marker2D" parent="EditTerrain/Vines"]
+position = Vector2(4763, 675)
+script = ExtResource("edit_vine")
+exit_bank = NodePath("../../Banks/MantleCliff")
+
+[node name="Checkpoints" type="Node2D" parent="EditTerrain"]
+
+[node name="entry" type="Marker2D" parent="EditTerrain/Checkpoints"]
+position = Vector2(294, 860)
+script = ExtResource("map_marker")
+preview = 7
+
+[node name="watch" type="Marker2D" parent="EditTerrain/Checkpoints"]
+position = Vector2(2400, 850)
+script = ExtResource("map_marker")
+preview = 7
+
+[node name="ledge" type="Marker2D" parent="EditTerrain/Checkpoints"]
+position = Vector2(4300, 860)
+script = ExtResource("map_marker")
+preview = 7
+
+[node name="outlook" type="Marker2D" parent="EditTerrain/Checkpoints"]
+position = Vector2(6290, 742)
+script = ExtResource("map_marker")
+preview = 7
+
+[node name="Gates" type="Node2D" parent="EditTerrain"]
+
+[node name="WatchGate" type="Marker2D" parent="EditTerrain/Gates"]
+position = Vector2(4070, 850)
+script = ExtResource("map_marker")
+preview = 7
+
+[node name="Finish" type="Marker2D" parent="EditTerrain/Gates"]
+position = Vector2(6260, 736)
+script = ExtResource("map_marker")
+preview = 7
+area_size = Vector2(260, 14)
+
+[node name="Actors" type="Node2D" parent="EditTerrain"]
+
+[node name="ShieldGuard" type="Marker2D" parent="EditTerrain/Actors"]
+position = Vector2(2920, 850)
+script = ExtResource("map_marker")
+preview = 7
+
+[node name="Archer" type="Marker2D" parent="EditTerrain/Actors"]
+position = Vector2(3378, 780)
+script = ExtResource("map_marker")
+preview = 7
+
+[node name="Artwork" type="Node2D" parent="DistantScenery"]
+
+[node name="Sun" type="Marker2D" parent="DistantScenery/Artwork"]
+position = Vector2(1120, 233)
+script = ExtResource("map_sun")
+
+[node name="HighCloud" type="ColorRect" parent="DistantScenery/Artwork"]
+material = SubResource("CloudBand1")
+offset_left = -1700.0
+offset_top = 77.0
+offset_right = 6800.0
+offset_bottom = 267.0
+mouse_filter = 2
+
+[node name="HorizonCloud" type="ColorRect" parent="DistantScenery/Artwork"]
+material = SubResource("CloudBand2")
+offset_left = -1700.0
+offset_top = 208.0
+offset_right = 6800.0
+offset_bottom = 364.0
+mouse_filter = 2
+
+[node name="Ridge1" type="Sprite2D" parent="DistantScenery/Artwork"]
+material = SubResource("ArtRidgeFade")
+position = Vector2(-964, 239)
+scale = Vector2(0.893186, 0.991713)
+modulate = Color(0.337255, 0.490196, 0.509804, 1)
+texture = ExtResource("ridge")
+centered = false
+
+[node name="Ridge2" type="Sprite2D" parent="DistantScenery/Artwork"]
+material = SubResource("ArtRidgeFade")
+position = Vector2(526, 179.500111)
+scale = Vector2(0.893186, 0.991713)
+modulate = Color(0.337255, 0.490196, 0.509804, 1)
+texture = ExtResource("ridge")
+centered = false
+flip_h = true
+
+[node name="Ridge3" type="Sprite2D" parent="DistantScenery/Artwork"]
+material = SubResource("ArtRidgeFade")
+position = Vector2(2016, 254.332466)
+scale = Vector2(0.893186, 0.991713)
+modulate = Color(0.337255, 0.490196, 0.509804, 1)
+texture = ExtResource("ridge")
+centered = false
+
+[node name="Artwork" type="Node2D" parent="ForestScenery"]
+
+[node name="FarCanopy1" type="Sprite2D" parent="ForestScenery/Artwork"]
+material = SubResource("ArtForestFade")
+position = Vector2(-1200, 537.684295)
+scale = Vector2(0.428177, 0.808011)
+modulate = Color(0.67451, 0.74902, 0.643137, 1)
+texture = ExtResource("forest")
+centered = false
+
+[node name="FarCanopy2" type="Sprite2D" parent="ForestScenery/Artwork"]
+material = SubResource("ArtForestFade")
+position = Vector2(-600, 474.744984)
+scale = Vector2(0.428177, 0.808011)
+modulate = Color(0.67451, 0.74902, 0.643137, 1)
+texture = ExtResource("forest")
+centered = false
+flip_h = true
+
+[node name="FarCanopy3" type="Sprite2D" parent="ForestScenery/Artwork"]
+material = SubResource("ArtForestFade")
+position = Vector2(0, 578.249774)
+scale = Vector2(0.428177, 0.808011)
+modulate = Color(0.67451, 0.74902, 0.643137, 1)
+texture = ExtResource("forest")
+centered = false
+
+[node name="FarCanopy4" type="Sprite2D" parent="ForestScenery/Artwork"]
+material = SubResource("ArtForestFade")
+position = Vector2(600, 674.299025)
+scale = Vector2(0.428177, 0.808011)
+modulate = Color(0.67451, 0.74902, 0.643137, 1)
+texture = ExtResource("forest")
+centered = false
+flip_h = true
+
+[node name="FarCanopy5" type="Sprite2D" parent="ForestScenery/Artwork"]
+material = SubResource("ArtForestFade")
+position = Vector2(1200, 524.033386)
+scale = Vector2(0.428177, 0.808011)
+modulate = Color(0.67451, 0.74902, 0.643137, 1)
+texture = ExtResource("forest")
+centered = false
+
+[node name="FarCanopy6" type="Sprite2D" parent="ForestScenery/Artwork"]
+material = SubResource("ArtForestFade")
+position = Vector2(1800, 487.937524)
+scale = Vector2(0.428177, 0.808011)
+modulate = Color(0.67451, 0.74902, 0.643137, 1)
+texture = ExtResource("forest")
+centered = false
+flip_h = true
+
+[node name="FarCanopy7" type="Sprite2D" parent="ForestScenery/Artwork"]
+material = SubResource("ArtForestFade")
+position = Vector2(2400, 553.590428)
+scale = Vector2(0.428177, 0.808011)
+modulate = Color(0.67451, 0.74902, 0.643137, 1)
+texture = ExtResource("forest")
+centered = false
+
+[node name="FarCanopy8" type="Sprite2D" parent="ForestScenery/Artwork"]
+material = SubResource("ArtForestFade")
+position = Vector2(3000, 506.618281)
+scale = Vector2(0.428177, 0.808011)
+modulate = Color(0.67451, 0.74902, 0.643137, 1)
+texture = ExtResource("forest")
+centered = false
+flip_h = true
+
+[node name="FarCanopy9" type="Sprite2D" parent="ForestScenery/Artwork"]
+material = SubResource("ArtForestFade")
+position = Vector2(3600, 468.630216)
+scale = Vector2(0.428177, 0.808011)
+modulate = Color(0.67451, 0.74902, 0.643137, 1)
+texture = ExtResource("forest")
+centered = false
+
+[node name="FarCanopy10" type="Sprite2D" parent="ForestScenery/Artwork"]
+material = SubResource("ArtForestFade")
+position = Vector2(4200, 540.130639)
+scale = Vector2(0.428177, 0.808011)
+modulate = Color(0.67451, 0.74902, 0.643137, 1)
+texture = ExtResource("forest")
+centered = false
+flip_h = true
+
+[node name="FarCanopy11" type="Sprite2D" parent="ForestScenery/Artwork"]
+material = SubResource("ArtForestFade")
+position = Vector2(4800, 531.887941)
+scale = Vector2(0.428177, 0.808011)
+modulate = Color(0.67451, 0.74902, 0.643137, 1)
+texture = ExtResource("forest")
+centered = false
+
+[node name="CanopyMist" type="ColorRect" parent="ForestScenery/Artwork"]
+material = SubResource("CloudBand3")
+offset_left = -1700.0
+offset_top = 614.0
+offset_right = 6800.0
+offset_bottom = 774.0
+mouse_filter = 2
+
+[node name="NearCanopy1" type="Sprite2D" parent="ForestScenery/Artwork"]
+material = SubResource("ArtForestFade")
+position = Vector2(-1090, 723.204388)
+scale = Vector2(0.455801, 0.766575)
+modulate = Color(0.509804, 0.592157, 0.462745, 1)
+texture = ExtResource("forest")
+centered = false
+
+[node name="NearCanopy2" type="Sprite2D" parent="ForestScenery/Artwork"]
+material = SubResource("ArtForestFade")
+position = Vector2(-330, 815)
+scale = Vector2(0.455801, 0.766575)
+modulate = Color(0.509804, 0.592157, 0.462745, 1)
+texture = ExtResource("forest")
+centered = false
+flip_h = true
+
+[node name="NearCanopy3" type="Sprite2D" parent="ForestScenery/Artwork"]
+material = SubResource("ArtForestFade")
+position = Vector2(430, 723.204388)
+scale = Vector2(0.455801, 0.766575)
+modulate = Color(0.509804, 0.592157, 0.462745, 1)
+texture = ExtResource("forest")
+centered = false
+
+[node name="NearCanopy4" type="Sprite2D" parent="ForestScenery/Artwork"]
+material = SubResource("ArtForestFade")
+position = Vector2(1190, 724.09409)
+scale = Vector2(0.455801, 0.766575)
+modulate = Color(0.509804, 0.592157, 0.462745, 1)
+texture = ExtResource("forest")
+centered = false
+flip_h = true
+
+[node name="NearCanopy5" type="Sprite2D" parent="ForestScenery/Artwork"]
+material = SubResource("ArtForestFade")
+position = Vector2(1950, 814.991377)
+scale = Vector2(0.455801, 0.766575)
+modulate = Color(0.509804, 0.592157, 0.462745, 1)
+texture = ExtResource("forest")
+centered = false
+
+[node name="NearCanopy6" type="Sprite2D" parent="ForestScenery/Artwork"]
+material = SubResource("ArtForestFade")
+position = Vector2(2710, 722.323392)
+scale = Vector2(0.455801, 0.766575)
+modulate = Color(0.509804, 0.592157, 0.462745, 1)
+texture = ExtResource("forest")
+centered = false
+flip_h = true
+
+[node name="NearCanopy7" type="Sprite2D" parent="ForestScenery/Artwork"]
+material = SubResource("ArtForestFade")
+position = Vector2(3470, 724.992247)
+scale = Vector2(0.455801, 0.766575)
+modulate = Color(0.509804, 0.592157, 0.462745, 1)
+texture = ExtResource("forest")
+centered = false
+
+[node name="NearCanopy8" type="Sprite2D" parent="ForestScenery/Artwork"]
+material = SubResource("ArtForestFade")
+position = Vector2(4230, 814.96551)
+scale = Vector2(0.455801, 0.766575)
+modulate = Color(0.509804, 0.592157, 0.462745, 1)
+texture = ExtResource("forest")
+centered = false
+flip_h = true
+
+[node name="ValleyMist" type="ColorRect" parent="ForestScenery/Artwork"]
+material = SubResource("CloudBand4")
+offset_left = -1700.0
+offset_top = 777.0
+offset_right = 6800.0
+offset_bottom = 957.0
+mouse_filter = 2
+
+[node name="Plants" type="Node2D" parent="LandscapeTrim"]
+
+[node name="Hardwood1" type="Sprite2D" parent="LandscapeTrim/Plants"]
+material = SubResource("ArtPlantPalette")
+position = Vector2(9, 860)
+scale = Vector2(0.403646, 0.403646)
+modulate = Color(0.733333, 0.796078, 0.694118, 1)
+texture = ExtResource("hardwood")
+centered = false
+offset = Vector2(-512, -1417.876645)
+
+[node name="Hardwood2" type="Sprite2D" parent="LandscapeTrim/Plants"]
+material = SubResource("ArtPlantPalette")
+position = Vector2(675, 880)
+scale = Vector2(0.32487, 0.32487)
+modulate = Color(0.643137, 0.713725, 0.623529, 1)
+texture = ExtResource("hardwood")
+centered = false
+offset = Vector2(-512, -1413.070749)
+flip_h = true
+
+[node name="Hardwood3" type="Sprite2D" parent="LandscapeTrim/Plants"]
+material = SubResource("ArtPlantPalette")
+position = Vector2(1240, 942.901408)
+scale = Vector2(0.166016, 0.166016)
+modulate = Color(0.643137, 0.713725, 0.623529, 1)
+texture = ExtResource("hardwood")
+centered = false
+offset = Vector2(-512, -1389.507765)
+
+[node name="Hardwood4" type="Sprite2D" parent="LandscapeTrim/Plants"]
+material = SubResource("ArtPlantPalette")
+position = Vector2(1940, 855)
+scale = Vector2(0.309245, 0.309245)
+modulate = Color(0.733333, 0.796078, 0.694118, 1)
+texture = ExtResource("hardwood")
+centered = false
+offset = Vector2(-512, -1411.826526)
+flip_h = true
+
+[node name="Hardwood5" type="Sprite2D" parent="LandscapeTrim/Plants"]
+material = SubResource("ArtPlantPalette")
+position = Vector2(2690, 850)
+scale = Vector2(0.33724, 0.33724)
+modulate = Color(0.643137, 0.713725, 0.623529, 1)
+texture = ExtResource("hardwood")
+centered = false
+offset = Vector2(-512, -1413.973992)
+
+[node name="Hardwood6" type="Sprite2D" parent="LandscapeTrim/Plants"]
+material = SubResource("ArtPlantPalette")
+position = Vector2(3550, 842.427184)
+scale = Vector2(0.27474, 0.27474)
+modulate = Color(0.643137, 0.713725, 0.623529, 1)
+texture = ExtResource("hardwood")
+centered = false
+offset = Vector2(-512, -1408.577517)
+flip_h = true
+
+[node name="Hardwood7" type="Sprite2D" parent="LandscapeTrim/Plants"]
+material = SubResource("ArtPlantPalette")
+position = Vector2(4195, 860)
+scale = Vector2(0.361979, 0.361979)
+modulate = Color(0.733333, 0.796078, 0.694118, 1)
+texture = ExtResource("hardwood")
+centered = false
+offset = Vector2(-512, -1415.595281)
+
+[node name="Hardwood8" type="Sprite2D" parent="LandscapeTrim/Plants"]
+material = SubResource("ArtPlantPalette")
+position = Vector2(4920, 755)
+scale = Vector2(0.307943, 0.307943)
+modulate = Color(0.643137, 0.713725, 0.623529, 1)
+texture = ExtResource("hardwood")
+centered = false
+offset = Vector2(-512, -1411.717142)
+flip_h = true
+
+[node name="Hardwood9" type="Sprite2D" parent="LandscapeTrim/Plants"]
+material = SubResource("ArtPlantPalette")
+position = Vector2(5520, 724.210526)
+scale = Vector2(0.270182, 0.270182)
+modulate = Color(0.643137, 0.713725, 0.623529, 1)
+texture = ExtResource("hardwood")
+centered = false
+offset = Vector2(-512, -1408.086361)
+
+[node name="Hardwood10" type="Sprite2D" parent="LandscapeTrim/Plants"]
+material = SubResource("ArtPlantPalette")
+position = Vector2(6530, 742)
+scale = Vector2(0.384115, 0.384115)
+modulate = Color(0.733333, 0.796078, 0.694118, 1)
+texture = ExtResource("hardwood")
+centered = false
+offset = Vector2(-512, -1416.868881)
+flip_h = true
+
+[node name="Bamboo1" type="Sprite2D" parent="LandscapeTrim/Plants"]
+material = SubResource("ArtPlantPalette")
+position = Vector2(32, 860)
+scale = Vector2(0.166016, 0.166016)
+modulate = Color(0.733333, 0.796078, 0.694118, 1)
+texture = ExtResource("bamboo")
+centered = false
+offset = Vector2(-512, -1424.835765)
+
+[node name="Bamboo2" type="Sprite2D" parent="LandscapeTrim/Plants"]
+material = SubResource("ArtPlantPalette")
+position = Vector2(565, 888.680851)
+scale = Vector2(0.144531, 0.144531)
+modulate = Color(0.643137, 0.713725, 0.623529, 1)
+texture = ExtResource("bamboo")
+centered = false
+offset = Vector2(-512, -1417.672649)
+flip_h = true
+
+[node name="Bamboo3" type="Sprite2D" parent="LandscapeTrim/Plants"]
+material = SubResource("ArtPlantPalette")
+position = Vector2(738, 889.284091)
+scale = Vector2(0.124349, 0.124349)
+modulate = Color(0.643137, 0.713725, 0.623529, 1)
+texture = ExtResource("bamboo")
+centered = false
+offset = Vector2(-512, -1408.688921)
+
+[node name="Bamboo4" type="Sprite2D" parent="LandscapeTrim/Plants"]
+material = SubResource("ArtPlantPalette")
+position = Vector2(1156, 919.6875)
+scale = Vector2(0.154297, 0.154297)
+modulate = Color(0.733333, 0.796078, 0.694118, 1)
+texture = ExtResource("bamboo")
+centered = false
+offset = Vector2(-512, -1421.175899)
+flip_h = true
+
+[node name="Bamboo5" type="Sprite2D" parent="LandscapeTrim/Plants"]
+material = SubResource("ArtPlantPalette")
+position = Vector2(1580, 940.642857)
+scale = Vector2(0.092448, 0.092448)
+modulate = Color(0.643137, 0.713725, 0.623529, 1)
+texture = ExtResource("bamboo")
+centered = false
+offset = Vector2(-512, -1386.488789)
+
+[node name="Bamboo6" type="Sprite2D" parent="LandscapeTrim/Plants"]
+material = SubResource("ArtPlantPalette")
+position = Vector2(2080, 784.259259)
+scale = Vector2(0.114583, 0.114583)
+modulate = Color(0.643137, 0.713725, 0.623529, 1)
+texture = ExtResource("bamboo")
+centered = false
+offset = Vector2(-512, -1403.205818)
+flip_h = true
+
+[node name="Bamboo7" type="Sprite2D" parent="LandscapeTrim/Plants"]
+material = SubResource("ArtPlantPalette")
+position = Vector2(2430, 850)
+scale = Vector2(0.147786, 0.147786)
+modulate = Color(0.733333, 0.796078, 0.694118, 1)
+texture = ExtResource("bamboo")
+centered = false
+offset = Vector2(-512, -1418.891841)
+
+[node name="Bamboo8" type="Sprite2D" parent="LandscapeTrim/Plants"]
+material = SubResource("ArtPlantPalette")
+position = Vector2(3180, 850)
+scale = Vector2(0.117839, 0.117839)
+modulate = Color(0.643137, 0.713725, 0.623529, 1)
+texture = ExtResource("bamboo")
+centered = false
+offset = Vector2(-512, -1405.134497)
+flip_h = true
+
+[node name="Bamboo9" type="Sprite2D" parent="LandscapeTrim/Plants"]
+material = SubResource("ArtPlantPalette")
+position = Vector2(3890, 783.073684)
+scale = Vector2(0.113281, 0.113281)
+modulate = Color(0.643137, 0.713725, 0.623529, 1)
+texture = ExtResource("bamboo")
+centered = false
+offset = Vector2(-512, -1402.40331)
+
+[node name="Bamboo10" type="Sprite2D" parent="LandscapeTrim/Plants"]
+material = SubResource("ArtPlantPalette")
+position = Vector2(4370, 860)
+scale = Vector2(0.123698, 0.123698)
+modulate = Color(0.733333, 0.796078, 0.694118, 1)
+texture = ExtResource("bamboo")
+centered = false
+offset = Vector2(-512, -1408.350316)
+flip_h = true
+
+[node name="Bamboo11" type="Sprite2D" parent="LandscapeTrim/Plants"]
+material = SubResource("ArtPlantPalette")
+position = Vector2(5280, 658.032787)
+scale = Vector2(0.134766, 0.134766)
+modulate = Color(0.643137, 0.713725, 0.623529, 1)
+texture = ExtResource("bamboo")
+centered = false
+offset = Vector2(-512, -1413.661681)
+
+[node name="Bamboo12" type="Sprite2D" parent="LandscapeTrim/Plants"]
+material = SubResource("ArtPlantPalette")
+position = Vector2(5815, 779.425532)
+scale = Vector2(0.111328, 0.111328)
+modulate = Color(0.643137, 0.713725, 0.623529, 1)
+texture = ExtResource("bamboo")
+centered = false
+offset = Vector2(-512, -1401.164351)
+flip_h = true
+
+[node name="Bamboo13" type="Sprite2D" parent="LandscapeTrim/Plants"]
+material = SubResource("ArtPlantPalette")
+position = Vector2(6555, 742)
+scale = Vector2(0.151693, 0.151693)
+modulate = Color(0.733333, 0.796078, 0.694118, 1)
+texture = ExtResource("bamboo")
+centered = false
+offset = Vector2(-512, -1420.285803)
+
+[node name="Saplings" type="Node2D" parent="GroundFlora"]
+
+[node name="Sapling1" type="Node2D" parent="GroundFlora/Saplings"]
+position = Vector2(742, 890.147727)
+script = ExtResource("map_sapling")
+
+[node name="Sapling2" type="Node2D" parent="GroundFlora/Saplings"]
+position = Vector2(1730, 930.142857)
+script = ExtResource("map_sapling")
+
+[node name="Sapling3" type="Node2D" parent="GroundFlora/Saplings"]
+position = Vector2(2570, 850)
+script = ExtResource("map_sapling")
+
+[node name="Sapling4" type="Node2D" parent="GroundFlora/Saplings"]
+position = Vector2(5270, 659.098361)
+script = ExtResource("map_sapling")
+
+[node name="Sapling5" type="Node2D" parent="GroundFlora/Saplings"]
+position = Vector2(5980, 693.371134)
+script = ExtResource("map_sapling")
+
+[node name="Trees" type="Node2D" parent="StreamScenery"]
+show_behind_parent = true
+
+[node name="RiverTree1" type="Sprite2D" parent="StreamScenery/Trees"]
+material = SubResource("ArtPlantPalette")
+position = Vector2(386, 860)
+scale = Vector2(0.229688, 0.410156)
+modulate = Color(0.796078, 0.827451, 0.733333, 1)
+texture = ExtResource("tree")
+centered = false
+offset = Vector2(-368.64, -923.209143)
+
+[node name="RiverTree2" type="Sprite2D" parent="StreamScenery/Trees"]
+material = SubResource("ArtPlantPalette")
+position = Vector2(970, 909.504673)
+scale = Vector2(0.583984, 0.634766)
+modulate = Color(0.709804, 0.760784, 0.662745, 1)
+texture = ExtResource("fig")
+centered = false
+offset = Vector2(-476.16, -979.101538)
+
+[node name="RiverTree3" type="Sprite2D" parent="StreamScenery/Trees"]
+material = SubResource("ArtPlantPalette")
+position = Vector2(1850, 866.529412)
+scale = Vector2(0.557031, 0.605469)
+modulate = Color(0.796078, 0.827451, 0.733333, 1)
+texture = ExtResource("fig")
+centered = false
+offset = Vector2(-1059.84, -978.415484)
+flip_h = true
+
+[node name="RiverTree4" type="Sprite2D" parent="StreamScenery/Trees"]
+material = SubResource("ArtPlantPalette")
+position = Vector2(2320, 850)
+scale = Vector2(0.43125, 0.46875)
+modulate = Color(0.709804, 0.760784, 0.662745, 1)
+texture = ExtResource("fig")
+centered = false
+offset = Vector2(-476.16, -974.08)
+
+[node name="RiverTree5" type="Sprite2D" parent="StreamScenery/Trees"]
+material = SubResource("ArtPlantPalette")
+position = Vector2(3080, 850)
+scale = Vector2(0.359375, 0.390625)
+modulate = Color(0.796078, 0.827451, 0.733333, 1)
+texture = ExtResource("fig")
+centered = false
+offset = Vector2(-1059.84, -970.24)
+flip_h = true
+
+[node name="RiverTree6" type="Sprite2D" parent="StreamScenery/Trees"]
+material = SubResource("ArtPlantPalette")
+position = Vector2(3690, 805.679688)
+scale = Vector2(0.413281, 0.449219)
+modulate = Color(0.709804, 0.760784, 0.662745, 1)
+texture = ExtResource("fig")
+centered = false
+offset = Vector2(-476.16, -973.245217)
+
+[node name="SwingTree" type="Sprite2D" parent="StreamScenery/Trees"]
+material = SubResource("ArtPlantPalette")
+position = Vector2(4555, 860)
+scale = Vector2(0.314453, 0.561523)
+modulate = Color(0.796078, 0.827451, 0.733333, 1)
+texture = ExtResource("tree")
+centered = false
+offset = Vector2(-368.64, -929.124174)
+
+[node name="RiverTree8" type="Sprite2D" parent="StreamScenery/Trees"]
+material = SubResource("ArtPlantPalette")
+position = Vector2(5145, 690.333333)
+scale = Vector2(0.453711, 0.493164)
+modulate = Color(0.709804, 0.760784, 0.662745, 1)
+texture = ExtResource("fig")
+centered = false
+offset = Vector2(-1059.84, -975.030495)
+flip_h = true
+
+[node name="RiverTree9" type="Sprite2D" parent="StreamScenery/Trees"]
+material = SubResource("ArtPlantPalette")
+position = Vector2(5674, 754.416667)
+scale = Vector2(0.207812, 0.371094)
+modulate = Color(0.796078, 0.827451, 0.733333, 1)
+texture = ExtResource("tree")
+centered = false
+offset = Vector2(-368.64, -920.899368)
+
+[node name="Shrubs" type="Node2D" parent="GroundFlora"]
+
+[node name="Shrub1" type="Sprite2D" parent="GroundFlora/Shrubs"]
+position = Vector2(465, 860)
+scale = Vector2(0.055339, 0.044922)
+modulate = Color(0.67, 0.73, 0.58, 1)
+texture = ExtResource("ferns")
+offset = Vector2(0, -425)
+
+[node name="Shrub2" type="Sprite2D" parent="GroundFlora/Shrubs"]
+position = Vector2(1092, 908)
+scale = Vector2(0.044271, 0.040039)
+modulate = Color(0.67, 0.73, 0.58, 1)
+texture = ExtResource("ferns")
+offset = Vector2(0, -425)
+flip_h = true
+
+[node name="Shrub3" type="Sprite2D" parent="GroundFlora/Shrubs"]
+position = Vector2(1557, 943)
+scale = Vector2(0.046875, 0.038086)
+modulate = Color(0.67, 0.73, 0.58, 1)
+texture = ExtResource("ferns")
+offset = Vector2(0, -425)
+
+[node name="Shrub4" type="Sprite2D" parent="GroundFlora/Shrubs"]
+position = Vector2(1905, 855)
+scale = Vector2(0.054688, 0.047852)
+modulate = Color(0.67, 0.73, 0.58, 1)
+texture = ExtResource("ferns")
+offset = Vector2(0, -425)
+flip_h = true
+
+[node name="Shrub5" type="Sprite2D" parent="GroundFlora/Shrubs"]
+position = Vector2(4482, 860)
+scale = Vector2(0.058594, 0.044922)
+modulate = Color(0.67, 0.73, 0.58, 1)
+texture = ExtResource("ferns")
+offset = Vector2(0, -425)
+
+[node name="Shrub6" type="Sprite2D" parent="GroundFlora/Shrubs"]
+position = Vector2(5330, 652)
+scale = Vector2(0.048177, 0.041016)
+modulate = Color(0.67, 0.73, 0.58, 1)
+texture = ExtResource("ferns")
+offset = Vector2(0, -425)
+flip_h = true
+
+[node name="SceneBounds" type="ReferenceRect" parent="EditTerrain"]
+offset_left = 0.0
+offset_right = 6600.0
+offset_bottom = 1450.0
+mouse_filter = 2
+border_color = Color(0.54, 0.75, 0.80, 0.6)
+border_width = 2.0
+
+[node name="Butterflies" type="Node2D" parent="GroundFlora"]
+
+[node name="Butterfly1" type="Node2D" parent="GroundFlora/Butterflies"]
+position = Vector2(955, 875)
+script = ExtResource("butterfly")
+
+[node name="Butterfly2" type="Node2D" parent="GroundFlora/Butterflies"]
+position = Vector2(1892, 813)
+script = ExtResource("butterfly")
+
+[node name="Butterfly3" type="Node2D" parent="GroundFlora/Butterflies"]
+position = Vector2(5380, 613)
+script = ExtResource("butterfly")
+
+[node name="ClueTrigger" type="Marker2D" parent="EditTerrain/Gates"]
+position = Vector2(1050, 922)
+script = ExtResource("map_marker")
+marker_color = Color(0.62, 0.81, 0.75, 1)
+
+[node name="Wayfinding" type="Node2D" parent="StreamScenery"]
+
+[node name="CreekApproach" type="Node2D" parent="StreamScenery/Wayfinding"]
+position = Vector2(935, 914.411)
+script = ExtResource("scenery_detail")
+detail = 4
+dimensions = Vector2(80, 51)
+
+[node name="EastBank" type="Node2D" parent="StreamScenery/Wayfinding"]
+position = Vector2(1698, 923)
+script = ExtResource("scenery_detail")
+detail = 4
+dimensions = Vector2(80, 51)
+
+[node name="WatchPath" type="Node2D" parent="StreamScenery/Wayfinding"]
+position = Vector2(3860, 783.263)
+script = ExtResource("scenery_detail")
+detail = 4
+dimensions = Vector2(80, 51)
+
+[node name="UpperRidge" type="Node2D" parent="StreamScenery/Wayfinding"]
+position = Vector2(5135, 693.667)
+script = ExtResource("scenery_detail")
+detail = 4
+dimensions = Vector2(80, 51)
+
+[node name="VillageLookout" type="Node2D" parent="StreamScenery/Wayfinding"]
+position = Vector2(6140, 683.519)
+script = ExtResource("scenery_detail")
+detail = 4
+dimensions = Vector2(80, 51)
+
+[node name="ClueFlag" type="Node2D" parent="StreamScenery/Wayfinding"]
+position = Vector2(1105, 910.125)
+script = ExtResource("scenery_detail")
+detail = 5
+dimensions = Vector2(80, 78)
+
+[node name="TerraceFlag" type="Node2D" parent="StreamScenery/Wayfinding"]
+position = Vector2(2190, 771.54)
+script = ExtResource("scenery_detail")
+detail = 5
+dimensions = Vector2(80, 72)
+flag_phase = 1.4
+
+[node name="Collision" type="CollisionPolygon2D" parent="EditTerrain/Banks/StoneGate"]
+
+[node name="Collision" type="CollisionPolygon2D" parent="EditTerrain/Banks/LowerTrail"]
+
+[node name="Collision" type="CollisionPolygon2D" parent="EditTerrain/Banks/CreekApproach"]
+
+[node name="Collision" type="CollisionPolygon2D" parent="EditTerrain/Banks/CreekBridge"]
+
+[node name="Collision" type="CollisionPolygon2D" parent="EditTerrain/Banks/EastBank"]
+
+[node name="Collision" type="CollisionPolygon2D" parent="EditTerrain/Banks/FirstTerrace"]
+
+[node name="Collision" type="CollisionPolygon2D" parent="EditTerrain/Banks/HighTerrace"]
+
+[node name="Collision" type="CollisionPolygon2D" parent="EditTerrain/Banks/WatchClearing"]
+
+[node name="Collision" type="CollisionPolygon2D" parent="EditTerrain/Banks/ArcherLedge"]
+
+[node name="Collision" type="CollisionPolygon2D" parent="EditTerrain/Banks/RisingRidge"]
+
+[node name="Collision" type="CollisionPolygon2D" parent="EditTerrain/Banks/VineApproach"]
+
+[node name="Collision" type="CollisionPolygon2D" parent="EditTerrain/Banks/MantleCliff"]
+
+[node name="Collision" type="CollisionPolygon2D" parent="EditTerrain/Banks/RidgeSaddle"]
+
+[node name="Collision" type="CollisionPolygon2D" parent="EditTerrain/Banks/VillageLookout"]
 
 [editable path="Player"]

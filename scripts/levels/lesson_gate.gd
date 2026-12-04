@@ -26,8 +26,11 @@ func set_open(value: bool) -> void:
 func _draw() -> void:
 	if opened:
 		return
-	for y in range(int(floor_y - 484), int(floor_y - 102), 34):
-		draw_rect(Rect2(7, y, 2, 9), Color("c6bc8580"))
-	BAMBOO_ART.stake(self, Vector2(8, floor_y), 105.0)
-	BAMBOO_ART.pole(self, Vector2(-16, floor_y - 85), Vector2(32, floor_y - 85), 8.0)
-	BAMBOO_ART.tie(self, Vector2(8, floor_y - 85), 14.0, PI * 0.25)
+	draw_closed(self, Vector2(0, floor_y))
+
+static func draw_closed(canvas: CanvasItem, at: Vector2) -> void:
+	for y in range(-484, -102, 34):
+		canvas.draw_rect(Rect2(at + Vector2(7, y), Vector2(2, 9)), Color("c6bc8580"))
+	BAMBOO_ART.stake(canvas, at + Vector2(8, 0), 105.0)
+	BAMBOO_ART.pole(canvas, at + Vector2(-16, -85), at + Vector2(32, -85), 8.0)
+	BAMBOO_ART.tie(canvas, at + Vector2(8, -85), 14.0, PI * 0.25)

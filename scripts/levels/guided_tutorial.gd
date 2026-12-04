@@ -3,18 +3,28 @@ extends "res://scripts/levels/movement_sandbox.gd"
 const UI := preload("res://scripts/ui/dam_san_theme.gd")
 const MENU_CORNERS := preload("res://scripts/ui/menu_corners.gd")
 const WOVEN_RULE := preload("res://scripts/ui/woven_rule.gd")
+const GOAL_MARKER := preload("res://scripts/levels/trail_goal_marker.gd")
+const STORY := preload("res://scripts/ui/story_sequence.gd")
+const VILLAGE := preload("res://assets/ui/dam-san-longhouse-village.png")
+const SHIELD := preload("res://data/enemies/trail_shield.tres")
+const ARCHER := preload("res://data/enemies/trail_archer.tres")
+const OPENING := [
+	["Người kể", "Sáng ấy, dưới hiên nhà dài, người đan gùi, người sửa soạn ra rẫy. Đăm Săn còn nghe tiếng gọi từ đầu cầu thang."],
+	["Hơ Bhị", "Đăm Săn, qua bãi tập rồi ra đường rẫy nhé. Hơ Nhị còn ở đầu buôn."],
+	["Đăm Săn", "Tôi đi một lát rồi về."],
+]
+const TO_THE_GROVE := [
+	["Người đưa tin", "Mtao Grư đã đưa Hơ Nhị đi. Người trong buôn thấy họ rẽ xuống suối."],
+	["Hơ Bhị", "Chỗ bờ đất có dấu Hơ Nhị để lại. Nhìn lên vách, sẽ thấy lối qua."],
+]
+const ENDING := [
+	["Người kể", "Bên kia vách, dấu chỉ đường vẫn còn. Đường xuống suối đã mở."],
+	["Đăm Săn", "Từ đây, tôi sẽ lần theo dấu đến buôn Mtao Grư."],
+]
 
 @export var tutorial_flow: TutorialFlow
-@export var trail_platforms: Array[Rect2] = []
-@export var rock_material: Texture2D
-@export var rapids_art: Texture2D
-@export var moss_edge: Texture2D
-@export var swing_tree: Texture2D
-@export var longhouse_art: Texture2D
-@export var destination_gate_art: Texture2D
-@export var cliff_foliage: Texture2D
+var trail_platforms: Array[Rect2] = []
 @export var course_boss_config: BossConfig
-@export var course_second_enemy_config: EnemyConfig
 var section_saves: Dictionary = {}
 var boss_fight_started: bool = false
 var progress: TutorialProgress
@@ -28,11 +38,37 @@ var completion_panel: PanelContainer
 var replay_button: Button
 var course_background: ColorRect
 var lesson_hint: Label
+var story: STORY
+var stream_button: Button
 
 func _ready() -> void:
-	$CameraRig.fall_stop_y = 1020.0
-	$CameraRig.limit_left = -420
+	var returning: bool = not get_node("/root/RunSession").tutorial_state.is_empty()
+	_read_editable_traversal()
+	trail_platforms = $EditTerrain.collect_banks(&"Lessons", self, traversal_layout)
+	for goal in $EditTerrain/Goals.get_children():
+		if goal is GOAL_MARKER:
+			goal.hide()
+	tutorial_flow = tutorial_flow.duplicate()
+	var lessons: Array[TutorialLesson] = []
+	for source in tutorial_flow.lessons:
+		var lesson := source.duplicate() as TutorialLesson
+		lesson.checkpoint_position = traversal_layout.checkpoints.get(lesson.checkpoint_id, lesson.checkpoint_position)
+		var gate := $EditTerrain/Gates.get_node_or_null(NodePath(lesson.id))
+		if gate != null:
+			lesson.gate_x = gate.position.x
+			lesson.floor_y = gate.position.y
+		else:
+			lesson.gate_x = -1.0
+		var goal := $EditTerrain/Goals.get_node_or_null(NodePath(lesson.id)) as GOAL_MARKER
+		if goal != null:
+			lesson.reach_x = to_local(goal.global_position).x
+		lessons.append(lesson)
+	tutorial_flow.lessons = lessons
+	$CameraRig.fall_stop_y = traversal_layout.fall_stop_y
+	$CameraRig.limit_left = traversal_layout.left_limit
 	super._ready()
+	if swing_tether != null:
+		swing_tether.default_color = Color("65704b")
 	$HUD/Instructions.text = "GUIDED TUTORIAL | NON-CANON PROTOTYPE"
 	$HUD/Controls.text = "A/D: move | Space: jump | C: swing grip | J: combo | K: parry/guard | P: settings | R: checkpoint | N: restart"
 	$HUD/CombatCue.add_theme_font_size_override("font_size", 23)
@@ -42,26 +78,21 @@ func _ready() -> void:
 	$TrainingDummy.use_tutorial_art()
 	$TrainingDummy.health.minimum_combat_health = 1.0
 	partner = $SandboxGuard
-	partner.get_node("Visuals").use_tutorial_art(1)
-	partner.get_node("Label").hide()
+	partner.get_node("Visuals").use_tutorial_art(1, true)
+	player.respawned.connect(partner.reset)
 	coordinator = AttackCoordinator.new()
 	coordinator.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(coordinator)
-	brute = preload("res://scenes/enemies/sandbox_brute.tscn").instantiate()
-	if course_second_enemy_config != null:
-		brute.config = course_second_enemy_config
-	brute.name = "SandboxBrute"
-	brute.position = Vector2(3090, 900)
-	brute.target = player
+	brute = $SandboxGuard2
 	brute.coordinator = coordinator
-	add_child(brute)
-	if brute.config.role == &"beast":
-		brute.get_node("Visuals").use_tutorial_art(2)
-		brute.get_node("Label").hide()
+	for actor in find_children("*", "CharacterBody2D", true, false):
+		if actor is SandboxGuard:
+			actor.patrol_enabled = false
+			actor.get_node("Label").hide()
 	player.respawned.connect(brute.reset)
 	tutorial_boss = preload("res://scenes/bosses/sandbox_boss.tscn").instantiate()
 	tutorial_boss.name = "TutorialBoss"
-	tutorial_boss.position = Vector2(6550, 860)
+	tutorial_boss.position = $EditTerrain.point(^"Actors/TrailBoss", self)
 	tutorial_boss.target = player
 	tutorial_boss.config = (course_boss_config if course_boss_config != null else tutorial_boss.config).duplicate()
 	tutorial_boss.config.arena_left = 5920
@@ -126,22 +157,34 @@ func _ready() -> void:
 	for item in [$HUD/Instructions, $HUD/Controls, $HUD/Status, $HUD/CombatCue, lesson_hint]:
 		item.hide()
 
+	_build_story_flow(returning)
+
+func _build_story_flow(returning: bool) -> void:
+	story = STORY.new()
+	story.name = "StorySequence"
+	add_child(story)
+	story.finished.connect(_resume_after_story)
+	stream_button = Button.new()
+	stream_button.text = "Tiếp tục · Theo dấu bên suối"
+	stream_button.pressed.connect(_open_stream)
+	var actions := replay_button.get_parent()
+	actions.add_child(stream_button)
+	actions.move_child(stream_button, replay_button.get_index())
+	UI.primary(stream_button)
+	UI.hover_feedback(stream_button)
+	if progress.completed:
+		stream_button.grab_focus()
+	if not returning:
+		_show_story("Buôn bên sườn đồi", OPENING, VILLAGE)
+
 func _build_training_terrain() -> void:
-	# Keep the lesson entrances and checkpoint elevations stable for saved runs.
-	for platform in trail_platforms:
-		_add_platform(platform, false)
-	var scenery := preload("res://scripts/levels/tutorial_scenery.gd").new()
+	var scenery := $TutorialScenery
 	scenery.rings = traversal_layout.swing_points
 	scenery.banks.assign(trail_platforms + traversal_layout.platforms)
-	$LandscapeTrim.set_banks(scenery.banks)
-	scenery.rock_material = rock_material
-	scenery.cliff_foliage = cliff_foliage
-	scenery.swing_tree = swing_tree
-	scenery.rapids_art = rapids_art
-	scenery.longhouse_art = longhouse_art
-	scenery.destination_gate_art = destination_gate_art
-	_terrain_parent().add_child(scenery)
+	$LandscapeTrim.set_banks(scenery.banks, traversal_layout)
+	scenery.queue_redraw()
 	$ForegroundScenery.banks.assign(scenery.banks)
+	$ForegroundScenery.layout = traversal_layout
 	$ForegroundScenery.tree_feet = scenery.tree_footprints()
 	$ForegroundScenery.queue_redraw()
 
@@ -151,49 +194,6 @@ func _build_backdrop() -> void:
 
 func _terrain_parent() -> Node2D:
 	return $GameplayTerrain
-
-func _terrain_visual(rect: Rect2, _climbable: bool) -> Node2D:
-	var visual := preload("res://scripts/levels/tutorial_terrain.gd").new()
-	visual.course_rect = rect
-	visual.rock_material = rock_material
-	visual.moss_edge = moss_edge
-	visual.cliff_foliage = cliff_foliage
-	if rect.size.y <= 32.0:
-		visual.support_depth = _deck_support_depth(rect)
-	visual.left_exposed = _exposed_side(rect, true)
-	visual.right_exposed = _exposed_side(rect, false)
-	for index in traversal_layout.swing_exit_platforms.values():
-		if traversal_layout.platforms[index] == rect:
-			visual.mantle_edge = true
-	visual.z_index = -2
-	return visual
-
-func _deck_support_depth(deck: Rect2) -> float:
-	var foot := INF
-	for bank in trail_platforms:
-		if bank.size.y >= 70.0 and bank.position.x <= deck.position.x and bank.end.x >= deck.end.x and bank.position.y > deck.position.y:
-			foot = minf(foot, bank.position.y - deck.position.y)
-	return foot if is_finite(foot) else 0.0
-
-func _exposed_side(rect: Rect2, is_left: bool) -> bool:
-	for neighbor in trail_platforms + traversal_layout.platforms:
-		if neighbor.size.y < 100.0:
-			continue
-		var joint := is_equal_approx(neighbor.end.x, rect.position.x) if is_left else is_equal_approx(neighbor.position.x, rect.end.x)
-		if joint:
-			return false
-	return true
-
-func _configure_route_props(route_props: Node2D) -> void:
-	route_props.bamboo_wayfinding = true
-	route_props.show_rest_markers = false
-	route_props.signs = [Vector2(533, 900), Vector2(2370, 848), Vector2(3440, 900), Vector2(5140, 860), Vector2(6070, 860)] as Array[Vector2]
-	route_props.sign_titles = ["BỆ NHẢY", "SÂN TẬP", "LỐI VÀO RỪNG", "VÁCH ĐÁ", "SÂN TRÙM"] as Array[String]
-	route_props.arena_posts.clear()
-
-func _label(_at: Vector2, _text: String) -> void:
-	# Debug station labels belong to the laboratory. Course instructions use the HUD.
-	pass
 
 func _build_course_hud() -> void:
 	course_background = ColorRect.new()
@@ -283,16 +283,21 @@ func _apply_lesson() -> void:
 	var id: StringName = progress.lesson().id
 	var parry_lesson: bool = id == &"parry"
 	var mixed: bool = id == &"encounter"
+	partner.config = ARCHER if mixed else SHIELD
 	partner.coordinator = coordinator if mixed else null
 	$TrainingDummy.visible = id == &"combo"
 	$TrainingDummy/Hurtbox.set_deferred("collision_layer", 64 if id == &"combo" else 0)
 	_set_actor_active(partner, parry_lesson or mixed)
 	_set_actor_active(brute, mixed)
+	var trail_boar := get_node_or_null(^"SandboxGuard3") as SandboxGuard
+	if trail_boar != null:
+		_set_actor_active(trail_boar, id == &"traversal")
 	partner.health.invulnerability_left = INF if parry_lesson else 0.0
 	_set_actor_active(tutorial_boss, id == &"boss")
 	if id == &"boss" and boss_fight_started:
 		tutorial_boss.start()
 	traversal_active = id == &"traversal"
+	player.traversal.assisted_swing = traversal_active
 	for index in range(gates.size()):
 		gates[index].set_open(index != progress.lesson_index or tutorial_flow.lessons[index].gate_x < 0)
 
@@ -335,7 +340,11 @@ func _completed() -> void:
 	boss_cue.stop()
 	completion_panel.show()
 	$HUD/Controls.text = "N: chơi lại | P: cài đặt"
-	replay_button.grab_focus()
+	if story != null:
+		completion_panel.hide()
+		_show_story("Đường tới buôn Mtao Grư", ENDING, null, "Xem kết quả")
+	else:
+		replay_button.grab_focus()
 
 func _activate_checkpoint(id: StringName, at: Vector2) -> void:
 	if progress.checkpoint_id == id:
@@ -365,7 +374,7 @@ func _physics_process(delta: float) -> void:
 	if player.is_on_floor() and absf(player.position.x - lesson.checkpoint_position.x) < 80 and absf(player.position.y - lesson.checkpoint_position.y) < 4:
 		_activate_checkpoint(lesson.checkpoint_id, lesson.checkpoint_position)
 	if lesson.id == &"traversal":
-		for id in traversal_layout.checkpoints:
+		for id in tutorial_flow.extra_checkpoint_titles:
 			var at: Vector2 = traversal_layout.checkpoints[id]
 			if id == &"canopy_rest" and not progress.proofs.has(&"swing_grip"):
 				continue
@@ -380,6 +389,8 @@ func _physics_process(delta: float) -> void:
 		"enemies_defeated": _defeat_shown(partner) and _defeat_shown(brute),
 		"traversal_complete": traversal_completed, "boss_defeated": _defeat_shown(tutorial_boss),
 	})
+	if lesson.id == &"encounter" and progress.lesson().id == &"traversal":
+		_show_story("Dấu bên bờ suối", TO_THE_GROVE)
 
 func checkpoint_title() -> String:
 	for lesson in tutorial_flow.lessons:
@@ -526,3 +537,18 @@ func recovery_options() -> Array[Dictionary]:
 func recover_to(destination: StringName) -> bool:
 	store_recovery_state()
 	return visit_unlocked_section(destination)
+
+func _show_story(caption: String, dialogue: Array, art: Texture2D = null, final_action: String = "Vào màn chơi") -> void:
+	set_paused(true)
+	story.play(caption, dialogue, art, final_action)
+
+func _resume_after_story() -> void:
+	set_paused(false)
+	if progress.completed:
+		completion_panel.show()
+		stream_button.grab_focus()
+
+func _open_stream() -> void:
+	store_recovery_state()
+	if not get_node("/root/RunSession").open_stream():
+		stream_button.text = "Thử mở lại đường xuống suối"

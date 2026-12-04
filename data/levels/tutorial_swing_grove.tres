@@ -4,11 +4,9 @@
 
 [resource]
 script = ExtResource("1")
-platforms = Array[Rect2]([Rect2(3200, 900, 620, 240), Rect2(4000, 862, 190, 278), Rect2(4190, 900, 490, 240), Rect2(4880, 820, 165, 440), Rect2(5045, 860, 485, 400), Rect2(5740, 755, 175, 505), Rect2(5915, 860, 885, 400), Rect2(3808, 968, 86, 54)])
-swing_exit_platforms = Dictionary[int, int]({
-2: 5
-})
 checkpoints = {
 &"canopy_rest": Vector2(5100, 860),
 &"grove_rest": Vector2(4320, 900)
 }
+left_limit = -420
+fall_stop_y = 1020.0

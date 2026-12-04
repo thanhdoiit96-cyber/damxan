@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://b5i4tj468ohvo"]
+
+[ext_resource type="Script" uid="uid://bt0lgrjoy7cel" path="res://scripts/levels/terrain_rock.gd" id="rock"]
+
+[node name="MossySteppingSlab" type="StaticBody2D" unique_id=1292023575]
+z_index = -2
+collision_mask = 0
+script = ExtResource("rock")
+
+[node name="Collision" type="CollisionPolygon2D" parent="." unique_id=1707456890]
+polygon = PackedVector2Array(-86, 15.36, -75.68, 3.84, -53.32, 0, 36.12, 0, 67.079994, 4.8, 86, 17.28, 73.96, 47.36, 39.56, 64, -37.84, 60.16, -79.12, 47.36)
+one_way_collision = true

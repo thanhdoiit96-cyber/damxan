@@ -37,6 +37,8 @@ func _run() -> void:
 	change_scene_to_file("res://scenes/levels/tutorial/guided_tutorial.tscn")
 	await ticks(4)
 	var course: Node2D = current_scene
+	if course.story.opened:
+		course.story.skip_button.pressed.emit()
 	check(session.is_allowed(&"lesson/move") and not session.is_allowed(&"lesson/boss"), "only tutorial entry is unlocked initially")
 	check(not session.open_destination(&"res://arbitrary.tscn"), "arbitrary scene paths are rejected")
 	course.progress.furthest_lesson_index = 3

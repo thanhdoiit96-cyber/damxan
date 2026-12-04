@@ -53,6 +53,8 @@ func run() -> void:
 	bindings.reset_defaults()
 	var level: Node2D = load("res://scenes/levels/tutorial/guided_tutorial.tscn").instantiate()
 	root.add_child(level)
+	if level.story.opened:
+		level.story.skip_button.pressed.emit()
 	await ticks()
 	var menu: Node = level.get_node("SettingsMenu")
 	menu.open_menu()

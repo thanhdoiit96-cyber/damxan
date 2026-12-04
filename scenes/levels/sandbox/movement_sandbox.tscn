@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/movement_sandbox.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2"]
@@ -10,9 +10,16 @@
 [ext_resource type="Resource" path="res://data/levels/traversal_grove.tres" id="grove_layout"]
 
 [ext_resource type="Script" path="res://scripts/ui/failure_menu.gd" id="failure_menu"]
+[ext_resource type="Script" path="res://scripts/levels/map_layout.gd" id="map_layout"]
+[ext_resource type="PackedScene" path="res://scenes/levels/props/route_props.tscn" id="lab_route_props"]
+[ext_resource type="Script" path="res://scripts/levels/editable_map_marker.gd" id="map_marker"]
+[ext_resource type="Script" path="res://scripts/levels/editable_terrain_piece.gd" id="lab_bank"]
 
 [sub_resource type="StyleBoxFlat" id="Panel"]
 bg_color = Color(0.03, 0.06, 0.09, 0.9)
+
+[sub_resource type="RectangleShape2D" id="MovingPlatformShape"]
+size = Vector2(160, 24)
 
 [node name="MovementSandbox" type="Node2D"]
 process_mode = 3
@@ -82,3 +89,279 @@ script = ExtResource("settings")
 [node name="FailureMenu" type="CanvasLayer" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("failure_menu")
 player = NodePath("../Player")
+
+[node name="LabLayout" type="Node2D" parent="."]
+script = ExtResource("map_layout")
+
+[node name="Lessons" type="Node2D" parent="LabLayout"]
+
+[node name="RunFloor" type="Node2D" parent="LabLayout/Lessons"]
+position = Vector2(0, 900)
+script = ExtResource("lab_bank")
+size = Vector2(1050, 80)
+
+[node name="JumpFloor" type="Node2D" parent="LabLayout/Lessons"]
+position = Vector2(1150, 900)
+script = ExtResource("lab_bank")
+size = Vector2(1050, 80)
+
+[node name="CombatFloor" type="Node2D" parent="LabLayout/Lessons"]
+position = Vector2(2300, 900)
+script = ExtResource("lab_bank")
+size = Vector2(900, 80)
+
+[node name="FirstStep" type="Node2D" parent="LabLayout/Lessons"]
+position = Vector2(400, 820)
+script = ExtResource("lab_bank")
+size = Vector2(120, 24)
+
+[node name="HighStep" type="Node2D" parent="LabLayout/Lessons"]
+position = Vector2(650, 740)
+script = ExtResource("lab_bank")
+size = Vector2(64, 24)
+
+[node name="LowCeiling" type="Node2D" parent="LabLayout/Lessons"]
+position = Vector2(1250, 790)
+script = ExtResource("lab_bank")
+size = Vector2(260, 24)
+
+[node name="DashWall" type="Node2D" parent="LabLayout/Lessons"]
+position = Vector2(2050, 836)
+script = ExtResource("lab_bank")
+size = Vector2(40, 64)
+
+[node name="Banks" type="Node2D" parent="LabLayout"]
+
+[node name="GroveEntry" type="Node2D" parent="LabLayout/Banks"]
+position = Vector2(3200, 900)
+script = ExtResource("lab_bank")
+size = Vector2(620, 240)
+
+[node name="GroveFloor" type="Node2D" parent="LabLayout/Banks"]
+position = Vector2(3820, 1140)
+script = ExtResource("lab_bank")
+size = Vector2(2060, 120)
+
+[node name="FirstCliff" type="Node2D" parent="LabLayout/Banks"]
+position = Vector2(3900, 740)
+script = ExtResource("lab_bank")
+size = Vector2(140, 400)
+
+[node name="RestCliff" type="Node2D" parent="LabLayout/Banks"]
+position = Vector2(4220, 650)
+script = ExtResource("lab_bank")
+size = Vector2(220, 490)
+
+[node name="HighCliff" type="Node2D" parent="LabLayout/Banks"]
+position = Vector2(4640, 420)
+script = ExtResource("lab_bank")
+size = Vector2(180, 720)
+
+[node name="CanopyCliff" type="Node2D" parent="LabLayout/Banks"]
+position = Vector2(5000, 580)
+script = ExtResource("lab_bank")
+size = Vector2(220, 560)
+
+[node name="LastCliff" type="Node2D" parent="LabLayout/Banks"]
+position = Vector2(5520, 700)
+script = ExtResource("lab_bank")
+size = Vector2(140, 440)
+
+[node name="ExitBank" type="Node2D" parent="LabLayout/Banks"]
+position = Vector2(5880, 860)
+script = ExtResource("lab_bank")
+size = Vector2(920, 400)
+
+[node name="Vines" type="Node2D" parent="LabLayout"]
+
+[node name="Actors" type="Node2D" parent="LabLayout"]
+
+[node name="TrainingDummy" type="Marker2D" parent="LabLayout/Actors"]
+position = Vector2(320, 900)
+script = ExtResource("map_marker")
+
+[node name="TrailGuard" type="Marker2D" parent="LabLayout/Actors"]
+position = Vector2(2990, 900)
+script = ExtResource("map_marker")
+
+[node name="Mechanisms" type="Node2D" parent="LabLayout"]
+
+[node name="Slope" type="StaticBody2D" parent="LabLayout/Mechanisms"]
+position = Vector2(1680, 900)
+collision_mask = 2
+
+[node name="Surface" type="CollisionPolygon2D" parent="LabLayout/Mechanisms/Slope"]
+polygon = PackedVector2Array(0, 0, 200, -80, 200, 0)
+
+[node name="Visual" type="Polygon2D" parent="LabLayout/Mechanisms/Slope"]
+color = Color(0.25, 0.43, 0.42, 1)
+polygon = PackedVector2Array(0, 0, 200, -80, 200, 0)
+
+[node name="MovingPlatform" type="AnimatableBody2D" parent="LabLayout/Mechanisms"]
+position = Vector2(2450, 780)
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape2D" parent="LabLayout/Mechanisms/MovingPlatform"]
+shape = SubResource("MovingPlatformShape")
+
+[node name="Visual" type="Polygon2D" parent="LabLayout/Mechanisms/MovingPlatform"]
+color = Color(0.35, 0.6, 0.75, 1)
+polygon = PackedVector2Array(-80, -12, 80, -12, 80, 12, -80, 12)
+
+[node name="PlatformEnd" type="Marker2D" parent="LabLayout/Mechanisms"]
+position = Vector2(2890, 780)
+script = ExtResource("map_marker")
+
+[node name="Checkpoints" type="Node2D" parent="LabLayout"]
+
+[node name="grove_rest" type="Marker2D" parent="LabLayout/Checkpoints"]
+position = Vector2(4320, 650)
+script = ExtResource("map_marker")
+
+[node name="canopy_rest" type="Marker2D" parent="LabLayout/Checkpoints"]
+position = Vector2(5100, 580)
+script = ExtResource("map_marker")
+
+[node name="Flag" type="Node2D" parent="LabLayout/Checkpoints/grove_rest"]
+
+[node name="Pole" type="Line2D" parent="LabLayout/Checkpoints/grove_rest/Flag"]
+points = PackedVector2Array(0, 0, 0, -72)
+width = 3.0
+default_color = Color(0.709804, 0.85098, 0.729412, 1)
+
+[node name="Cloth" type="Polygon2D" parent="LabLayout/Checkpoints/grove_rest/Flag"]
+color = Color(0.435294, 0.662745, 0.611765, 1)
+polygon = PackedVector2Array(0, -72, 36, -62, 0, -48)
+
+[node name="Flag" type="Node2D" parent="LabLayout/Checkpoints/canopy_rest"]
+
+[node name="Pole" type="Line2D" parent="LabLayout/Checkpoints/canopy_rest/Flag"]
+points = PackedVector2Array(0, 0, 0, -72)
+width = 3.0
+default_color = Color(0.709804, 0.85098, 0.729412, 1)
+
+[node name="Cloth" type="Polygon2D" parent="LabLayout/Checkpoints/canopy_rest/Flag"]
+color = Color(0.435294, 0.662745, 0.611765, 1)
+polygon = PackedVector2Array(0, -72, 36, -62, 0, -48)
+
+[node name="RouteProps" parent="LabLayout" instance=ExtResource("lab_route_props")]
+player_path = NodePath("../../Player")
+
+[node name="Instructions" type="Node2D" parent="LabLayout"]
+
+[node name="Station1" type="Label" parent="LabLayout/Instructions"]
+offset_left = 80.0
+offset_top = 560.0
+mouse_filter = 2
+text = "07 COMBAT: J to attack | R resets dummy"
+theme_override_font_sizes/font_size = 20
+
+[node name="Station2" type="Label" parent="LabLayout/Instructions"]
+offset_left = 2620.0
+offset_top = 500.0
+mouse_filter = 2
+text = "AI ARENA: J combo | K: parry/guard"
+theme_override_font_sizes/font_size = 20
+
+[node name="Station3" type="Label" parent="LabLayout/Instructions"]
+offset_left = 90.0
+offset_top = 700.0
+mouse_filter = 2
+text = "01 RUN / JUMP / JUMP CUT"
+theme_override_font_sizes/font_size = 20
+
+[node name="Station4" type="Label" parent="LabLayout/Instructions"]
+offset_left = 420.0
+offset_top = 620.0
+mouse_filter = 2
+text = "02 NARROW LEDGE"
+theme_override_font_sizes/font_size = 20
+
+[node name="Station5" type="Label" parent="LabLayout/Instructions"]
+offset_left = 900.0
+offset_top = 650.0
+mouse_filter = 2
+text = "03 COYOTE / BUFFER: 100px GAP"
+theme_override_font_sizes/font_size = 20
+
+[node name="Station6" type="Label" parent="LabLayout/Instructions"]
+offset_left = 1250.0
+offset_top = 650.0
+mouse_filter = 2
+text = "04 LOW CEILING"
+theme_override_font_sizes/font_size = 20
+
+[node name="Station7" type="Label" parent="LabLayout/Instructions"]
+offset_left = 1680.0
+offset_top = 620.0
+mouse_filter = 2
+text = "05 SLOPE / JUMP OVER / WALL DASH"
+theme_override_font_sizes/font_size = 20
+
+[node name="Station8" type="Label" parent="LabLayout/Instructions"]
+offset_left = 2360.0
+offset_top = 600.0
+mouse_filter = 2
+text = "06 MOVING PLATFORM"
+theme_override_font_sizes/font_size = 20
+
+[node name="Station9" type="Label" parent="LabLayout/Instructions"]
+offset_left = 3320.0
+offset_top = 650.0
+mouse_filter = 2
+text = "TRAVERSAL GROVE | T: entry checkpoint"
+theme_override_font_sizes/font_size = 20
+
+[node name="SwingCourse" type="Node2D" parent="LabLayout/Instructions"]
+visible = false
+
+[node name="SwingCourse1" type="Label" parent="LabLayout/Instructions/SwingCourse"]
+offset_left = 3700.0
+offset_top = 630.0
+mouse_filter = 2
+text = "HOLD C IN THE AIR | A/D SWING | SPACE LEAP"
+theme_override_font_sizes/font_size = 20
+
+[node name="SwingCourse2" type="Label" parent="LabLayout/Instructions/SwingCourse"]
+offset_left = 5490.0
+offset_top = 570.0
+mouse_filter = 2
+text = "GREEN RING | SWING TOWARD THE LIP | SPACE TO PULL UP"
+theme_override_font_sizes/font_size = 20
+
+[node name="SwingCourse3" type="Label" parent="LabLayout/Instructions/SwingCourse"]
+offset_left = 5960.0
+offset_top = 580.0
+mouse_filter = 2
+text = "CANOPY EXIT"
+theme_override_font_sizes/font_size = 20
+
+[node name="WallCourse" type="Node2D" parent="LabLayout/Instructions"]
+
+[node name="WallCourse1" type="Label" parent="LabLayout/Instructions/WallCourse"]
+offset_left = 3810.0
+offset_top = 540.0
+mouse_filter = 2
+text = "SPACE, release, SPACE: double jump"
+theme_override_font_sizes/font_size = 20
+
+[node name="WallCourse2" type="Label" parent="LabLayout/Instructions/WallCourse"]
+offset_left = 4480.0
+offset_top = 220.0
+mouse_filter = 2
+text = "VINES: hold C | W/S climb | SPACE wall jump"
+theme_override_font_sizes/font_size = 20
+
+[node name="WallCourse3" type="Label" parent="LabLayout/Instructions/WallCourse"]
+offset_left = 4690.0
+offset_top = 120.0
+mouse_filter = 2
+text = "LEDGE: hold C, then W / SPACE to mantle"
+theme_override_font_sizes/font_size = 20
+
+[node name="WallCourse4" type="Label" parent="LabLayout/Instructions/WallCourse"]
+offset_left = 5960.0
+offset_top = 580.0
+mouse_filter = 2
+text = "CANOPY EXIT | upper route + lower recovery path"
+theme_override_font_sizes/font_size = 20

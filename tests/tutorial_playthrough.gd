@@ -25,12 +25,24 @@ func _parry_actor(actor: SandboxGuard) -> void:
 		Input.action_press("parry")
 
 func _run() -> void:
+	var session := root.get_node("RunSession")
+	session.persistence_enabled = false
+	session.new_tutorial()
 	course = load("res://scenes/levels/tutorial/guided_tutorial.tscn").instantiate()
 	root.add_child(course)
 	player = course.player
 	for i in range(3):
 		await physics_frame
 		await process_frame
+	assert(course.story.opened and paused)
+	assert(course.story.title.text == "Buôn bên sườn đồi")
+	course.story.advance_button.pressed.emit()
+	assert(course.story.line_index == 1 and paused)
+	course.story.skip_button.pressed.emit()
+	assert(not course.story.opened and not paused)
+	await physics_frame
+	await process_frame
+	var bridge_seen := false
 	var ticks_used: int = 0
 	var deaths: int = 0
 	var boss_wait: int = 0
@@ -38,7 +50,17 @@ func _run() -> void:
 		for action in ["move_right", "move_left", "attack", "parry", "grab", "climb_up", "climb_down"]:
 			Input.action_release(action)
 		if course.progress.completed:
+			assert(course.story.opened and paused and not course.completion_panel.visible)
+			course.story.skip_button.pressed.emit()
+			assert(not paused and course.completion_panel.visible)
 			break
+		if course.story.opened:
+			assert(paused and course.story.title.text == "Dấu bên bờ suối")
+			bridge_seen = true
+			Input.action_release("jump")
+			course.story.skip_button.pressed.emit()
+			await physics_frame
+			await process_frame
 		var stage: int = course.progress.lesson_index
 		if stage != stage_seen:
 			print("Reached lesson ", stage, " tick=", tick, " hp=", player.health.current_health, " checkpoint=", course.progress.checkpoint_id)
@@ -70,6 +92,8 @@ func _run() -> void:
 						Input.action_press("jump")
 						jump_hold = 24
 			3:
+				if tick % 100 == 0:
+					print(player.position, ' ', travel_jump, ' ', player.velocity)
 				if player.position.x < 2860:
 					Input.action_press("move_right")
 					var launches: Array[float] = [1010, 1990, 2160]
@@ -150,8 +174,15 @@ func _run() -> void:
 		ticks_used = tick + 1
 	for action in ["move_right", "move_left", "attack", "parry", "grab", "climb_up", "climb_down", "jump"]:
 		Input.action_release(action)
-	var success: bool = course.progress.completed and course.progress.completed_ids.size() == 7 and course.tutorial_boss.phase_transitions == 1 and swing_catches == 2
+	var success: bool = bridge_seen and course.progress.completed and course.progress.completed_ids.size() == 7 and course.tutorial_boss.phase_transitions == 1 and swing_catches == 2
 	print("PASS" if success else "FAIL", " input-only tutorial; ticks=", ticks_used, " lesson=", course.progress.lesson_index, " position=", player.position, " hp=", player.health.current_health, " deaths=", deaths, " swings=", swing_catches, " completed=", course.progress.completed_ids, " proofs=", course.progress.proofs)
-	course.queue_free()
+	if not success:
+		quit(1)
+		return
+	current_scene = course
+	course.stream_button.pressed.emit()
 	await process_frame
-	quit(0 if success else 1)
+	await process_frame
+	var reached_stream := current_scene != null and current_scene.scene_file_path == "res://scenes/levels/campaign/stream_trail.tscn"
+	print("PASS opens Màn 1 from Tutorial" if reached_stream else "FAIL opens Màn 1 from Tutorial")
+	quit(0 if reached_stream else 1)

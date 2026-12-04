@@ -57,6 +57,11 @@ func hands_free() -> bool:
 func traversal_allowed() -> bool:
 	return hands_free() and not release_before_regrab
 
+func secure_for_grip() -> void:
+	state = State.SECURED
+	elapsed = 0.0
+	return_to_ground_pending = true
+
 func combat_allowed() -> bool:
 	# No crossbow-melee or spear damage disguised as the old generic attack.
 	return use_gameplay_loadout and state == State.READY
